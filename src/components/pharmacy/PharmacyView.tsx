@@ -14,7 +14,6 @@ import {
   Search,
   ShieldAlert,
   Tag,
-  UserCheck,
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
 import { PrintCenterSheet } from '../print/PrintCenterSheet';
@@ -76,6 +75,8 @@ export const PharmacyView: React.FC = () => {
   const addPharmacyItem = useDentalStore((s) => s.addPharmacyItem);
 
   const [tab, setTab] = useState<'dispense' | 'inventory' | 'formulary' | 'audit' | 'reports'>('dispense');
+  const [rxFilter, setRxFilter] = useState<'pending' | 'dispensed' | 'all'>('all');
+  const [selectedRxKey, setSelectedRxKey] = useState<string | null>(null);
   const [lookup, setLookup] = useState('');
   const [selectedPatientId, setSelectedPatientId] = useState<string>(patients[0]?.id ?? '');
   const [fiveRights, setFiveRights] = useState(true);
@@ -117,12 +118,11 @@ export const PharmacyView: React.FC = () => {
     .filter((s) => s.type === 'OUT')
     .reduce((acc, s) => acc + s.qty, 0);
 
-  const getClinicalWarnings = (med: string): string[] => {
-    if (!activePatient) return [];
+  const getWarningsForPatient = (patient: (typeof patients)[number], med: string): string[] => {
     const warnings: string[] = [];
     const lowerMed = med.toLowerCase();
-    const allergies = activePatient.allergies.map((a) => a.toLowerCase());
-    const conditions = activePatient.systemicConditions.map((c) => c.toLowerCase());
+    const allergies = patient.allergies.map((a) => a.toLowerCase());
+    const conditions = patient.systemicConditions.map((c) => c.toLowerCase());
 
     if (
       allergies.some((a) => a.includes('penicillin')) &&
@@ -145,10 +145,62 @@ export const PharmacyView: React.FC = () => {
     return warnings;
   };
 
-  const handleDispense = (rxId: string, medNameToDispense: string) => {
-    dispensePrescription(activePatient.id, rxId, 'Hav. Sangay Dorji');
-    setToast(`Dispensed ${medNameToDispense} & logged to Audit`);
-    setTimeout(() => setToast(null), 2600);
+  const allRxRows = useMemo(() => {
+    const q = lookup.trim().toLowerCase();
+    return patients.flatMap((p) =>
+      p.prescriptions
+        .filter((rx) => {
+          if (rxFilter === 'pending' && rx.dispensed) return false;
+          if (rxFilter === 'dispensed' && !rx.dispensed) return false;
+          if (!q) return true;
+          return (
+            p.name.toLowerCase().includes(q) ||
+            (p.cid ?? '').toLowerCase().includes(q) ||
+            p.serviceNo.toLowerCase().includes(q) ||
+            p.phone.toLowerCase().includes(q) ||
+            rx.medication.toLowerCase().includes(q) ||
+            rx.prescriber.toLowerCase().includes(q)
+          );
+        })
+        .map((rx) => ({
+          key: `${p.id}-${rx.id}`,
+          patient: p,
+          rx,
+          department: p.specialtyRecords?.[0]?.department ?? 'Dental OPD',
+          matchedStock: pharmacy.find((ph) =>
+            rx.medication.toLowerCase().includes(ph.name.split(' ')[0].toLowerCase())
+          ),
+        }))
+    );
+  }, [patients, pharmacy, lookup, rxFilter]);
+
+  const activeRxRow = allRxRows.find((r) => r.key === selectedRxKey) ?? null;
+
+  const openStickerForRow = (
+    p: (typeof patients)[number],
+    rx: (typeof patients)[number]['prescriptions'][number]
+  ) => {
+    const matchedStock = pharmacy.find((ph) =>
+      rx.medication.toLowerCase().includes(ph.name.split(' ')[0].toLowerCase())
+    );
+    const matchedAudit = dispenseAudit.find(
+      (a) => a.patientId === p.id && a.medication === rx.medication
+    );
+    setStickerData({
+      dispatchNo: matchedAudit?.dispatchNo ?? `DSP-${rx.id.slice(-4).toUpperCase()}`,
+      regNo: p.serviceNo === 'PUBLIC' ? `CID-${p.cid.slice(-5)}` : p.serviceNo,
+      cid: p.cid,
+      patientName: `${p.rank ? `${p.rank} ` : ''}${p.name}`,
+      medication: rx.medication,
+      dosage: rx.dosage,
+      duration: rx.duration,
+      batchNo: matchedStock?.batchNo ?? 'RBA-26A',
+      expiry: matchedStock?.expiry ?? '2027-12',
+      prescriber: rx.prescriber,
+      pharmacist: rx.dispensedBy ?? 'Hav. Sangay Dorji',
+      timestamp: rx.dispensedAt ?? rx.date,
+      defaultMeal: rx.instructions.toLowerCase().includes('before') ? 'Before Meal' : 'After Meal',
+    });
   };
 
   const handleAddMedicine = (e: React.FormEvent) => {
@@ -242,264 +294,223 @@ export const PharmacyView: React.FC = () => {
       )}
 
       <div className="flex-1 overflow-y-auto px-3 lg:px-4 py-2 space-y-2.5 no-scrollbar">
-        {/* 1. DISPENSE & CLINICAL SAFETY */}
+        {/* 1. DISPENSE & STICKERS DATA TABLE + MODAL */}
         {tab === 'dispense' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-            {/* Left: Matched Patients */}
-            <div className="lg:col-span-4 space-y-2">
-              <p className="text-[10px] font-bold uppercase text-slate-400">
-                Patient Verification ({matchedPatients.length})
-              </p>
-              {matchedPatients.map((p) => {
-                const selected = p.id === activePatient?.id;
-                const pendingCount = p.prescriptions.filter((r) => !r.dispensed).length;
-                return (
+          <div className="space-y-3">
+            {/* Queue Filter Tabs + 5-Rights Verification */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                {[
+                  { id: 'all', label: `All Rx (${patients.reduce((s, p) => s + p.prescriptions.length, 0)})` },
+                  {
+                    id: 'pending',
+                    label: `Pending (${patients.reduce((s, p) => s + p.prescriptions.filter((r) => !r.dispensed).length, 0)})`,
+                  },
+                  {
+                    id: 'dispensed',
+                    label: `Dispensed (${patients.reduce((s, p) => s + p.prescriptions.filter((r) => r.dispensed).length, 0)})`,
+                  },
+                ].map((f) => (
                   <button
-                    key={p.id}
+                    key={f.id}
                     type="button"
-                    onClick={() => setSelectedPatientId(p.id)}
-                    className={`w-full p-2.5 rounded-2xl border text-left transition ${
-                      selected
-                        ? 'glass-card-glow border-sky-400/50'
-                        : 'glass-card border-white/10 hover:border-white/20'
+                    onClick={() => setRxFilter(f.id as typeof rxFilter)}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border shrink-0 cursor-pointer transition ${
+                      rxFilter === f.id
+                        ? 'gemini-btn border-transparent'
+                        : 'glass-card text-slate-300 border-white/10'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-100 truncate">
-                        {p.rank ? `${p.rank} ` : ''}
-                        {p.name}
-                      </span>
-                      {pendingCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold shrink-0">
-                          {pendingCount} Pending
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">
-                      CID: {p.cid} • {p.phone}
-                    </p>
+                    {f.label}
                   </button>
-                );
-              })}
+                ))}
+              </div>
+
+              <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl glass-card text-[11px] text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={fiveRights}
+                  onChange={(e) => setFiveRights(e.target.checked)}
+                  className="accent-sky-400"
+                />
+                <span>
+                  <strong>5-Rights Verified</strong> (CID, Drug, Dose, Route, Counseling)
+                </span>
+              </label>
             </div>
 
-            {/* Right: Safety Checks, 5-Rights & Prescriptions */}
-            {activePatient && (
-              <div className="lg:col-span-8 space-y-2.5">
-                <div className="p-3.5 rounded-2xl glass-card flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
-                      <UserCheck className="w-4 h-4 text-sky-300" />
-                      {activePatient.rank ? `${activePatient.rank} ` : ''}
-                      {activePatient.name}{' '}
-                      <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px]">
-                        {activePatient.category ?? 'RBA'}
-                      </span>
-                    </p>
-                    <p className="text-[11px] font-mono text-slate-400 mt-0.5">
-                      CID: {activePatient.cid} • {activePatient.phone}
-                    </p>
-                  </div>
+            {/* Desktop Data Table */}
+            <div className="hidden md:block glass-card rounded-2xl overflow-hidden">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/10 bg-white/5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <th className="py-2.5 px-3">Date</th>
+                    <th className="py-2.5 px-3">Patient &amp; CID</th>
+                    <th className="py-2.5 px-3">Department</th>
+                    <th className="py-2.5 px-3">Prescribed By</th>
+                    <th className="py-2.5 px-3">Medication &amp; Regimen</th>
+                    <th className="py-2.5 px-3">Safety</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10 text-xs">
+                  {allRxRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="py-8 text-center text-slate-400">
+                        No prescriptions match this filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    allRxRows.map((row) => {
+                      const warnings = getWarningsForPatient(row.patient, row.rx.medication);
+                      return (
+                        <tr
+                          key={row.key}
+                          onClick={() => {
+                            setSelectedPatientId(row.patient.id);
+                            setSelectedRxKey(row.key);
+                          }}
+                          className="hover:bg-white/8 transition cursor-pointer group"
+                        >
+                          <td className="py-2.5 px-3 font-mono text-[11px] text-slate-300 whitespace-nowrap">
+                            {row.rx.date}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <p className="font-bold text-white group-hover:text-sky-300 transition">
+                              {row.patient.rank ? `${row.patient.rank} ` : ''}
+                              {row.patient.name}
+                            </p>
+                            <p className="text-[10px] font-mono text-slate-400">
+                              CID {row.patient.cid} • {row.patient.serviceNo}
+                            </p>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 text-[10px] font-bold">
+                              {row.department}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-[11px] text-slate-300">
+                            {row.rx.prescriber}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <p className="font-bold text-white">{row.rx.medication}</p>
+                            <p className="text-[10px] text-amber-300">
+                              {row.rx.dosage} • {row.rx.frequency} • {row.rx.duration}
+                            </p>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            {warnings.length > 0 || row.patient.allergies.length > 0 ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/30 text-[10px] font-bold">
+                                <AlertTriangle className="w-3 h-3" />
+                                {warnings.length > 0 ? 'Interaction' : row.patient.allergies[0]}
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-semibold text-emerald-300">Safe</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                row.rx.dispensed
+                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+                                  : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+                              }`}
+                            >
+                              {row.rx.dispensed ? 'Dispensed' : 'Pending'}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openStickerForRow(row.patient, row.rx);
+                                }}
+                                className="px-2.5 py-1.5 rounded-xl gemini-gold-btn font-bold text-[10px] inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Tag className="w-3 h-3" />
+                                Print Sticker
+                              </button>
+                              {!row.rx.dispensed && (
+                                <button
+                                  type="button"
+                                  disabled={!fiveRights}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedPatientId(row.patient.id);
+                                    dispensePrescription(
+                                      row.patient.id,
+                                      row.rx.id,
+                                      'Hav. Sangay Dorji'
+                                    );
+                                    setToast(`Dispensed ${row.rx.medication} (Free of Cost)`);
+                                    setTimeout(() => setToast(null), 2600);
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold text-[10px] cursor-pointer"
+                                >
+                                  Dispense
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
+            {/* Mobile Card Rows (Tap to Open Modal) */}
+            <div className="md:hidden space-y-2">
+              {allRxRows.map((row) => (
+                <div
+                  key={row.key}
+                  onClick={() => {
+                    setSelectedPatientId(row.patient.id);
+                    setSelectedRxKey(row.key);
+                  }}
+                  className="p-3 rounded-2xl glass-card border border-white/10 space-y-2 cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold text-white">{row.rx.medication}</p>
+                      <p className="text-[10px] text-amber-300">
+                        {row.rx.dosage} • {row.rx.frequency} • {row.rx.duration}
+                      </p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">
+                        {row.patient.name} • {row.department} • {row.rx.prescriber}
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-400">{row.rx.date}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${
+                        row.rx.dispensed
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+                          : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+                      }`}
+                    >
+                      {row.rx.dispensed ? 'Dispensed' : 'Pending'}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        const firstRx = activePatient.prescriptions[0];
-                        const matchedStock = pharmacy[0];
-                        setStickerData({
-                          dispatchNo: `DSP-${Date.now().toString().slice(-5)}`,
-                          regNo:
-                            activePatient.serviceNo === 'PUBLIC'
-                              ? `CID-${activePatient.cid.slice(-5)}`
-                              : activePatient.serviceNo,
-                          cid: activePatient.cid,
-                          patientName: `${activePatient.rank ? `${activePatient.rank} ` : ''}${activePatient.name}`,
-                          medication: firstRx?.medication ?? matchedStock?.name ?? 'Amoxicillin 500mg',
-                          dosage: firstRx?.dosage ?? '500mg PO',
-                          duration: firstRx?.duration ?? '5 Days',
-                          batchNo: matchedStock?.batchNo ?? 'RBA-26A',
-                          expiry: matchedStock?.expiry ?? '2027-12',
-                          prescriber: firstRx?.prescriber ?? 'Maj. Jigme Singye',
-                          pharmacist: 'Hav. Sangay Dorji',
-                          timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
-                          defaultMeal: 'After Meal',
-                        });
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openStickerForRow(row.patient, row.rx);
                       }}
-                      className="px-3 py-1.5 rounded-xl gemini-btn font-bold text-xs flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer"
+                      className="px-2.5 py-1 rounded-xl gemini-gold-btn font-bold text-[10px] flex items-center gap-1"
                     >
-                      <Tag className="w-3.5 h-3.5" />
-                      TVS Sticker
-                    </button>
-                    <a
-                      href={buildWhatsAppUrl(
-                        activePatient.phone,
-                        `Hello ${activePatient.name}, your dental medicines from RBA Dental Pharmacy:\n` +
-                          activePatient.prescriptions
-                            .map((r) => `• ${r.medication}: ${r.dosage}, ${r.frequency} x ${r.duration} (${r.instructions})`)
-                            .join('\n')
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold text-xs flex items-center gap-1"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      WA Guide
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setPrintOpen(true)}
-                      className="px-3 py-1.5 rounded-xl gemini-gold-btn font-bold text-xs flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                      Print Rx
+                      <Tag className="w-3 h-3" />
+                      Print Sticker
                     </button>
                   </div>
                 </div>
-
-                {/* Allergy & Systemic Safety Banner */}
-                {(activePatient.allergies.length > 0 ||
-                  activePatient.systemicConditions.length > 0) && (
-                  <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center gap-2 text-xs text-rose-200 font-semibold">
-                    <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-                    <span>
-                      SAFETY ALERT:{' '}
-                      {activePatient.allergies.length > 0 &&
-                        `Allergy (${activePatient.allergies.join(', ')})`}
-                      {activePatient.allergies.length > 0 &&
-                        activePatient.systemicConditions.length > 0 &&
-                        ' • '}
-                      {activePatient.systemicConditions.join(', ')}
-                    </span>
-                  </div>
-                )}
-
-                {/* 5-Rights Verification */}
-                <label className="flex items-center gap-2 px-3 py-2 rounded-xl glass-card text-[11px] text-slate-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={fiveRights}
-                    onChange={(e) => setFiveRights(e.target.checked)}
-                    className="accent-sky-400"
-                  />
-                  <span>
-                    <strong>5-Rights Verified:</strong> Right Patient (CID), Right Drug, Right Dose,
-                    Right Route & Counseling Completed
-                  </span>
-                </label>
-
-                {activePatient.prescriptions.length === 0 ? (
-                  <div className="text-center py-8 glass-card rounded-2xl">
-                    <Pill className="w-7 h-7 text-slate-500 mx-auto mb-1.5" />
-                    <p className="text-xs text-slate-300 font-semibold">
-                      No prescriptions on file
-                    </p>
-                  </div>
-                ) : (
-                  activePatient.prescriptions.map((rx) => {
-                    const warnings = getClinicalWarnings(rx.medication);
-                    return (
-                      <div
-                        key={rx.id}
-                        className="p-3.5 rounded-2xl glass-card space-y-2"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-slate-100">
-                                {rx.medication}
-                              </span>
-                              {rx.dispensed && (
-                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">
-                                  Dispensed
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[11px] text-amber-300 mt-0.5">
-                              {rx.dosage} • {rx.frequency} • {rx.duration}
-                            </p>
-                            <p className="text-[10px] text-slate-400">{rx.instructions}</p>
-                            <p className="text-[9px] text-slate-500 mt-0.5">
-                              Prescribed by {rx.prescriber} ({rx.date})
-                            </p>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const matchedStock = pharmacy.find((ph) =>
-                                  rx.medication
-                                    .toLowerCase()
-                                    .includes(ph.name.split(' ')[0].toLowerCase())
-                                );
-                                const matchedAudit = dispenseAudit.find(
-                                  (a) =>
-                                    a.patientId === activePatient.id &&
-                                    a.medication === rx.medication
-                                );
-                                setStickerData({
-                                  dispatchNo:
-                                    matchedAudit?.dispatchNo ??
-                                    `DSP-PRE-${rx.id.slice(-4).toUpperCase()}`,
-                                  regNo:
-                                    activePatient.serviceNo === 'PUBLIC'
-                                      ? `CID-${activePatient.cid.slice(-5)}`
-                                      : activePatient.serviceNo,
-                                  cid: activePatient.cid,
-                                  patientName: `${activePatient.rank ? `${activePatient.rank} ` : ''}${activePatient.name}`,
-                                  medication: rx.medication,
-                                  dosage: rx.dosage,
-                                  duration: rx.duration,
-                                  batchNo: matchedStock?.batchNo ?? 'RBA-26A',
-                                  expiry: matchedStock?.expiry ?? '2027-12',
-                                  prescriber: rx.prescriber,
-                                  pharmacist: rx.dispensedBy ?? 'Hav. Sangay Dorji',
-                                  timestamp:
-                                    rx.dispensedAt ?? new Date().toISOString().slice(0, 16).replace('T', ' '),
-                                  defaultMeal: rx.instructions.toLowerCase().includes('before')
-                                    ? 'Before Meal'
-                                    : 'After Meal',
-                                });
-                              }}
-                              className="px-2.5 py-2 rounded-xl gemini-gold-btn font-bold text-[11px] flex items-center gap-1 active:scale-95"
-                            >
-                              <Printer className="w-3.5 h-3.5" />
-                              Sticker
-                            </button>
-
-                            {!rx.dispensed ? (
-                              <button
-                                type="button"
-                                disabled={!fiveRights}
-                                onClick={() => handleDispense(rx.id, rx.medication)}
-                                className="px-3.5 py-2 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold text-xs shrink-0 active:scale-95"
-                              >
-                                Dispense
-                              </button>
-                            ) : (
-                              <span className="text-[10px] font-mono text-emerald-300 shrink-0">
-                                {rx.dispensedAt}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {warnings.map((w) => (
-                          <div
-                            key={w}
-                            className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/35 text-[10px] text-rose-200 font-bold flex items-center gap-1.5"
-                          >
-                            <ShieldAlert className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                            {w}
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         )}
 
@@ -888,6 +899,110 @@ export const PharmacyView: React.FC = () => {
             Add to Pharmacy Inventory
           </button>
         </form>
+      </BottomSheet>
+
+      {/* Wide Rx & Dispense Modal (Opened on Table Row Click) */}
+      <BottomSheet
+        open={Boolean(activeRxRow)}
+        onClose={() => setSelectedRxKey(null)}
+        wide
+        title={activeRxRow ? activeRxRow.rx.medication : ''}
+        subtitle={
+          activeRxRow
+            ? `${activeRxRow.patient.rank ? `${activeRxRow.patient.rank} ` : ''}${activeRxRow.patient.name} • CID ${activeRxRow.patient.cid} • ${activeRxRow.department}`
+            : ''
+        }
+      >
+        {activeRxRow && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Date</p>
+                <p className="font-mono font-bold text-white">{activeRxRow.rx.date}</p>
+              </div>
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Department</p>
+                <p className="font-bold text-sky-300">{activeRxRow.department}</p>
+              </div>
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Prescribed By</p>
+                <p className="font-bold text-white">{activeRxRow.rx.prescriber}</p>
+              </div>
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">FEFO Batch / Exp</p>
+                <p className="font-mono font-bold text-emerald-300">
+                  {activeRxRow.matchedStock?.batchNo ?? 'RBA-26A'} • {activeRxRow.matchedStock?.expiry ?? '2027-12'}
+                </p>
+              </div>
+            </div>
+
+            {getWarningsForPatient(activeRxRow.patient, activeRxRow.rx.medication).map((w) => (
+              <div
+                key={w}
+                className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 font-bold flex items-center gap-2"
+              >
+                <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                {w}
+              </div>
+            ))}
+
+            <div className="p-3 rounded-2xl glass-card space-y-1 text-xs">
+              <p className="font-bold text-amber-300">
+                {activeRxRow.rx.dosage} • {activeRxRow.rx.frequency} • {activeRxRow.rx.duration}
+              </p>
+              <p className="text-slate-300">{activeRxRow.rx.instructions}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openStickerForRow(activeRxRow.patient, activeRxRow.rx)}
+                className="px-4 py-2.5 rounded-xl gemini-gold-btn font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Tag className="w-4 h-4" />
+                Print TVS Medicine Sticker
+              </button>
+              {!activeRxRow.rx.dispensed && (
+                <button
+                  type="button"
+                  disabled={!fiveRights}
+                  onClick={() => {
+                    dispensePrescription(
+                      activeRxRow.patient.id,
+                      activeRxRow.rx.id,
+                      'Hav. Sangay Dorji'
+                    );
+                    setToast(`Dispensed ${activeRxRow.rx.medication} (Free of Cost)`);
+                    setTimeout(() => setToast(null), 2600);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold text-xs cursor-pointer"
+                >
+                  Dispense (Free of Cost)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPrintOpen(true)}
+                className="px-3 py-2.5 rounded-xl glass-card border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                Print A4 Rx
+              </button>
+              <a
+                href={buildWhatsAppUrl(
+                  activeRxRow.patient.phone,
+                  `Hello ${activeRxRow.patient.name}, your medicine from RBA Pharmacy: ${activeRxRow.rx.medication} (${activeRxRow.rx.dosage}, ${activeRxRow.rx.frequency} x ${activeRxRow.rx.duration})`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold text-xs flex items-center gap-1.5"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                WhatsApp Guide
+              </a>
+            </div>
+          </div>
+        )}
       </BottomSheet>
 
       {activePatient && (

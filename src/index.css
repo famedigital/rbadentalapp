@@ -187,6 +187,18 @@ body {
   box-shadow: 0 14px 34px -8px rgba(79, 70, 229, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
+.gemini-gold-btn {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 58%, #b45309 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 26px -8px rgba(245, 158, 11, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 140ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+
+.gemini-gold-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 32px -8px rgba(217, 119, 6, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
 .gemini-text {
   background: linear-gradient(120deg, #38bdf8 0%, #818cf8 48%, #34d399 100%);
   -webkit-background-clip: text;
@@ -328,6 +340,79 @@ html.light .text-slate-500 {
 html.light .text-sky-300,
 html.light .text-sky-200 {
   color: #0369a1 !important;
+}
+
+[data-theme='light'] .text-rose-200,
+[data-theme='light'] .text-rose-300,
+[data-theme='light'] .text-rose-400,
+html.light .text-rose-200,
+html.light .text-rose-300,
+html.light .text-rose-400 {
+  color: #be123c !important;
+}
+
+[data-theme='light'] .text-amber-200,
+[data-theme='light'] .text-amber-300,
+[data-theme='light'] .text-amber-400,
+html.light .text-amber-200,
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #b45309 !important;
+}
+
+[data-theme='light'] .text-emerald-200,
+[data-theme='light'] .text-emerald-300,
+[data-theme='light'] .text-emerald-400,
+html.light .text-emerald-200,
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+[data-theme='light'] .text-purple-300,
+html.light .text-purple-300 {
+  color: #6d28d9 !important;
+}
+
+/* Elevated Modal Surfaces (100% Readable in Both Dark & Light Themes) */
+.modal-backdrop {
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.modal-surface {
+  background: linear-gradient(165deg, #0f172a 0%, #090e1c 100%);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  color: #f1f5f9;
+  box-shadow: 0 28px 70px -12px rgba(2, 6, 23, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+[data-theme='light'] .modal-backdrop,
+html.light .modal-backdrop {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+[data-theme='light'] .modal-surface,
+html.light .modal-surface {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.05) !important;
+}
+
+[data-theme='light'] .modal-surface .glass-card,
+html.light .modal-surface .glass-card {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: none !important;
+}
+
+[data-theme='light'] .modal-surface .bg-white\/5,
+html.light .modal-surface .bg-white\/5 {
+  background-color: #f1f5f9 !important;
 }
 
 [data-theme='light'] .gemini-btn,

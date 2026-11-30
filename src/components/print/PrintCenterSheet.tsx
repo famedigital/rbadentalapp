@@ -310,13 +310,14 @@ export const PrintCenterSheet: React.FC<PrintCenterSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-2 sm:p-5 overflow-y-auto"
+      className="fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-2 sm:p-5 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl glass-panel rounded-3xl overflow-hidden flex flex-col max-h-[92dvh] animate-sheet-up"
+        className="w-full max-w-3xl modal-surface rounded-3xl overflow-hidden flex flex-col max-h-[92dvh] animate-sheet-up"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="h-1 w-full bg-gradient-to-r from-sky-400 via-indigo-500 to-emerald-400 shrink-0" />
         {/* Top Toolbar */}
         <div className="shrink-0 px-4 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">

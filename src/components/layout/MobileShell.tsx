@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
+import { GlobalSearchBar } from '../clinical/GlobalSearchBar';
 import type { AppTab, ThemeMode, UserRole } from '../../types/dental';
 
 interface MobileShellProps {
@@ -238,15 +239,16 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
                   </option>
                 ))}
               </select>
-              <span className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-slate-300">
+              <span className="hidden xl:inline-flex items-center gap-2 text-xs font-semibold text-slate-300">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft" />
                 <span className="gemini-text font-bold">
                   {ROLE_OPTIONS.find((r) => r.id === currentRole)?.label} Workstation
                 </span>
-                <span className="text-slate-500">•</span>
-                <span className="text-[11px] text-slate-400">Royal Bhutan Army Dental Hospital</span>
               </span>
             </div>
+
+            {/* Universal Search: Patients, CID, Medicines, Reports */}
+            <GlobalSearchBar />
 
             {/* Universal Quick Log + Theme Switcher + Clinical Photo + Active Patient */}
             <div className="flex items-center gap-1 min-w-0 justify-end">

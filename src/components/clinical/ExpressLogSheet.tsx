@@ -20,16 +20,16 @@ export function ExpressLogSheet() {
   if (!open || !patientId) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 flex items-end sm:items-center justify-center p-4">
-      <div className="hm-panel w-full max-w-md p-5 bg-white shadow-xl">
-        <h2 className="hm-display text-2xl font-bold">Express log</h2>
-        <p className="text-xs text-black/55 mt-1">Save in one gesture — ≤2 taps from board.</p>
+    <div className="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+      <div className="modal-surface rounded-3xl w-full max-w-md p-5">
+        <h2 className="text-xl font-extrabold gemini-text">Express log</h2>
+        <p className="text-xs text-slate-400 mt-1">Save in one gesture — ≤2 taps from board.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {templates.map((t) => (
             <button
               key={t.title}
               type="button"
-              className="text-[11px] font-bold px-2 py-1 rounded-lg border border-[var(--hm-line)] hover:border-[var(--hm-pine)]"
+              className="text-[11px] font-bold px-2.5 py-1 rounded-lg glass-card border border-white/15 text-slate-200 hover:border-sky-400/50 cursor-pointer"
               onClick={() => {
                 setKind(t.kind);
                 setTitle(t.title);

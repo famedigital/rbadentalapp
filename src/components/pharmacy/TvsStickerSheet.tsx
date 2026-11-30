@@ -89,13 +89,14 @@ export const TvsStickerSheet: React.FC<TvsStickerSheetProps> = ({ open, onClose,
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto"
+      className="fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-3 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg glass-panel rounded-3xl overflow-hidden flex flex-col max-h-[90dvh] animate-sheet-up"
+        className="w-full max-w-lg modal-surface rounded-3xl overflow-hidden flex flex-col max-h-[90dvh] animate-sheet-up"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="h-1 w-full bg-gradient-to-r from-sky-400 via-indigo-500 to-emerald-400 shrink-0" />
         {/* Header */}
         <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
           <div>

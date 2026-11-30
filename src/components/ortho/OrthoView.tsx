@@ -3,6 +3,8 @@ import {
   Activity,
   Award,
   Box,
+  CalendarPlus,
+  Camera,
   CheckCircle2,
   ClipboardCheck,
   Plus,
@@ -17,7 +19,7 @@ import type {
   OrthoPhase,
   SkeletalClass,
 } from '../../types/dental';
-import { RBA_OFFICERS } from '../../data/seedData';
+import { getOffsetDateISO, RBA_OFFICERS } from '../../data/seedData';
 import { BottomSheet } from '../layout/BottomSheet';
 import { OrthoAnatomy3D } from './OrthoAnatomy3D';
 
@@ -48,6 +50,7 @@ const ELASTIC_PRESETS = [
 
 export const OrthoView: React.FC = () => {
   const patients = useDentalStore((s) => s.patients);
+  const appointments = useDentalStore((s) => s.appointments);
   const activePatientId = useDentalStore((s) => s.activePatientId);
   const initOrthoCase = useDentalStore((s) => s.initOrthoCase);
   const updateOrthoCase = useDentalStore((s) => s.updateOrthoCase);
@@ -56,14 +59,21 @@ export const OrthoView: React.FC = () => {
   const updateCephMetrics = useDentalStore((s) => s.updateCephMetrics);
   const updateAboOgs = useDentalStore((s) => s.updateAboOgs);
   const updateFacialAnatomy = useDentalStore((s) => s.updateFacialAnatomy);
+  const openPhotoSheet = useDentalStore((s) => s.openPhotoSheet);
+  const addAppointment = useDentalStore((s) => s.addAppointment);
 
   const patient = patients.find((p) => p.id === activePatientId) ?? patients[0];
   const ortho = patient.ortho;
+  const orthoPhotos = patient.photos ?? [];
+  const nextAppt = appointments.find(
+    (a) => a.patientId === patient.id && a.status !== 'completed'
+  );
 
   const [subTab, setSubTab] = useState<
-    'anatomy3d' | 'visits' | 'diagnosis' | 'facial' | 'ceph' | 'abo'
+    'anatomy3d' | 'visits' | 'photos' | 'diagnosis' | 'facial' | 'ceph' | 'abo'
   >('visits');
   const [visitOpen, setVisitOpen] = useState(false);
+  const [recallToast, setRecallToast] = useState<string | null>(null);
 
   // Visit Form
   const [phase, setPhase] = useState<OrthoPhase>(ortho?.currentPhase ?? 'Leveling & Aligning');
@@ -138,19 +148,66 @@ export const OrthoView: React.FC = () => {
               <p className="text-[11px] text-slate-400 truncate mt-0.5">
                 {ortho.appliance} • Started {ortho.startDate}
               </p>
+              <div className="mt-1 flex items-center gap-2 flex-wrap text-[10px]">
+                <span className="px-2 py-0.5 rounded-lg bg-white/8 border border-white/10 text-sky-300 font-semibold">
+                  {nextAppt
+                    ? `Next Appt: ${nextAppt.date} ${nextAppt.time} (${nextAppt.chair})`
+                    : 'Next Appt: Not scheduled'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextDate = getOffsetDateISO(recallWeeks * 7);
+                    addAppointment({
+                      patientId: patient.id,
+                      procedure: 'Orthodontic Archwire & ABO Recall',
+                      date: nextDate,
+                      time: '10:30',
+                      chair: 'Chair 2 (Surgery)',
+                      officer: RBA_OFFICERS[0],
+                      status: 'scheduled',
+                      durationMin: 30,
+                      priority: 'Routine',
+                      notes: 'Booked from Ortho ABO Studio',
+                    });
+                    setRecallToast(`Next Ortho Recall booked for ${nextDate} at 10:30`);
+                    setTimeout(() => setRecallToast(null), 2600);
+                  }}
+                  className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <CalendarPlus className="w-3 h-3" />
+                  Book {recallWeeks}w Recall
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setPhase(ortho.currentPhase);
-                setVisitOpen(true);
-              }}
-              className="px-3 py-1.5 rounded-xl gemini-gold-btn font-bold text-xs flex items-center gap-1 shrink-0 active:scale-95 transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Visit
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={openPhotoSheet}
+                className="px-2.5 py-1.5 rounded-xl gemini-btn font-bold text-xs flex items-center gap-1 cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Photo</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPhase(ortho.currentPhase);
+                  setVisitOpen(true);
+                }}
+                className="px-3 py-1.5 rounded-xl gemini-gold-btn font-bold text-xs flex items-center gap-1 active:scale-95 transition cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Visit
+              </button>
+            </div>
           </div>
+
+          {recallToast && (
+            <div className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-bold text-emerald-300">
+              {recallToast}
+            </div>
+          )}
 
           {/* 4-Phase Biomechanical Stepper */}
           <div className="grid grid-cols-4 gap-1">
@@ -185,6 +242,7 @@ export const OrthoView: React.FC = () => {
             {[
               { id: 'anatomy3d', label: '3D Face & Teeth', icon: Box, mobileOnly: true },
               { id: 'visits', label: `Wires (${ortho.visits.length})`, icon: Activity },
+              { id: 'photos', label: `Photos (${orthoPhotos.length})`, icon: Camera },
               { id: 'facial', label: 'Facial Anatomy', icon: Smile },
               { id: 'diagnosis', label: 'IOTN & Occlusion', icon: ClipboardCheck },
               { id: 'ceph', label: 'Cephalometrics', icon: Ruler },
@@ -641,6 +699,47 @@ export const OrthoView: React.FC = () => {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {subTab === 'photos' && (
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-sky-300">
+                Ortho Extraoral &amp; Intraoral Photos ({orthoPhotos.length})
+              </p>
+              <button
+                type="button"
+                onClick={openPhotoSheet}
+                className="px-3 py-1.5 rounded-xl gemini-gold-btn text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                Click / Upload Ortho Photo
+              </button>
+            </div>
+            {orthoPhotos.length === 0 ? (
+              <div className="p-6 rounded-2xl glass-card text-center space-y-2">
+                <Camera className="w-7 h-7 text-slate-400 mx-auto" />
+                <p className="text-xs font-semibold text-slate-200">No ABO clinical photos yet</p>
+                <p className="text-[11px] text-slate-400">
+                  Capture Front, Side Profile, Smile, and Intraoral occlusal photos for ABO case records.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                {orthoPhotos.map((ph) => (
+                  <div key={ph.id} className="p-2 rounded-2xl glass-card space-y-1">
+                    <img
+                      src={ph.imageDataUrl}
+                      alt={ph.slot}
+                      className="w-full h-28 object-cover rounded-xl"
+                    />
+                    <p className="text-[10px] font-bold text-sky-300 truncate">{ph.slot}</p>
+                    <p className="text-[9px] text-slate-400 truncate">{ph.timestamp}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
         </div>

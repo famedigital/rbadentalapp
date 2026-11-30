@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowLeft,
   Box,
+  CalendarDays,
   Camera,
   ClipboardPlus,
   Download,
@@ -18,6 +18,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
+import { getOffsetDateISO } from '../../data/seedData';
 import { buildWhatsAppUrl, formatPatientWhatsAppReport } from '../../data/clinicalProtocols';
 import type { Patient, PatientCategory, ReadinessClass } from '../../types/dental';
 import { BottomSheet } from '../layout/BottomSheet';
@@ -32,6 +33,7 @@ const READINESS_BADGE: Record<ReadinessClass, string> = {
 
 export const PatientsView: React.FC = () => {
   const patients = useDentalStore((s) => s.patients);
+  const appointments = useDentalStore((s) => s.appointments);
   const activePatientId = useDentalStore((s) => s.activePatientId);
   const setActivePatient = useDentalStore((s) => s.setActivePatient);
   const openPatientIn3D = useDentalStore((s) => s.openPatientIn3D);
@@ -40,11 +42,12 @@ export const PatientsView: React.FC = () => {
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
 
   const [query, setQuery] = useState('');
+  const [queueTab, setQueueTab] = useState<'all' | 'today' | 'upcoming' | 'risk'>('all');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | PatientCategory>('ALL');
   const [readinessFilter, setReadinessFilter] = useState<string>('ALL');
   const [allergyOnly, setAllergyOnly] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'media'>('overview');
   const [zoomedSnapshot, setZoomedSnapshot] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -63,14 +66,41 @@ export const PatientsView: React.FC = () => {
   const [bloodGroup, setBloodGroup] = useState('O+');
   const [allergiesText, setAllergiesText] = useState('');
 
+  const todayISO = getOffsetDateISO(0);
+
+  const todayPatientIds = useMemo(
+    () =>
+      new Set(
+        appointments
+          .filter((a) => a.date === todayISO || a.status === 'checked-in' || a.status === 'in-chair')
+          .map((a) => a.patientId)
+      ),
+    [appointments, todayISO]
+  );
+
+  const upcomingPatientIds = useMemo(
+    () =>
+      new Set(
+        appointments
+          .filter((a) => a.date > todayISO && a.status !== 'completed')
+          .map((a) => a.patientId)
+      ),
+    [appointments, todayISO]
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return patients.filter((p) => {
+      if (queueTab === 'today' && !todayPatientIds.has(p.id)) return false;
+      if (queueTab === 'upcoming' && !upcomingPatientIds.has(p.id)) return false;
+      if (queueTab === 'risk' && p.allergies.length === 0 && p.systemicConditions.length === 0) {
+        return false;
+      }
       if (categoryFilter !== 'ALL' && (p.category ?? 'RBA Personnel') !== categoryFilter) {
         return false;
       }
       if (readinessFilter !== 'ALL' && p.readinessClass !== readinessFilter) return false;
-      if (allergyOnly && p.allergies.length === 0 && p.systemicConditions.length === 0) {
+      if (allergyOnly && p.allergies.length === 0 && p.systemicConditions.length > 0 === false) {
         return false;
       }
       if (!q) return true;
@@ -83,7 +113,16 @@ export const PatientsView: React.FC = () => {
         p.phone.toLowerCase().includes(q)
       );
     });
-  }, [patients, query, categoryFilter, readinessFilter, allergyOnly]);
+  }, [
+    patients,
+    query,
+    queueTab,
+    todayPatientIds,
+    upcomingPatientIds,
+    categoryFilter,
+    readinessFilter,
+    allergyOnly,
+  ]);
 
   const allergyAlertCount = useMemo(
     () => patients.filter((p) => p.allergies.length > 0 || p.systemicConditions.length > 0).length,
@@ -501,17 +540,36 @@ export const PatientsView: React.FC = () => {
 
   return (
     <div className="h-full flex flex-col">
-      {/* Search & Filter Header */}
-      <div className="shrink-0 glass-panel border-x-0 border-t-0 px-3 lg:px-4 pt-2 pb-2 space-y-2">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <h1 className="text-sm lg:text-base font-extrabold gemini-text">
-              Enterprise Patient Master Index (MPI)
-            </h1>
-            <p className="text-[11px] text-slate-400">
-              {patients.length} Public &amp; RBA records • Showing {filtered.length}
-            </p>
+      {/* Sleek Enterprise Header + Single Unified Toolbar */}
+      <div className="shrink-0 glass-panel border-x-0 border-t-0 px-3 lg:px-4 pt-2.5 pb-2 space-y-2">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div>
+              <h1 className="text-sm lg:text-base font-extrabold text-white tracking-tight">
+                Patient Master Index
+              </h1>
+              <p className="text-[11px] text-slate-400">
+                Showing {filtered.length} of {patients.length} records
+              </p>
+            </div>
+
+            {/* Compact Executive KPI Pills (Desktop) */}
+            <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-white/10 text-[11px]">
+              <span className="px-2.5 py-1 rounded-lg glass-card text-slate-300 font-semibold">
+                Registry: <strong className="text-white">{patients.length}</strong>
+              </span>
+              <span className="px-2.5 py-1 rounded-lg glass-card text-rose-300 font-semibold">
+                Alerts: <strong>{allergyAlertCount}</strong>
+              </span>
+              <span className="px-2.5 py-1 rounded-lg glass-card text-amber-300 font-semibold">
+                Pending Rx: <strong>{pendingRxPatients}</strong>
+              </span>
+              <span className="px-2.5 py-1 rounded-lg glass-card text-emerald-300 font-semibold">
+                Class 1: <strong>{class1Pct}%</strong>
+              </span>
+            </div>
           </div>
+
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -528,385 +586,380 @@ export const PatientsView: React.FC = () => {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="px-2.5 py-1.5 rounded-xl glass-card border border-white/10 text-[11px] font-bold text-slate-200 hover:border-sky-400/40 flex items-center gap-1.5 cursor-pointer transition"
+              className="px-2.5 py-1.5 rounded-xl glass-card border border-white/15 text-[11px] font-semibold text-slate-200 hover:border-sky-400/40 flex items-center gap-1.5 cursor-pointer transition"
             >
-              <Download className="w-3.5 h-3.5 text-sky-300" />
+              <Download className="w-3.5 h-3.5 text-slate-400" />
               <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="px-3 py-1.5 rounded-xl gemini-gold-btn font-bold text-xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl gemini-btn font-bold text-xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              Register
+              Register Patient
             </button>
           </div>
         </div>
 
-        {/* Enterprise Population KPI Strip (Desktop always visible, Mobile collapsible) */}
-        <div className={`${mobileFiltersOpen ? 'grid' : 'hidden lg:grid'} grid-cols-2 sm:grid-cols-4 gap-2`}>
-          <div className="px-3 py-2 rounded-xl glass-card">
-            <p className="text-[10px] uppercase tracking-wider text-slate-400">Total Registry</p>
-            <p className="text-base font-extrabold text-white">{patients.length}</p>
+        {/* Single Unified Toolbar: Queue Segmented Tabs + Search + Dropdown Filters */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <div className="flex gap-1 p-1 rounded-xl bg-white/5 border border-white/10 overflow-x-auto no-scrollbar shrink-0">
+            {[
+              { id: 'all', label: `All (${patients.length})` },
+              { id: 'today', label: `Today (${todayPatientIds.size})` },
+              { id: 'upcoming', label: `Upcoming (${upcomingPatientIds.size})` },
+              { id: 'risk', label: `Alerts (${allergyAlertCount})` },
+            ].map((qt) => (
+              <button
+                key={qt.id}
+                type="button"
+                onClick={() => setQueueTab(qt.id as typeof queueTab)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition cursor-pointer ${
+                  queueTab === qt.id
+                    ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40 shadow-xs'
+                    : 'text-slate-400 hover:text-white border border-transparent'
+                }`}
+              >
+                {qt.label}
+              </button>
+            ))}
           </div>
-          <div className="px-3 py-2 rounded-xl glass-card">
-            <p className="text-[10px] uppercase tracking-wider text-slate-400">Allergy / Risk Alerts</p>
-            <p className="text-base font-extrabold text-rose-400">{allergyAlertCount}</p>
-          </div>
-          <div className="px-3 py-2 rounded-xl glass-card">
-            <p className="text-[10px] uppercase tracking-wider text-slate-400">Pending Pharmacy Rx</p>
-            <p className="text-base font-extrabold text-amber-300">{pendingRxPatients}</p>
-          </div>
-          <div className="px-3 py-2 rounded-xl glass-card">
-            <p className="text-[10px] uppercase tracking-wider text-slate-400">Class 1 Readiness</p>
-            <p className="text-base font-extrabold text-emerald-400">{class1Pct}%</p>
-          </div>
-        </div>
 
-        {/* Search Input + Category & Readiness Filters */}
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 flex-1 lg:max-w-2xl">
+            <div className="relative flex-1 min-w-[180px]">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search CID, Phone, RBA Service No., Name..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/30"
+                placeholder="Filter table by name, CID, service no., unit..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
               />
             </div>
 
-            <div className={`${mobileFiltersOpen ? 'flex' : 'hidden lg:flex'} gap-1.5 overflow-x-auto no-scrollbar items-center`}>
-              {(['ALL', 'Public', 'RBA Personnel', 'RBA Family'] as const).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold border shrink-0 transition ${
-                    categoryFilter === cat
-                      ? 'gemini-gold-btn border-transparent'
-                      : 'glass-card text-slate-400 border-white/10'
-                  }`}
-                >
-                  {cat === 'ALL' ? 'All Categories' : cat}
-                </button>
-              ))}
-            </div>
-          </div>
+            <div className={`${mobileFiltersOpen ? 'flex' : 'hidden lg:flex'} items-center gap-1.5`}>
+              <select
+                aria-label="Filter by category"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value as typeof categoryFilter)}
+                className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-[11px] font-semibold text-slate-200 cursor-pointer"
+              >
+                <option value="ALL">All Categories</option>
+                <option value="Public">Public</option>
+                <option value="RBA Personnel">RBA Personnel</option>
+                <option value="RBA Family">RBA Family</option>
+              </select>
 
-          <div className={`${mobileFiltersOpen ? 'flex' : 'hidden lg:flex'} gap-1.5 overflow-x-auto no-scrollbar items-center`}>
-            {['ALL', 'Class 1', 'Class 2', 'Class 3', 'Class 4'].map((cls) => (
+              <select
+                aria-label="Filter by readiness"
+                value={readinessFilter}
+                onChange={(e) => setReadinessFilter(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-[11px] font-semibold text-slate-200 cursor-pointer"
+              >
+                <option value="ALL">All Readiness</option>
+                <option value="Class 1">Class 1</option>
+                <option value="Class 2">Class 2</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 4">Class 4</option>
+              </select>
+
               <button
-                key={cls}
                 type="button"
-                onClick={() => setReadinessFilter(cls)}
-                className={`px-2.5 py-1 rounded-xl text-[10px] font-semibold border shrink-0 transition ${
-                  readinessFilter === cls
-                    ? 'gemini-btn border-transparent'
-                    : 'glass-card text-slate-400 border-white/10'
+                onClick={() => setAllergyOnly((v) => !v)}
+                className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border shrink-0 flex items-center gap-1 transition cursor-pointer ${
+                  allergyOnly
+                    ? 'bg-rose-500/20 text-rose-300 border-rose-400/45'
+                    : 'glass-card text-slate-300 border-white/15'
                 }`}
               >
-                {cls === 'ALL' ? 'All Readiness' : cls}
+                <AlertTriangle className="w-3 h-3 text-rose-400" />
+                <span className="hidden sm:inline">Risk</span>
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setAllergyOnly((v) => !v)}
-              className={`px-2.5 py-1 rounded-xl text-[10px] font-bold border shrink-0 flex items-center gap-1 transition cursor-pointer ${
-                allergyOnly
-                  ? 'bg-rose-500/25 text-rose-200 border-rose-400/50'
-                  : 'glass-card text-slate-400 border-white/10'
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Full-Width Enterprise Data Table (Desktop) + Clean Tap-to-Modal Cards (Mobile) */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 lg:px-4 py-2 no-scrollbar">
+        {filtered.length === 0 ? (
+          <div className="glass-card rounded-2xl p-8 text-center space-y-2">
+            <p className="text-sm font-bold text-white">No patients in this view</p>
+            <p className="text-xs text-slate-400">
+              Try switching tabs (All / Today&apos;s / Upcoming) or clearing your search filter.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Desktop Data Table */}
+            <div className="hidden md:block glass-card rounded-2xl overflow-hidden">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/10 bg-white/5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <th className="py-2.5 px-3">Patient</th>
+                    <th className="py-2.5 px-3">CID / Service No.</th>
+                    <th className="py-2.5 px-3">Age / Sex / Blood</th>
+                    <th className="py-2.5 px-3">Unit &amp; Phone</th>
+                    <th className="py-2.5 px-3">Schedule / Last Visit</th>
+                    <th className="py-2.5 px-3">Safety Alerts</th>
+                    <th className="py-2.5 px-3">Readiness</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10 text-xs">
+                  {filtered.map((p) => {
+                    const nextAppt = appointments.find(
+                      (a) => a.patientId === p.id && a.status !== 'completed'
+                    );
+                    return (
+                      <tr
+                        key={p.id}
+                        onClick={() => {
+                          setActivePatient(p.id);
+                          setDetailModalOpen(true);
+                        }}
+                        className="hover:bg-white/8 transition cursor-pointer group"
+                      >
+                        <td className="py-2.5 px-3">
+                          <div className="flex items-center gap-2.5">
+                            <div
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center text-[10px] font-extrabold shrink-0 border ${
+                                (p.category ?? 'RBA Personnel') === 'Public'
+                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
+                                  : 'bg-sky-500/15 text-sky-300 border-sky-400/35'
+                              }`}
+                            >
+                              {p.name
+                                .split(' ')
+                                .slice(0, 2)
+                                .map((w) => w[0])
+                                .join('')}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-bold text-white group-hover:text-sky-300 transition truncate">
+                                {p.rank ? `${p.rank} ` : ''}
+                                {p.name}
+                              </p>
+                              <span
+                                className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                                  (p.category ?? 'RBA Personnel') === 'Public'
+                                    ? 'bg-emerald-500/20 text-emerald-300'
+                                    : 'bg-sky-500/15 text-sky-300'
+                                }`}
+                              >
+                                {p.category ?? 'RBA Personnel'}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 font-mono text-[11px] text-slate-300">
+                          <div>{p.cid}</div>
+                          <div className="text-[10px] text-slate-400">{p.serviceNo}</div>
+                        </td>
+                        <td className="py-2.5 px-3 text-slate-300">
+                          {p.age}y / {p.gender} • <strong className="text-rose-300">{p.bloodGroup}</strong>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div className="text-slate-200 truncate max-w-[160px]">{p.unit}</div>
+                          <div className="text-[10px] font-mono text-sky-300">{p.phone}</div>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          {nextAppt ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 text-[10px] font-bold">
+                              <CalendarDays className="w-3 h-3" />
+                              {nextAppt.date === todayISO ? `Today ${nextAppt.time}` : `${nextAppt.date} ${nextAppt.time}`}
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-slate-400">Last: {p.lastVisit}</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          {p.allergies.length > 0 ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/30 text-[10px] font-bold">
+                              <AlertTriangle className="w-3 h-3" />
+                              {p.allergies[0]}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-emerald-400 font-semibold">Clear</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                              READINESS_BADGE[p.readinessClass]
+                            }`}
+                          >
+                            {p.readinessClass}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActivePatient(p.id);
+                                setDetailModalOpen(true);
+                              }}
+                              className="px-2.5 py-1 rounded-lg glass-card border border-white/15 text-[10px] font-bold text-slate-200 hover:border-sky-400/50 cursor-pointer"
+                            >
+                              Details
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openPatientIn3D(p.id);
+                              }}
+                              className="px-2.5 py-1 rounded-lg gemini-btn text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <Box className="w-3 h-3" />
+                              3D
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card Rows (Tap any card to open Details Modal) */}
+            <div className="md:hidden space-y-2">
+              {filtered.map((p) => {
+                const nextAppt = appointments.find(
+                  (a) => a.patientId === p.id && a.status !== 'completed'
+                );
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => {
+                      setActivePatient(p.id);
+                      setDetailModalOpen(true);
+                    }}
+                    className="p-3 rounded-2xl glass-card border border-white/10 space-y-2 cursor-pointer active:scale-[0.99] transition"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300 flex items-center justify-center text-xs font-extrabold shrink-0">
+                          {p.name
+                            .split(' ')
+                            .slice(0, 2)
+                            .map((w) => w[0])
+                            .join('')}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-white truncate">
+                            {p.rank ? `${p.rank} ` : ''}
+                            {p.name}
+                          </p>
+                          <p className="text-[10px] font-mono text-slate-400 truncate">
+                            CID: {p.cid} • {p.phone}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 ${
+                          READINESS_BADGE[p.readinessClass]
+                        }`}
+                      >
+                        {p.readinessClass}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span>{p.unit} • {p.age}y/{p.gender} • {p.bloodGroup}</span>
+                      <span className="text-sky-300 font-semibold">
+                        {nextAppt ? `${nextAppt.date} ${nextAppt.time}` : `Last ${p.lastVisit}`}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Patient 360 Details Modal (Opened on Row Click — Desktop & Mobile) */}
+      <BottomSheet
+        open={detailModalOpen && Boolean(liveDetail)}
+        onClose={() => setDetailModalOpen(false)}
+        wide
+        title={liveDetail ? `${liveDetail.rank ? `${liveDetail.rank} ` : ''}${liveDetail.name}` : ''}
+        subtitle={
+          liveDetail
+            ? `CID: ${liveDetail.cid} • ${liveDetail.serviceNo} • ${liveDetail.unit} • ${liveDetail.bloodGroup}`
+            : ''
+        }
+        headerBadge={
+          liveDetail && (
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                READINESS_BADGE[liveDetail.readinessClass]
               }`}
             >
-              <AlertTriangle className="w-3 h-3 text-rose-400" />
-              Allergy / Risk Only
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Desktop Master-Detail Split View / Mobile Cards */}
-      <div className="flex-1 min-h-0 lg:grid lg:grid-cols-12 lg:gap-3 lg:px-4 lg:py-2 overflow-hidden">
-        {/* Left: Patient List */}
-        <div className="h-full overflow-y-auto px-2.5 lg:px-0 py-2 lg:py-0 space-y-2 lg:col-span-5 no-scrollbar">
-          {filtered.map((p) => {
-            const isCurrent = p.id === liveDetail?.id;
-            const totalLogs =
-              Object.values(p.teeth).reduce((acc, t) => acc + t.logs.length, 0) +
-              p.soapNotes.length +
-              (p.snapshots?.length ?? 0) +
-              (p.photos?.length ?? 0) +
-              (p.specialtyRecords?.length ?? 0);
-
-            return (
-              <div
-                key={p.id}
-                onClick={() => setActivePatient(p.id)}
-                className={`p-3 rounded-2xl border transition cursor-pointer ${
-                  isCurrent
-                    ? 'glass-card-glow border-sky-400/50'
-                    : 'glass-card border-white/10 hover:border-white/20'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center text-[11px] font-extrabold shrink-0 border ${
-                        (p.category ?? 'RBA Personnel') === 'Public'
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
-                          : 'bg-sky-500/15 text-sky-300 border-sky-400/35'
-                      }`}
-                    >
-                      {p.name
-                        .split(' ')
-                        .slice(0, 2)
-                        .map((w) => w[0])
-                        .join('')}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-slate-100">
-                          {p.rank ? `${p.rank} ` : ''}
-                          {p.name}
-                        </span>
-                        <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                            (p.category ?? 'RBA Personnel') === 'Public'
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-sky-500/15 text-sky-300'
-                          }`}
-                        >
-                          {p.category === 'Public' ? 'Public' : p.serviceNo}
-                        </span>
-                      </div>
-                      <p className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">
-                        CID: {p.cid} • {p.phone}
-                      </p>
-                      <p className="text-[11px] text-slate-400 truncate">
-                        {p.unit} • {p.age}y/{p.gender} • Blood {p.bloodGroup}
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 ${
-                      READINESS_BADGE[p.readinessClass]
-                    }`}
-                  >
-                    {p.readinessClass}
-                  </span>
-                </div>
-
-                {p.allergies.length > 0 && (
-                  <div className="mt-2 flex items-center gap-1 text-[10px] text-rose-300 bg-rose-500/12 border border-rose-500/25 px-2 py-1 rounded-lg">
-                    <AlertTriangle className="w-3 h-3 text-rose-400 shrink-0" />
-                    <span>Allergy: {p.allergies.join(', ')}</span>
-                  </div>
-                )}
-
-                <div className="mt-2.5 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openPatientIn3D(p.id);
-                    }}
-                    className="flex-1 py-1.5 rounded-xl gemini-btn font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition"
-                  >
-                    <Box className="w-3.5 h-3.5" />
-                    3D Chart
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActivePatient(p.id);
-                      setMobileDetailOpen(true);
-                    }}
-                    className="lg:hidden flex-1 py-1.5 rounded-xl glass-card text-slate-200 font-semibold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-sky-300" />
-                    Patient 360 ({totalLogs})
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Desktop Right: Always-Open Enterprise Patient 360 File */}
-        <aside className="hidden lg:flex lg:flex-col lg:col-span-7 glass-card rounded-3xl p-4 overflow-hidden">
-          {liveDetail && (
-            <>
-              <div className="space-y-3 pb-3 mb-3 border-b border-white/10 shrink-0">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl gemini-btn flex items-center justify-center text-sm font-extrabold shrink-0">
-                      {liveDetail.name
-                        .split(' ')
-                        .slice(0, 2)
-                        .map((w) => w[0])
-                        .join('')}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-base font-extrabold gemini-text truncate">
-                          {liveDetail.rank} {liveDetail.name}
-                        </h2>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-200">
-                          {liveDetail.bloodGroup} • {liveDetail.age}y/{liveDetail.gender}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs font-mono text-slate-400 flex-wrap">
-                        <span>CID: {liveDetail.cid}</span>
-                        <span>• {liveDetail.serviceNo}</span>
-                        <span>• {liveDetail.unit}</span>
-                        <a
-                          href={`tel:${liveDetail.phone}`}
-                          className="inline-flex items-center gap-1 text-sky-300 hover:underline"
-                        >
-                          <Phone className="w-3 h-3" />
-                          {liveDetail.phone}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={openQuickLog}
-                      className="px-3 py-1.5 rounded-xl gemini-gold-btn text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <ClipboardPlus className="w-3.5 h-3.5" />
-                      + Log Visit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openPatientIn3D(liveDetail.id)}
-                      className="px-3 py-1.5 rounded-xl gemini-btn text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Box className="w-3.5 h-3.5" />
-                      Open 3D Chart
-                    </button>
-                  </div>
-                </div>
-
-                {/* Clinical Safety Alerts & 360 Summary */}
-                {(liveDetail.allergies.length > 0 || liveDetail.systemicConditions.length > 0) && (
-                  <div className="flex flex-wrap gap-2">
-                    {liveDetail.allergies.length > 0 && (
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-400/35 text-[11px] font-bold text-rose-300">
-                        <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                        Allergies: {liveDetail.allergies.join(', ')}
-                      </div>
-                    )}
-                    {liveDetail.systemicConditions.length > 0 && (
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] font-bold text-amber-300">
-                        <HeartPulse className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                        Systemic: {liveDetail.systemicConditions.join(', ')}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-4 gap-2 text-center">
-                  <div className="px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
-                    <p className="text-[10px] text-slate-400">Teeth Findings</p>
-                    <p className="text-xs font-extrabold text-sky-300">
-                      {Object.values(liveDetail.teeth).filter((t) => t.status !== 'healthy').length}
-                    </p>
-                  </div>
-                  <div className="px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
-                    <p className="text-[10px] text-slate-400">Clinical Logs</p>
-                    <p className="text-xs font-extrabold text-white">
-                      {allToothLogs.length + liveDetail.soapNotes.length}
-                    </p>
-                  </div>
-                  <div className="px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
-                    <p className="text-[10px] text-slate-400">Prescriptions</p>
-                    <p className="text-xs font-extrabold text-emerald-300">
-                      {liveDetail.prescriptions.length}
-                    </p>
-                  </div>
-                  <div className="px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
-                    <p className="text-[10px] text-slate-400">X-Rays / Photos</p>
-                    <p className="text-xs font-extrabold text-amber-300">
-                      {liveDetail.radiographs.length + (liveDetail.photos?.length ?? 0) + allToothPhotos.length}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex-1 overflow-y-auto pr-1 no-scrollbar">
-                {renderMasterFileBody()}
-              </div>
-            </>
-          )}
-        </aside>
-      </div>
-
-      {/* Mobile Native Full-Screen Patient 360 Slide-Over */}
-      {mobileDetailOpen && liveDetail && (
-        <div className="fixed inset-0 z-40 lg:hidden aurora-bg dot-grid flex flex-col">
-          <div className="shrink-0 glass-panel border-x-0 border-t-0 px-3.5 py-3 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileDetailOpen(false)}
-              className="px-2.5 py-1.5 rounded-xl glass-card text-xs font-bold text-slate-200 flex items-center gap-1"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back
-            </button>
-            <div className="min-w-0 flex-1 text-center">
-              <p className="text-xs font-extrabold text-white truncate">
-                {liveDetail.rank} {liveDetail.name}
-              </p>
-              <p className="text-[10px] text-slate-400 truncate">
-                CID: {liveDetail.cid} • {liveDetail.bloodGroup}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={openQuickLog}
-                className="px-2.5 py-1.5 rounded-xl gemini-gold-btn text-[11px] font-bold"
-              >
-                + Log
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileDetailOpen(false);
-                  openPatientIn3D(liveDetail.id);
-                }}
-                className="px-2.5 py-1.5 rounded-xl gemini-btn text-[11px] font-bold"
-              >
-                3D
-              </button>
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 no-scrollbar">
-            {(liveDetail.allergies.length > 0 || liveDetail.systemicConditions.length > 0) && (
-              <div className="flex flex-wrap gap-1.5">
+              {liveDetail.readinessClass}
+            </span>
+          )
+        }
+      >
+        {liveDetail && (
+          <div className="space-y-3">
+            {/* Primary Selection & Clinical Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center gap-2 flex-wrap">
                 {liveDetail.allergies.length > 0 && (
-                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-400/35 text-[11px] font-bold text-rose-300">
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                    Allergies: {liveDetail.allergies.join(', ')}
-                  </div>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-400/35 text-[11px] font-bold text-rose-300">
+                    <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                    Allergy: {liveDetail.allergies.join(', ')}
+                  </span>
                 )}
                 {liveDetail.systemicConditions.length > 0 && (
-                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] font-bold text-amber-300">
-                    <HeartPulse className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    Systemic: {liveDetail.systemicConditions.join(', ')}
-                  </div>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] font-bold text-amber-300">
+                    <HeartPulse className="w-3.5 h-3.5 text-amber-400" />
+                    {liveDetail.systemicConditions.join(', ')}
+                  </span>
                 )}
+                <a
+                  href={`tel:${liveDetail.phone}`}
+                  className="inline-flex items-center gap-1 text-xs font-mono text-sky-300 hover:underline"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  {liveDetail.phone}
+                </a>
               </div>
-            )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDetailModalOpen(false);
+                    openQuickLog();
+                  }}
+                  className="px-3 py-2 rounded-xl gemini-gold-btn text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ClipboardPlus className="w-3.5 h-3.5" />
+                  + Log Visit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDetailModalOpen(false);
+                    openPatientIn3D(liveDetail.id);
+                  }}
+                  className="px-3.5 py-2 rounded-xl gemini-btn text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  Select &amp; Open 3D Chart
+                </button>
+              </div>
+            </div>
+
             {renderMasterFileBody()}
           </div>
-        </div>
-      )}
+        )}
+      </BottomSheet>
 
       {/* Zoomed 3D Snapshot / Photo Modal */}
       {zoomedSnapshot && (

@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { IdentityStrip } from '../../components/hm/IdentityStrip';
 import { ExpressLogSheet } from '../../components/clinical/ExpressLogSheet';
 import { useHospitalStore } from '../../store/useHospitalStore';
+import { useSessionStore } from '../../store/useSessionStore';
 import { ScheduleView } from '../../components/schedule/ScheduleView';
 import { PatientsView } from '../../components/patients/PatientsView';
 
@@ -11,24 +13,155 @@ const ChartView = lazy(() =>
   }))
 );
 
+const DEPT_CONFIG: Record<
+  string,
+  {
+    title: string;
+    subtitle: string;
+    focusLabel: string;
+    focusValue: string;
+    accentClass: string;
+    shortcuts: Array<{ label: string; to: string }>;
+  }
+> = {
+  endo: {
+    title: 'Endodontics Specialist Dashboard',
+    subtitle: 'Root Canal Therapy • Apex Locator • Pulp Vitality & Obturation',
+    focusLabel: 'Active RCT / Pulpitis',
+    focusValue: 'Apex & 3D Canal Ready',
+    accentClass: 'text-emerald-300',
+    shortcuts: [
+      { label: 'Open 3D Endo Chart', to: '../chart' },
+      { label: 'Chair Schedule', to: '../board' },
+    ],
+  },
+  omfs: {
+    title: 'Oral & Maxillofacial Surgery (OMFS) Dashboard',
+    subtitle: 'Guided Implants • Impactions • IAN Nerve Clearance • Trauma',
+    focusLabel: 'Surgical & Implant Queue',
+    focusValue: 'CBCT + Guided Surgery',
+    accentClass: 'text-rose-300',
+    shortcuts: [
+      { label: 'Guided Implant 3D', to: '../chart' },
+      { label: 'Consents & Readiness', to: '../pms/consents' },
+    ],
+  },
+  prostho: {
+    title: 'Prosthodontics & Lab Dashboard',
+    subtitle: 'Crowns • Bridges • Vita Shade Matrix • Prostho Lab Tickets',
+    focusLabel: 'Crown / Bridge Lab Cases',
+    focusValue: 'Shade & Try-In Tracking',
+    accentClass: 'text-sky-300',
+    shortcuts: [
+      { label: '3D Restorative Chart', to: '../chart' },
+      { label: 'Lab Cases (PMS)', to: '../pms/lab' },
+    ],
+  },
+  ortho: {
+    title: 'Orthodontics (ABO-OGS) Specialist Dashboard',
+    subtitle: '3D Study Models • Ceph Analysis • Braces & Aligners • Recalls',
+    focusLabel: 'ABO-OGS & Recall Queue',
+    focusValue: '6-View 3D Study Models',
+    accentClass: 'text-amber-300',
+    shortcuts: [
+      { label: 'Ortho 3D Studio', to: '../pms' },
+      { label: 'Recall Schedule', to: '../board' },
+    ],
+  },
+};
+
 export function DoctorDashboard() {
+  const { deptSlug } = useParams();
+  const navigate = useNavigate();
+  const session = useSessionStore((s) => s.session);
   const encounters = useHospitalStore((s) => s.encounters);
   const patients = useHospitalStore((s) => s.patients);
   const setActive = useHospitalStore((s) => s.setActivePatient);
   const openLog = useHospitalStore((s) => s.openExpressLog);
-  const queue = encounters.filter((e) => e.status !== 'completed' && e.status !== 'cancelled');
+
+  const activeDept = deptSlug ?? session?.departmentKey ?? 'endo';
+  const cfg = DEPT_CONFIG[activeDept] ?? DEPT_CONFIG.endo;
+  const deptQueue = encounters.filter(
+    (e) =>
+      e.status !== 'completed' &&
+      e.status !== 'cancelled' &&
+      (e.departmentKey === activeDept || encounters.length <= 3)
+  );
+  const queue = deptQueue.length > 0 ? deptQueue : encounters.filter((e) => e.status !== 'completed');
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold gemini-text">Doctor Command</h1>
-          <p className="text-sm text-slate-400">Photo-first queue · Express log · Done &amp; next</p>
+          <p className={`text-[11px] font-bold uppercase tracking-wider ${cfg.accentClass}`}>
+            {activeDept.toUpperCase()} SPECIALIST WORKSPACE
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold gemini-text">{cfg.title}</h1>
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5">{cfg.subtitle}</p>
         </div>
-        <button type="button" className="hm-btn" onClick={openLog}>
-          + Express Log
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {cfg.shortcuts.map((s) => (
+            <button
+              key={s.label}
+              type="button"
+              onClick={() => navigate(s.to)}
+              className="px-3 py-2 rounded-xl glass-card border border-white/15 text-xs font-bold text-slate-200 hover:border-sky-400/50 cursor-pointer"
+            >
+              {s.label}
+            </button>
+          ))}
+          <button type="button" className="hm-btn text-xs" onClick={openLog}>
+            + Express Log
+          </button>
+        </div>
       </div>
+
+      {/* Specialist Department Switcher */}
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+        {(['endo', 'omfs', 'prostho', 'ortho'] as const).map((d) => (
+          <button
+            key={d}
+            type="button"
+            onClick={() => {
+              if (session) {
+                navigate(`/app/${session.organization.slug}/${session.facility.slug}/doctor/${d}/dashboard`);
+              }
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border shrink-0 cursor-pointer transition ${
+              activeDept === d
+                ? 'gemini-btn border-transparent'
+                : 'glass-card text-slate-300 border-white/10'
+            }`}
+          >
+            {d === 'endo'
+              ? 'Endodontics'
+              : d === 'omfs'
+              ? 'OMFS / Surgery'
+              : d === 'prostho'
+              ? 'Prosthodontics'
+              : 'Orthodontics (ABO)'}
+          </button>
+        ))}
+      </div>
+
+      {/* Department KPI Strip */}
+      <div className="grid sm:grid-cols-3 gap-3">
+        <div className="glass-card rounded-2xl p-3.5">
+          <p className="text-[10px] uppercase tracking-wider text-slate-400">Department Queue</p>
+          <p className="text-2xl font-extrabold text-white">{queue.length}</p>
+        </div>
+        <div className="glass-card rounded-2xl p-3.5">
+          <p className="text-[10px] uppercase tracking-wider text-slate-400">{cfg.focusLabel}</p>
+          <p className={`text-sm font-extrabold mt-1 ${cfg.accentClass}`}>{cfg.focusValue}</p>
+        </div>
+        <div className="glass-card rounded-2xl p-3.5">
+          <p className="text-[10px] uppercase tracking-wider text-slate-400">Paired Care Team</p>
+          <p className="text-sm font-bold text-slate-200 mt-1">
+            {session?.careTeam?.pairedNurseName ?? 'Chairside Nurse Assigned'}
+          </p>
+        </div>
+      </div>
+
       <div className="grid gap-3">
         {queue.map((e) => {
           const p = patients.find((x) => x.id === e.patientId);

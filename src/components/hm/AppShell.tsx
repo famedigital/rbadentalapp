@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useSessionStore } from '../../store/useSessionStore';
 import { useDentalStore } from '../../store/useDentalStore';
+import { GlobalSearchBar } from '../clinical/GlobalSearchBar';
 import type { AppRole } from '../../types/hospital';
 
 const NAV: Record<AppRole, Array<{ to: string; label: string }>> = {
@@ -151,7 +152,28 @@ export function AppShell() {
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 p-2 lg:p-3 overflow-auto">
+      <main className="flex-1 min-w-0 p-2 lg:p-3 overflow-auto space-y-2.5">
+        <div className="glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-3">
+          <GlobalSearchBar
+            onSelectPatient={() => {
+              const base =
+                session.role === 'doctor' || session.role === 'nurse'
+                  ? `/app/${session.organization.slug}/${session.facility.slug}/${session.role}/${session.departmentKey ?? 'endo'}/patients`
+                  : '/suite';
+              navigate(base);
+            }}
+            onSelectMedicine={() => {
+              if (session.role === 'pharmacy') {
+                navigate(`/app/${session.organization.slug}/${session.facility.slug}/pharmacy/dispense`);
+              } else {
+                navigate('/suite');
+              }
+            }}
+          />
+          <span className="hidden sm:inline text-[11px] text-slate-400 shrink-0">
+            Search Patients • Medicines • Reports
+          </span>
+        </div>
         <Outlet />
       </main>
     </div>

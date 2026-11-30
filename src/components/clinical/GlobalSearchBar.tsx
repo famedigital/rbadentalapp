@@ -1,0 +1,244 @@
+import React, { useMemo, useState } from 'react';
+import { FileText, Pill, Search, User, X } from 'lucide-react';
+import { useDentalStore } from '../../store/useDentalStore';
+
+interface GlobalSearchBarProps {
+  onSelectPatient?: (patientId: string) => void;
+  onSelectMedicine?: () => void;
+}
+
+export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
+  onSelectPatient,
+  onSelectMedicine,
+}) => {
+  const patients = useDentalStore((s) => s.patients);
+  const pharmacy = useDentalStore((s) => s.pharmacy);
+  const setActivePatient = useDentalStore((s) => s.setActivePatient);
+  const setActiveTab = useDentalStore((s) => s.setActiveTab);
+  const openPatientIn3D = useDentalStore((s) => s.openPatientIn3D);
+
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+
+  const q = query.trim().toLowerCase();
+
+  const results = useMemo(() => {
+    if (!q) return { patients: [], medicines: [], reports: [] };
+
+    const matchedPatients = patients
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.cid ?? '').toLowerCase().includes(q) ||
+          p.serviceNo.toLowerCase().includes(q) ||
+          p.phone.toLowerCase().includes(q) ||
+          p.unit.toLowerCase().includes(q)
+      )
+      .slice(0, 5);
+
+    const matchedMeds = pharmacy
+      .filter(
+        (m) =>
+          m.name.toLowerCase().includes(q) ||
+          m.genericName.toLowerCase().includes(q) ||
+          m.batchNo.toLowerCase().includes(q) ||
+          m.category.toLowerCase().includes(q)
+      )
+      .slice(0, 4);
+
+    const matchedReports: Array<{
+      id: string;
+      patientId: string;
+      patientName: string;
+      title: string;
+      subtitle: string;
+    }> = [];
+
+    for (const p of patients) {
+      for (const log of Object.values(p.teeth).flatMap((t) => t.logs)) {
+        if (
+          log.title.toLowerCase().includes(q) ||
+          log.details.toLowerCase().includes(q) ||
+          String(log.toothFdi).includes(q)
+        ) {
+          matchedReports.push({
+            id: log.id,
+            patientId: p.id,
+            patientName: `${p.rank ? `${p.rank} ` : ''}${p.name}`,
+            title: `Tooth #${log.toothFdi}: ${log.title}`,
+            subtitle: `${log.kind.toUpperCase()} • ${log.timestamp}`,
+          });
+        }
+      }
+      for (const s of p.soapNotes) {
+        if (
+          s.assessment.toLowerCase().includes(q) ||
+          s.plan.toLowerCase().includes(q) ||
+          s.subjective.toLowerCase().includes(q)
+        ) {
+          matchedReports.push({
+            id: s.id,
+            patientId: p.id,
+            patientName: `${p.rank ? `${p.rank} ` : ''}${p.name}`,
+            title: `SOAP: ${s.assessment}`,
+            subtitle: `Plan: ${s.plan} • ${s.date}`,
+          });
+        }
+      }
+      if (matchedReports.length >= 5) break;
+    }
+
+    return {
+      patients: matchedPatients,
+      medicines: matchedMeds,
+      reports: matchedReports.slice(0, 5),
+    };
+  }, [q, patients, pharmacy]);
+
+  const hasAny =
+    results.patients.length > 0 || results.medicines.length > 0 || results.reports.length > 0;
+
+  return (
+    <div className="relative flex-1 max-w-md">
+      <div className="relative">
+        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={query}
+          onFocus={() => setOpen(true)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          placeholder="Search patients, CID, medicines, reports..."
+          className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/8 border border-white/15 text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-sky-400"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setOpen(false);
+            }}
+            aria-label="Clear search"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {open && q.length > 0 && (
+        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 glass-card-glow rounded-2xl p-2 max-h-80 overflow-y-auto shadow-2xl space-y-2">
+          {!hasAny && (
+            <p className="text-xs text-slate-400 text-center py-4">
+              No patients, medicines, or reports matching &ldquo;{query}&rdquo;
+            </p>
+          )}
+
+          {results.patients.length > 0 && (
+            <div className="space-y-1">
+              <p className="px-2 text-[9px] font-bold uppercase tracking-wider text-sky-300">
+                Patients ({results.patients.length})
+              </p>
+              {results.patients.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setActivePatient(p.id);
+                    onSelectPatient?.(p.id);
+                    setActiveTab('patients');
+                    setOpen(false);
+                  }}
+                  className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <User className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">
+                        {p.rank ? `${p.rank} ` : ''}
+                        {p.name}
+                      </p>
+                      <p className="text-[10px] text-slate-400 truncate">
+                        CID: {p.cid} • {p.phone}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 shrink-0">
+                    Patient 360
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {results.medicines.length > 0 && (
+            <div className="space-y-1">
+              <p className="px-2 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+                Medicines ({results.medicines.length})
+              </p>
+              {results.medicines.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectMedicine?.();
+                    setActiveTab('pharmacy');
+                    setOpen(false);
+                  }}
+                  className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Pill className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">{m.name}</p>
+                      <p className="text-[10px] text-slate-400 truncate">
+                        {m.genericName} • Batch {m.batchNo} • Stock: {m.stock}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">
+                    Pharmacy
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {results.reports.length > 0 && (
+            <div className="space-y-1">
+              <p className="px-2 text-[9px] font-bold uppercase tracking-wider text-amber-300">
+                Clinical Reports &amp; Logs ({results.reports.length})
+              </p>
+              {results.reports.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => {
+                    openPatientIn3D(r.patientId);
+                    setOpen(false);
+                  }}
+                  className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FileText className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">{r.title}</p>
+                      <p className="text-[10px] text-slate-400 truncate">
+                        {r.patientName} • {r.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 shrink-0">
+                    3D / Log
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
