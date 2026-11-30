@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { FileText, Pill, Search, User, X } from 'lucide-react';
+import { FileText, Package, Pill, Search, User, X } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
+import { Patient360Modal } from '../patients/Patient360Modal';
+import { BottomSheet } from '../layout/BottomSheet';
+import type { PharmacyItem } from '../../types/dental';
 
 interface GlobalSearchBarProps {
   onSelectPatient?: (patientId: string) => void;
@@ -19,6 +22,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
 
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [modalPatientId, setModalPatientId] = useState<string | null>(null);
+  const [selectedMed, setSelectedMed] = useState<PharmacyItem | null>(null);
 
   const q = query.trim().toLowerCase();
 
@@ -147,8 +152,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
                   type="button"
                   onClick={() => {
                     setActivePatient(p.id);
-                    onSelectPatient?.(p.id);
-                    setActiveTab('patients');
+                    setModalPatientId(p.id);
                     setOpen(false);
                   }}
                   className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
@@ -183,8 +187,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
                   key={m.id}
                   type="button"
                   onClick={() => {
-                    onSelectMedicine?.();
-                    setActiveTab('pharmacy');
+                    setSelectedMed(m);
                     setOpen(false);
                   }}
                   className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
@@ -216,7 +219,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
                   key={r.id}
                   type="button"
                   onClick={() => {
-                    openPatientIn3D(r.patientId);
+                    setActivePatient(r.patientId);
+                    setModalPatientId(r.patientId);
                     setOpen(false);
                   }}
                   className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
@@ -239,6 +243,64 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
           )}
         </div>
       )}
+
+      <Patient360Modal
+        open={Boolean(modalPatientId)}
+        patientId={modalPatientId}
+        onClose={() => setModalPatientId(null)}
+        onOpen3D={(id) => {
+          setModalPatientId(null);
+          if (onSelectPatient) onSelectPatient(id);
+          else openPatientIn3D(id);
+        }}
+      />
+
+      <BottomSheet
+        open={Boolean(selectedMed)}
+        onClose={() => setSelectedMed(null)}
+        title={selectedMed ? selectedMed.name : ''}
+        subtitle={
+          selectedMed ? `${selectedMed.genericName} • ${selectedMed.category} • ${selectedMed.dosageForm}` : ''
+        }
+      >
+        {selectedMed && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Stock Available</p>
+                <p className="text-base font-extrabold text-emerald-300">
+                  {selectedMed.stock} {selectedMed.unit}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">FEFO Batch</p>
+                <p className="font-mono font-bold text-white">{selectedMed.batchNo}</p>
+              </div>
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Expiry Date</p>
+                <p className="font-mono font-bold text-amber-300">{selectedMed.expiry}</p>
+              </div>
+            </div>
+            <div className="p-3 rounded-xl glass-card text-xs text-slate-300 flex items-center gap-2">
+              <Package className="w-4 h-4 text-sky-300 shrink-0" />
+              <span>
+                Storage: {selectedMed.storage} • Reorder Level: ≤ {selectedMed.reorderLevel}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMed(null);
+                if (onSelectMedicine) onSelectMedicine();
+                else setActiveTab('pharmacy');
+              }}
+              className="w-full py-2.5 rounded-xl gemini-btn text-xs font-bold cursor-pointer"
+            >
+              Open Full Pharmacy POS
+            </button>
+          </div>
+        )}
+      </BottomSheet>
     </div>
   );
 };

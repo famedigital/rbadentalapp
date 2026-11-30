@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Monitor, Moon, Settings, Sun, User } from 'lucide-react';
+import { Camera, LogOut, Monitor, Moon, Settings, Sun, User } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
 import { useSessionStore } from '../../store/useSessionStore';
 import { BottomSheet } from '../layout/BottomSheet';
@@ -28,6 +28,31 @@ export const AccountMenu: React.FC = () => {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('rba_staff_profile_photo');
+    } catch {
+      return null;
+    }
+  });
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setProfilePhoto(reader.result);
+        try {
+          localStorage.setItem('rba_staff_profile_photo', reader.result);
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const displayName = session?.displayName ?? 'Maj. Dr. Jigme Singye';
   const roleLabel = session?.role
@@ -49,8 +74,12 @@ export const AccountMenu: React.FC = () => {
         title="Profile, Settings & Logout"
         className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl glass-card border border-white/15 hover:border-sky-400/45 text-xs font-bold text-slate-200 cursor-pointer transition"
       >
-        <div className="w-6 h-6 rounded-lg gemini-btn flex items-center justify-center shrink-0">
-          <User className="w-3.5 h-3.5 text-white" />
+        <div className="w-6 h-6 rounded-lg gemini-btn flex items-center justify-center shrink-0 overflow-hidden">
+          {profilePhoto ? (
+            <img src={profilePhoto} alt={displayName} className="w-full h-full object-cover" />
+          ) : (
+            <User className="w-3.5 h-3.5 text-white" />
+          )}
         </div>
         <span className="hidden xl:inline max-w-[110px] truncate">{displayName.split(' ')[0]}</span>
       </button>
@@ -109,17 +138,45 @@ export const AccountMenu: React.FC = () => {
         subtitle={`${displayName} • ${roleLabel}`}
       >
         <div className="space-y-4">
-          {/* Profile Summary */}
+          {/* Profile Summary + Upload Photo */}
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            capture="user"
+            onChange={handlePhotoUpload}
+            className="hidden"
+          />
           <div className="p-3.5 rounded-2xl glass-card flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl gemini-btn flex items-center justify-center shrink-0">
-                <User className="w-5 h-5 text-white" />
-              </div>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                title="Upload Profile Photo"
+                className="relative w-12 h-12 rounded-xl gemini-btn flex items-center justify-center shrink-0 overflow-hidden cursor-pointer group"
+              >
+                {profilePhoto ? (
+                  <img src={profilePhoto} alt={displayName} className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-5 h-5 text-white" />
+                )}
+                <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                  <Camera className="w-4 h-4 text-white" />
+                </span>
+              </button>
               <div className="min-w-0">
                 <p className="text-sm font-extrabold text-white truncate">{displayName}</p>
                 <p className="text-xs text-slate-400 capitalize truncate">
                   {roleLabel} • {session?.facility.name ?? 'RBA Hospital Thimphu'}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="mt-1 text-[11px] font-bold text-sky-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Camera className="w-3 h-3" />
+                  {profilePhoto ? 'Change Profile Photo' : 'Upload Profile Photo'}
+                </button>
               </div>
             </div>
             <button

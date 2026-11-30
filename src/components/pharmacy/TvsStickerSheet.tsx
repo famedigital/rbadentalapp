@@ -87,11 +87,12 @@ export const TvsStickerSheet: React.FC<TvsStickerSheetProps> = ({ open, onClose,
     </div>
   );
 
-  return (
-    <div
-      className="fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-3 overflow-y-auto"
-      onClick={onClose}
-    >
+  return createPortal(
+    <>
+      <div
+        className="fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-3 overflow-y-auto"
+        onClick={onClose}
+      >
       <div
         className="w-full max-w-lg modal-surface rounded-3xl overflow-hidden flex flex-col max-h-[90dvh] animate-sheet-up"
         onClick={(e) => e.stopPropagation()}
@@ -200,10 +201,9 @@ export const TvsStickerSheet: React.FC<TvsStickerSheetProps> = ({ open, onClose,
         </div>
       </div>
 
-      {createPortal(
-        <div className="print-only-root">{stickerPaper}</div>,
-        document.body
-      )}
-    </div>
+      </div>
+      <div className="print-only-root">{stickerPaper}</div>
+    </>,
+    document.body
   );
 };

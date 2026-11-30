@@ -11,20 +11,22 @@ export function PharmacyDashboard() {
   });
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl sm:text-3xl font-extrabold gemini-text">Pharmacy Command</h1>
       <div className="grid sm:grid-cols-3 gap-3">
-        <div className="glass-card rounded-2xl p-4">
-          <p className="text-xs uppercase tracking-wide text-slate-400">Pending Rx</p>
-          <p className="text-3xl font-extrabold text-sky-300">{rx.length}</p>
+        <div className="glass-card rounded-2xl p-3.5">
+          <p className="text-[10px] uppercase tracking-wide text-slate-400">Pending Rx (Hospital)</p>
+          <p className="text-2xl font-extrabold text-sky-300">{rx.length}</p>
         </div>
-        <div className="glass-card rounded-2xl p-4">
-          <p className="text-xs uppercase tracking-wide text-slate-400">Low Stock</p>
-          <p className="text-3xl font-extrabold text-amber-300">{low.length}</p>
+        <div className="glass-card rounded-2xl p-3.5">
+          <p className="text-[10px] uppercase tracking-wide text-slate-400">Low Stock Alerts</p>
+          <p className="text-2xl font-extrabold text-amber-300">{low.length}</p>
         </div>
-        <div className="glass-card rounded-2xl p-4">
-          <p className="text-xs uppercase tracking-wide text-slate-400">Active SKUs</p>
-          <p className="text-3xl font-extrabold text-emerald-300">{products.length}</p>
+        <div className="glass-card rounded-2xl p-3.5">
+          <p className="text-[10px] uppercase tracking-wide text-slate-400">Active SKUs</p>
+          <p className="text-2xl font-extrabold text-emerald-300">{products.length}</p>
         </div>
+      </div>
+      <div className="rounded-2xl bg-[#070b14] text-white p-2 sm:p-3 border border-white/10">
+        <PharmacyView />
       </div>
     </div>
   );

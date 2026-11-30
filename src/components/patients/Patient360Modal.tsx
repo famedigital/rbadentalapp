@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Box,
@@ -46,9 +46,11 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
   const updateReadinessClass = useDentalStore((s) => s.updateReadinessClass);
   const openPatientIn3D = useDentalStore((s) => s.openPatientIn3D);
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
+  const addClinicalPhoto = useDentalStore((s) => s.addClinicalPhoto);
 
   const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'media'>('overview');
   const [printOpen, setPrintOpen] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const patient = useMemo(() => {
     if (!open) return null;
@@ -106,15 +108,55 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
         <div className="lg:grid lg:grid-cols-12 lg:gap-4 space-y-4 lg:space-y-0 items-start">
           {/* Left Summary Rail */}
           <div className="lg:col-span-4 space-y-3">
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              capture="user"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (typeof reader.result === 'string') {
+                    addClinicalPhoto(patient.id, {
+                      slot: 'Front (Extraoral)',
+                      department: 'General',
+                      clinician: 'Clinician',
+                      imageDataUrl: reader.result,
+                      notes: 'Patient Profile Photo',
+                    });
+                  }
+                };
+                reader.readAsDataURL(file);
+              }}
+            />
             <div className="p-3.5 rounded-2xl glass-card space-y-2.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl gemini-btn flex items-center justify-center text-xs font-extrabold shrink-0">
-                  {patient.name
-                    .split(' ')
-                    .slice(0, 2)
-                    .map((w) => w[0])
-                    .join('')}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  title="Upload Patient Photo"
+                  className="relative w-12 h-12 rounded-xl gemini-btn flex items-center justify-center text-xs font-extrabold shrink-0 overflow-hidden cursor-pointer group"
+                >
+                  {patient.photos?.[0]?.imageDataUrl ? (
+                    <img
+                      src={patient.photos[0].imageDataUrl}
+                      alt={patient.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    patient.name
+                      .split(' ')
+                      .slice(0, 2)
+                      .map((w) => w[0])
+                      .join('')
+                  )}
+                  <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                    <Camera className="w-4 h-4 text-white" />
+                  </span>
+                </button>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white truncate">
                     {patient.age}y / {patient.gender} •{' '}
@@ -127,6 +169,13 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
                     <Phone className="w-3 h-3" />
                     {patient.phone}
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => photoInputRef.current?.click()}
+                    className="block text-[10px] font-bold text-sky-300 hover:underline mt-0.5 cursor-pointer"
+                  >
+                    + Upload Photo
+                  </button>
                 </div>
               </div>
 

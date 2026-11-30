@@ -82,21 +82,22 @@ export function DoctorDashboard() {
   const [modalTarget, setModalTarget] = useState<{ id: string; name: string } | null>(null);
 
   const activeDept = deptSlug ?? session?.departmentKey ?? 'endo';
-  const cfg = DEPT_CONFIG[activeDept] ?? DEPT_CONFIG.endo;
-  const deptQueue = encounters.filter(
+  const [selectedDept, setSelectedDept] = useState<string>(activeDept);
+  const effectiveDept = deptSlug ?? selectedDept;
+  const cfg = DEPT_CONFIG[effectiveDept] ?? DEPT_CONFIG.endo;
+  const queue = encounters.filter(
     (e) =>
       e.status !== 'completed' &&
       e.status !== 'cancelled' &&
-      (e.departmentKey === activeDept || encounters.length <= 3)
+      e.departmentKey === effectiveDept
   );
-  const queue = deptQueue.length > 0 ? deptQueue : encounters.filter((e) => e.status !== 'completed');
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className={`text-[11px] font-bold uppercase tracking-wider ${cfg.accentClass}`}>
-            {activeDept.toUpperCase()} SPECIALIST WORKSPACE
+            {effectiveDept.toUpperCase()} SPECIALIST WORKSPACE
           </p>
           <h1 className="text-2xl sm:text-3xl font-extrabold gemini-text">{cfg.title}</h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-0.5">{cfg.subtitle}</p>
@@ -125,12 +126,13 @@ export function DoctorDashboard() {
             key={d}
             type="button"
             onClick={() => {
+              setSelectedDept(d);
               if (session) {
                 navigate(`/app/${session.organization.slug}/${session.facility.slug}/doctor/${d}/dashboard`);
               }
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border shrink-0 cursor-pointer transition ${
-              activeDept === d
+              effectiveDept === d
                 ? 'gemini-btn border-transparent'
                 : 'glass-card text-slate-300 border-white/10'
             }`}
@@ -165,6 +167,12 @@ export function DoctorDashboard() {
       </div>
 
       <div className="grid gap-3">
+        {queue.length === 0 && (
+          <div className="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
+            No active patients in {effectiveDept.toUpperCase()} queue right now. Use{' '}
+            <strong>+ Express Log</strong> or switch departments above.
+          </div>
+        )}
         {queue.map((e) => {
           const p = patients.find((x) => x.id === e.patientId);
           if (!p) return null;
