@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
 import { getTodayISO } from '../../data/seedData';
+import { Patient360Modal } from '../patients/Patient360Modal';
 import type { DentalDepartment } from '../../types/dental';
 
 const QUICK_DEPTS: Array<{ id: DentalDepartment; label: string }> = [
@@ -33,11 +34,14 @@ export const DashboardView: React.FC = () => {
   const patients = useDentalStore((s) => s.patients);
   const appointments = useDentalStore((s) => s.appointments);
   const activePatientId = useDentalStore((s) => s.activePatientId);
+  const setActivePatient = useDentalStore((s) => s.setActivePatient);
   const setActiveTab = useDentalStore((s) => s.setActiveTab);
   const openPatientIn3D = useDentalStore((s) => s.openPatientIn3D);
   const openPatientInDepartment = useDentalStore((s) => s.openPatientInDepartment);
   const openPatientInOrtho = useDentalStore((s) => s.openPatientInOrtho);
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
+
+  const [modalPatientId, setModalPatientId] = useState<string | null>(null);
 
   const today = getTodayISO();
   const todayApts = appointments
@@ -247,12 +251,17 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <div className="space-y-2">
-            {todayApts.slice(0, 3).map((apt) => {
+            {todayApts.slice(0, 5).map((apt) => {
               const pat = patients.find((p) => p.id === apt.patientId);
               return (
                 <div
                   key={apt.id}
-                  className="p-3 rounded-2xl glass-card flex items-center justify-between gap-2.5 hover:border-white/15 transition"
+                  onClick={() => {
+                    if (!pat) return;
+                    setActivePatient(pat.id);
+                    setModalPatientId(pat.id);
+                  }}
+                  className="p-3 rounded-2xl glass-card flex items-center justify-between gap-2.5 hover:border-sky-400/45 transition cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-400/25 text-[11px] font-mono font-bold text-sky-200 shrink-0">
@@ -268,13 +277,29 @@ export const DashboardView: React.FC = () => {
                     </div>
                   </div>
                   {pat && (
-                    <button
-                      type="button"
-                      onClick={() => openPatientIn3D(pat.id, apt.toothFdi)}
-                      className="px-3 py-1.5 rounded-xl bg-white/8 hover:bg-white/14 border border-white/12 text-[10px] font-bold text-sky-200 shrink-0 active:scale-95 transition"
-                    >
-                      Open 3D
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActivePatient(pat.id);
+                          setModalPatientId(pat.id);
+                        }}
+                        className="px-2.5 py-1.5 rounded-xl glass-card border border-white/15 text-[10px] font-bold text-slate-200 hover:border-sky-400/45 cursor-pointer"
+                      >
+                        Patient 360
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openPatientIn3D(pat.id, apt.toothFdi);
+                        }}
+                        className="px-3 py-1.5 rounded-xl gemini-btn text-[10px] font-bold active:scale-95 transition cursor-pointer"
+                      >
+                        Open 3D
+                      </button>
+                    </div>
                   )}
                 </div>
               );
@@ -306,6 +331,12 @@ export const DashboardView: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <Patient360Modal
+        open={Boolean(modalPatientId)}
+        patientId={modalPatientId}
+        onClose={() => setModalPatientId(null)}
+      />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface BottomSheetProps {
@@ -31,9 +32,9 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end lg:items-center justify-center modal-backdrop lg:p-5"
+      className="fixed inset-0 z-[80] flex items-end lg:items-center justify-center modal-backdrop lg:p-5"
       onClick={onClose}
     >
       <div
@@ -74,6 +75,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         {/* Scrollable Content */}
         <div className="overflow-y-auto flex-1 px-4 lg:px-5 py-3.5 no-scrollbar">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

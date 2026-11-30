@@ -222,8 +222,8 @@ export const PatientsView: React.FC = () => {
 
     return (
       <div className="space-y-3.5">
-        {/* Clean 4-Tab Segmented Control */}
-        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-white/5 border border-white/10">
+        {/* Calm Segmented Tabs */}
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
           {[
             { id: 'overview', label: 'Overview' },
             { id: 'logs', label: `Logs (${totalLogs})` },
@@ -234,10 +234,10 @@ export const PatientsView: React.FC = () => {
               key={t.id}
               type="button"
               onClick={() => setDetailTab(t.id as typeof detailTab)}
-              className={`py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer ${
+              className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                 detailTab === t.id
-                  ? 'gemini-btn text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
+                  : 'text-slate-400 hover:text-white border border-transparent'
               }`}
             >
               {t.label}
@@ -245,47 +245,36 @@ export const PatientsView: React.FC = () => {
           ))}
         </div>
 
-        {/* TAB 1: OVERVIEW */}
+        {/* TAB 1: OVERVIEW (Clinical Summary KPIs + Recent Activity + Readiness) */}
         {detailTab === 'overview' && (
           <div className="space-y-3">
-            {/* Quick Clinical Actions */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setPrintOpen(true)}
-                className="py-2.5 px-3 rounded-xl gemini-gold-btn font-bold text-xs flex items-center justify-center gap-1.5 active:scale-98 transition cursor-pointer"
-              >
-                <Printer className="w-4 h-4 shrink-0" />
-                <span>Print Report / Rx / Tx / Form</span>
-              </button>
-              <a
-                href={buildWhatsAppUrl(
-                  liveDetail.phone,
-                  formatPatientWhatsAppReport({
-                    rank: liveDetail.rank,
-                    name: liveDetail.name,
-                    serviceNo: liveDetail.serviceNo,
-                    readinessClass: liveDetail.readinessClass,
-                    findingsCount: Object.values(liveDetail.teeth).filter(
-                      (t) => t.status !== 'healthy'
-                    ).length,
-                    latestProcedure: allToothLogs[0]?.title,
-                    prescriptions: liveDetail.prescriptions.map(
-                      (r) => `${r.medication} (${r.dosage}, ${r.frequency} x ${r.duration})`
-                    ),
-                  })
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-2.5 px-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-98 transition"
-              >
-                <MessageCircle className="w-4 h-4 shrink-0" />
-                <span className="truncate">Send WhatsApp Report</span>
-              </a>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Teeth Findings</p>
+                <p className="text-lg font-extrabold text-sky-300">
+                  {Object.values(liveDetail.teeth).filter((t) => t.status !== 'healthy').length}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Clinical Logs</p>
+                <p className="text-lg font-extrabold text-white">{totalLogs}</p>
+              </div>
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Prescriptions</p>
+                <p className="text-lg font-extrabold text-emerald-300">
+                  {liveDetail.prescriptions.length}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-xl glass-card">
+                <p className="text-[10px] text-slate-400">Media &amp; X-Rays</p>
+                <p className="text-lg font-extrabold text-amber-300">
+                  {totalPhotos + liveDetail.radiographs.length}
+                </p>
+              </div>
             </div>
 
             {/* Deployment Readiness 1-Tap Selector */}
-            <div className="p-3.5 rounded-2xl glass-card space-y-2">
+            <div className="p-3 rounded-2xl glass-card space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
@@ -299,7 +288,7 @@ export const PatientsView: React.FC = () => {
                     key={cls}
                     type="button"
                     onClick={() => updateReadinessClass(liveDetail.id, cls)}
-                    className={`py-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                    className={`py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                       liveDetail.readinessClass === cls
                         ? READINESS_BADGE[cls]
                         : 'bg-white/5 text-slate-400 border-white/10 hover:border-white/20'
@@ -309,6 +298,43 @@ export const PatientsView: React.FC = () => {
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Recent Clinical Activity Preview */}
+            <div className="p-3 rounded-2xl glass-card space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Recent Clinical Activity
+                </span>
+                {totalLogs > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setDetailTab('logs')}
+                    className="text-[10px] font-bold text-sky-300 hover:underline cursor-pointer"
+                  >
+                    View all →
+                  </button>
+                )}
+              </div>
+              {allToothLogs.length === 0 && liveDetail.soapNotes.length === 0 ? (
+                <p className="text-xs text-slate-400 py-2">No recent clinical logs recorded.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {allToothLogs.slice(0, 3).map((log) => (
+                    <div
+                      key={log.id}
+                      className="px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <span className="font-semibold text-slate-200 truncate">
+                        #{log.toothFdi} • {log.title}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                        {log.timestamp}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Demographics & Lifestyle Summary */}
@@ -906,57 +932,120 @@ export const PatientsView: React.FC = () => {
         }
       >
         {liveDetail && (
-          <div className="space-y-3">
-            {/* Primary Selection & Clinical Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white/5 border border-white/10">
-              <div className="flex items-center gap-2 flex-wrap">
-                {liveDetail.allergies.length > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-400/35 text-[11px] font-bold text-rose-300">
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
-                    Allergy: {liveDetail.allergies.join(', ')}
-                  </span>
+          <div className="lg:grid lg:grid-cols-12 lg:gap-4 space-y-4 lg:space-y-0 items-start">
+            {/* Left Clinical Summary Rail */}
+            <div className="lg:col-span-4 space-y-3">
+              <div className="p-3.5 rounded-2xl glass-card space-y-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl gemini-btn flex items-center justify-center text-xs font-extrabold shrink-0">
+                    {liveDetail.name
+                      .split(' ')
+                      .slice(0, 2)
+                      .map((w) => w[0])
+                      .join('')}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white truncate">
+                      {liveDetail.age}y / {liveDetail.gender} •{' '}
+                      <span className="text-rose-300">{liveDetail.bloodGroup}</span>
+                    </p>
+                    <a
+                      href={`tel:${liveDetail.phone}`}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-sky-300 hover:underline"
+                    >
+                      <Phone className="w-3 h-3" />
+                      {liveDetail.phone}
+                    </a>
+                  </div>
+                </div>
+
+                {(liveDetail.allergies.length > 0 || liveDetail.systemicConditions.length > 0) && (
+                  <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">
+                    {liveDetail.allergies.map((a) => (
+                      <span
+                        key={a}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-400/35 text-[10px] font-bold text-rose-300"
+                      >
+                        <AlertTriangle className="w-3 h-3 text-rose-400" />
+                        {a}
+                      </span>
+                    ))}
+                    {liveDetail.systemicConditions.map((c) => (
+                      <span
+                        key={c}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold text-amber-300"
+                      >
+                        <HeartPulse className="w-3 h-3 text-amber-400" />
+                        {c}
+                      </span>
+                    ))}
+                  </div>
                 )}
-                {liveDetail.systemicConditions.length > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] font-bold text-amber-300">
-                    <HeartPulse className="w-3.5 h-3.5 text-amber-400" />
-                    {liveDetail.systemicConditions.join(', ')}
-                  </span>
-                )}
-                <a
-                  href={`tel:${liveDetail.phone}`}
-                  className="inline-flex items-center gap-1 text-xs font-mono text-sky-300 hover:underline"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  {liveDetail.phone}
-                </a>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDetailModalOpen(false);
-                    openQuickLog();
-                  }}
-                  className="px-3 py-2 rounded-xl gemini-gold-btn text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <ClipboardPlus className="w-3.5 h-3.5" />
-                  + Log Visit
-                </button>
+
+              {/* Clean Action Stack */}
+              <div className="space-y-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     setDetailModalOpen(false);
                     openPatientIn3D(liveDetail.id);
                   }}
-                  className="px-3.5 py-2 rounded-xl gemini-btn text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl gemini-btn text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <Box className="w-3.5 h-3.5" />
+                  <Box className="w-4 h-4" />
                   Select &amp; Open 3D Chart
                 </button>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDetailModalOpen(false);
+                      openQuickLog();
+                    }}
+                    className="py-2 px-2 rounded-xl glass-card border border-white/15 text-[11px] font-semibold text-slate-200 hover:border-sky-400/45 flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <ClipboardPlus className="w-3.5 h-3.5 text-sky-300" />
+                    Log
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrintOpen(true)}
+                    className="py-2 px-2 rounded-xl glass-card border border-white/15 text-[11px] font-semibold text-slate-200 hover:border-sky-400/45 flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-amber-300" />
+                    Print
+                  </button>
+                  <a
+                    href={buildWhatsAppUrl(
+                      liveDetail.phone,
+                      formatPatientWhatsAppReport({
+                        rank: liveDetail.rank,
+                        name: liveDetail.name,
+                        serviceNo: liveDetail.serviceNo,
+                        readinessClass: liveDetail.readinessClass,
+                        findingsCount: Object.values(liveDetail.teeth).filter(
+                          (t) => t.status !== 'healthy'
+                        ).length,
+                        latestProcedure: allToothLogs[0]?.title,
+                        prescriptions: liveDetail.prescriptions.map(
+                          (r) => `${r.medication} (${r.dosage}, ${r.frequency} x ${r.duration})`
+                        ),
+                      })
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-2 px-2 rounded-xl glass-card border border-white/15 text-[11px] font-semibold text-emerald-300 hover:border-emerald-400/45 flex items-center justify-center gap-1"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    WA
+                  </a>
+                </div>
               </div>
             </div>
 
-            {renderMasterFileBody()}
+            {/* Right Tabbed Clinical Workspace */}
+            <div className="lg:col-span-8">{renderMasterFileBody()}</div>
           </div>
         )}
       </BottomSheet>

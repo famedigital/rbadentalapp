@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { IdentityStrip } from '../../components/hm/IdentityStrip';
 import { ExpressLogSheet } from '../../components/clinical/ExpressLogSheet';
@@ -6,6 +6,7 @@ import { useHospitalStore } from '../../store/useHospitalStore';
 import { useSessionStore } from '../../store/useSessionStore';
 import { ScheduleView } from '../../components/schedule/ScheduleView';
 import { PatientsView } from '../../components/patients/PatientsView';
+import { Patient360Modal } from '../../components/patients/Patient360Modal';
 
 const ChartView = lazy(() =>
   import('../../components/dental3d/ChartView').then((m) => ({
@@ -78,6 +79,7 @@ export function DoctorDashboard() {
   const patients = useHospitalStore((s) => s.patients);
   const setActive = useHospitalStore((s) => s.setActivePatient);
   const openLog = useHospitalStore((s) => s.openExpressLog);
+  const [modalTarget, setModalTarget] = useState<{ id: string; name: string } | null>(null);
 
   const activeDept = deptSlug ?? session?.departmentKey ?? 'endo';
   const cfg = DEPT_CONFIG[activeDept] ?? DEPT_CONFIG.endo;
@@ -167,21 +169,57 @@ export function DoctorDashboard() {
           const p = patients.find((x) => x.id === e.patientId);
           if (!p) return null;
           return (
-            <button
+            <div
               key={e.id}
-              type="button"
-              className="glass-card rounded-2xl p-4 text-left hover:border-sky-400/45 transition cursor-pointer"
-              onClick={() => setActive(p.id)}
+              onClick={() => {
+                setActive(p.id);
+                setModalTarget({ id: p.id, name: p.fullName });
+              }}
+              className="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 hover:border-sky-400/45 transition cursor-pointer"
             >
-              <IdentityStrip patient={p} />
-              <p className="mt-2.5 text-xs font-semibold text-sky-300/90">
-                {e.departmentKey.toUpperCase()} · {e.status.replace('_', ' ')} · {e.chiefComplaint}
-              </p>
-            </button>
+              <div>
+                <IdentityStrip patient={p} />
+                <p className="mt-2 text-xs font-semibold text-sky-300/90">
+                  {e.departmentKey.toUpperCase()} · {e.status.replace('_', ' ')} · {e.chiefComplaint}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    setActive(p.id);
+                    setModalTarget({ id: p.id, name: p.fullName });
+                  }}
+                  className="px-3 py-1.5 rounded-xl glass-card border border-white/15 text-xs font-bold text-slate-200 hover:border-sky-400/45 cursor-pointer"
+                >
+                  Patient 360
+                </button>
+                <button
+                  type="button"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    setActive(p.id);
+                    navigate('../chart');
+                  }}
+                  className="px-3 py-1.5 rounded-xl gemini-btn text-xs font-bold cursor-pointer"
+                >
+                  Open 3D Chart
+                </button>
+              </div>
+            </div>
           );
         })}
       </div>
       <ExpressLogSheet />
+      <Patient360Modal
+        open={Boolean(modalTarget)}
+        patientId={modalTarget?.id ?? null}
+        fallbackName={modalTarget?.name}
+        onClose={() => setModalTarget(null)}
+        onOpen3D={() => navigate('../chart')}
+        onLogVisit={() => openLog()}
+      />
     </div>
   );
 }

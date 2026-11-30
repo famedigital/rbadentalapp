@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
+import { AccountMenu } from '../clinical/AccountMenu';
 import { GlobalSearchBar } from '../clinical/GlobalSearchBar';
 import type { AppTab, ThemeMode, UserRole } from '../../types/dental';
 
@@ -220,7 +221,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* Floating Liquid Glass Header */}
-        <header className="shrink-0 glass-panel border-x-0 border-t-0 px-3 py-1.5 safe-pt z-20">
+        <header className="relative z-40 shrink-0 glass-panel border-x-0 border-t-0 px-3 py-1.5 safe-pt">
           <div className="flex items-center justify-between gap-2">
             {/* Mobile Brand + Role Switcher */}
             <div className="flex items-center gap-1.5 min-w-0 shrink-0">
@@ -313,6 +314,8 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
                   <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
                 </button>
               )}
+
+              <AccountMenu />
             </div>
           </div>
 

@@ -1,0 +1,212 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { LogOut, Monitor, Moon, Settings, Sun, User } from 'lucide-react';
+import { useDentalStore } from '../../store/useDentalStore';
+import { useSessionStore } from '../../store/useSessionStore';
+import { BottomSheet } from '../layout/BottomSheet';
+import type { ThemeMode, UserRole } from '../../types/dental';
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  doctor: 'Doctor / Clinician',
+  nurse: 'Chairside Nurse',
+  pharmacy: 'Pharmacist',
+  patient: 'Patient Portal',
+  superadmin: 'Hospital SuperAdmin',
+};
+
+export const AccountMenu: React.FC = () => {
+  const navigate = useNavigate();
+  const session = useSessionStore((s) => s.session);
+  const signOut = useSessionStore((s) => s.signOut);
+
+  const currentRole = useDentalStore((s) => s.currentRole);
+  const switchRole = useDentalStore((s) => s.switchRole);
+  const themeMode = useDentalStore((s) => s.themeMode);
+  const setThemeMode = useDentalStore((s) => s.setThemeMode);
+  const numberingSystem = useDentalStore((s) => s.numberingSystem);
+  const toggleNumberingSystem = useDentalStore((s) => s.toggleNumberingSystem);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const displayName = session?.displayName ?? 'Maj. Dr. Jigme Singye';
+  const roleLabel = session?.role
+    ? session.role.replace('_', ' ')
+    : ROLE_LABELS[currentRole] ?? currentRole;
+
+  const handleLogout = () => {
+    setMenuOpen(false);
+    signOut();
+    navigate('/login');
+  };
+
+  return (
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setMenuOpen((v) => !v)}
+        aria-label="Profile, Settings & Logout"
+        title="Profile, Settings & Logout"
+        className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl glass-card border border-white/15 hover:border-sky-400/45 text-xs font-bold text-slate-200 cursor-pointer transition"
+      >
+        <div className="w-6 h-6 rounded-lg gemini-btn flex items-center justify-center shrink-0">
+          <User className="w-3.5 h-3.5 text-white" />
+        </div>
+        <span className="hidden xl:inline max-w-[110px] truncate">{displayName.split(' ')[0]}</span>
+      </button>
+
+      {menuOpen && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+          <div className="absolute right-0 top-full mt-1.5 w-60 z-50 modal-surface rounded-2xl p-2 shadow-2xl space-y-1">
+            <div className="px-2.5 py-2 border-b border-white/10">
+              <p className="text-xs font-extrabold text-white truncate">{displayName}</p>
+              <p className="text-[10px] text-sky-300 capitalize truncate">
+                {roleLabel} • {session?.facility.name ?? 'RBA Dental Hospital'}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setSettingsOpen(true);
+              }}
+              className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer transition"
+            >
+              <User className="w-3.5 h-3.5 text-sky-300" />
+              My Profile
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setSettingsOpen(true);
+              }}
+              className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer transition"
+            >
+              <Settings className="w-3.5 h-3.5 text-amber-300" />
+              Settings &amp; Preferences
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full px-2.5 py-2 rounded-xl hover:bg-rose-500/15 text-left text-xs font-bold text-rose-300 flex items-center gap-2 cursor-pointer transition"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Log Out / Switch User
+            </button>
+          </div>
+        </>
+      )}
+
+      <BottomSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        title="Profile & System Settings"
+        subtitle={`${displayName} • ${roleLabel}`}
+      >
+        <div className="space-y-4">
+          {/* Profile Summary */}
+          <div className="p-3.5 rounded-2xl glass-card flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl gemini-btn flex items-center justify-center shrink-0">
+                <User className="w-5 h-5 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-extrabold text-white truncate">{displayName}</p>
+                <p className="text-xs text-slate-400 capitalize truncate">
+                  {roleLabel} • {session?.facility.name ?? 'RBA Hospital Thimphu'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/30 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Log Out
+            </button>
+          </div>
+
+          {/* Appearance / Theme */}
+          <div className="p-3.5 rounded-2xl glass-card space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Appearance / Theme
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {(['system', 'light', 'dark'] as ThemeMode[]).map((mode) => {
+                const Icon = mode === 'light' ? Sun : mode === 'dark' ? Moon : Monitor;
+                const active = themeMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setThemeMode(mode)}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 capitalize cursor-pointer transition ${
+                      active
+                        ? 'gemini-btn border-transparent'
+                        : 'bg-white/5 border-white/15 text-slate-300'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {mode}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Clinical Preferences */}
+          <div className="p-3.5 rounded-2xl glass-card space-y-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Clinical Preferences
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-white">Tooth Numbering System</p>
+                <p className="text-[10px] text-slate-400">Switch between FDI (11–48) &amp; Universal (1–32)</p>
+              </div>
+              <button
+                type="button"
+                onClick={toggleNumberingSystem}
+                className="px-3 py-1.5 rounded-xl gemini-btn text-xs font-mono font-bold cursor-pointer"
+              >
+                {numberingSystem}
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Role Switch (Demo / Multi-Role) */}
+          <div className="p-3.5 rounded-2xl glass-card space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Active Workstation Role
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              {(['doctor', 'nurse', 'pharmacy', 'patient', 'superadmin'] as UserRole[]).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => {
+                    switchRole(r);
+                    setSettingsOpen(false);
+                  }}
+                  className={`py-1.5 px-2.5 rounded-xl text-[11px] font-bold border capitalize cursor-pointer transition ${
+                    currentRole === r
+                      ? 'gemini-btn border-transparent'
+                      : 'bg-white/5 border-white/15 text-slate-300'
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </BottomSheet>
+    </div>
+  );
+};

@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useSessionStore } from '../../store/useSessionStore';
 import { useDentalStore } from '../../store/useDentalStore';
+import { AccountMenu } from '../clinical/AccountMenu';
 import { GlobalSearchBar } from '../clinical/GlobalSearchBar';
 import type { AppRole } from '../../types/hospital';
 
@@ -153,7 +154,7 @@ export function AppShell() {
       </aside>
 
       <main className="flex-1 min-w-0 p-2 lg:p-3 overflow-auto space-y-2.5">
-        <div className="glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-3">
+        <div className="relative z-40 glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-3">
           <GlobalSearchBar
             onSelectPatient={() => {
               const base =
@@ -170,9 +171,12 @@ export function AppShell() {
               }
             }}
           />
-          <span className="hidden sm:inline text-[11px] text-slate-400 shrink-0">
-            Search Patients • Medicines • Reports
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden sm:inline text-[11px] text-slate-400">
+              Search Patients • Medicines • Reports
+            </span>
+            <AccountMenu />
+          </div>
         </div>
         <Outlet />
       </main>
