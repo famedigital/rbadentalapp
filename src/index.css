@@ -1,0 +1,384 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap");
+@import "tailwindcss";
+
+:root {
+  --hm-ink: #14201c;
+  --hm-paper: #f4f1ea;
+  --hm-mist: #e7ece8;
+  --hm-pine: #1f4d3a;
+  --hm-pine-bright: #2d6a4f;
+  --hm-maroon: #6b2d3c;
+  --hm-danger: #b42318;
+  --hm-warn: #b54708;
+  --hm-ok: #027a48;
+  --hm-line: #cfd8d2;
+  --hm-dept-accent: var(--hm-pine);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  color: var(--hm-ink);
+  background: var(--hm-paper);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #050814;
+  color: #f1f5f9;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hm-display {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.hm-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.hm-panel {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  color: #f1f5f9;
+}
+
+.hm-btn {
+  background: linear-gradient(135deg, #0ea5e9 0%, #4f46e5 55%, #7c3aed 100%);
+  color: #fff;
+  border: none;
+  border-radius: 0.75rem;
+  padding: 0.65rem 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px -6px rgba(56, 189, 248, 0.45);
+  transition: filter 140ms ease, transform 100ms ease;
+}
+
+.hm-btn:hover {
+  filter: brightness(1.08);
+}
+
+.hm-btn:active {
+  transform: scale(0.98);
+}
+
+.hm-btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.75rem;
+  padding: 0.65rem 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.hm-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hm-input {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font: inherit;
+}
+
+.hm-input:focus {
+  outline: 2px solid rgba(56, 189, 248, 0.55);
+  outline-offset: 1px;
+}
+
+.hm-hero-photo {
+  background:
+    linear-gradient(120deg, rgba(20, 32, 28, 0.55), rgba(20, 32, 28, 0.15)),
+    url("https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1800&q=80")
+      center/cover;
+}
+
+.hm-dept-endo {
+  --hm-dept-accent: #1f4d3a;
+}
+.hm-dept-omfs {
+  --hm-dept-accent: #6b2d3c;
+}
+.hm-dept-prostho {
+  --hm-dept-accent: #3d5a80;
+}
+.hm-dept-ortho {
+  --hm-dept-accent: #2a6f6f;
+}
+
+@media (min-width: 1024px) {
+  .hm-shell-app {
+    flex-direction: row;
+  }
+}
+
+/* ==========================================================================
+   RBA Dental AI — Gemini Aurora Glassmorphic UI, Light Theme & Print Rules
+   ========================================================================== */
+
+.aurora-bg {
+  background-color: #050814;
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, rgba(56, 189, 248, 0.18), transparent 60%),
+    radial-gradient(760px 480px at 88% 8%, rgba(99, 102, 241, 0.16), transparent 62%),
+    radial-gradient(640px 420px at 50% 95%, rgba(16, 185, 129, 0.10), transparent 60%);
+}
+
+.dot-grid {
+  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+}
+
+.glass-panel {
+  background: rgba(9, 14, 28, 0.72);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.glass-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.glass-card-glow {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(9, 14, 28, 0.92));
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow:
+    0 24px 60px -15px rgba(14, 165, 233, 0.22),
+    0 0 0 1px rgba(99, 102, 241, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.gemini-btn {
+  background: linear-gradient(135deg, #0ea5e9 0%, #4f46e5 55%, #7c3aed 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 28px -8px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 140ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+
+.gemini-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 34px -8px rgba(79, 70, 229, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.gemini-text {
+  background: linear-gradient(120deg, #38bdf8 0%, #818cf8 48%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Clinical Daylight / Light Theme for Entire App, Suite & Patient Portal */
+[data-theme='light'] body,
+html.light body {
+  background: #f4f7fb;
+  color: #0f172a;
+}
+
+[data-theme='light'] .aurora-bg,
+html.light .aurora-bg {
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(880px 460px at 10% -6%, rgba(14, 165, 233, 0.12), transparent 60%),
+    radial-gradient(760px 440px at 90% 10%, rgba(16, 185, 129, 0.1), transparent 60%);
+  color: #0f172a;
+}
+
+[data-theme='light'] .dot-grid,
+html.light .dot-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+}
+
+[data-theme='light'] .glass-panel,
+html.light .glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+[data-theme='light'] .glass-card,
+[data-theme='light'] .glass-card-glow,
+[data-theme='light'] .hm-panel,
+html.light .glass-card,
+html.light .glass-card-glow,
+html.light .hm-panel {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+  box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .hm-input,
+html.light .hm-input {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+[data-theme='light'] .hm-btn-ghost,
+html.light .hm-btn-ghost {
+  background: rgba(15, 23, 42, 0.04);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.15);
+}
+
+[data-theme='light'] [class*="bg-slate-9"],
+[data-theme='light'] [class*="bg-slate-8"],
+[data-theme='light'] [class*="bg-\[\#0"],
+html.light [class*="bg-slate-9"],
+html.light [class*="bg-slate-8"],
+html.light [class*="bg-\[\#0"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] [class*="border-slate-8"],
+[data-theme='light'] [class*="border-slate-7"],
+html.light [class*="border-slate-8"],
+html.light [class*="border-slate-7"] {
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+[data-theme='light'] select,
+[data-theme='light'] option,
+[data-theme='light'] input,
+[data-theme='light'] textarea,
+html.light select,
+html.light option,
+html.light input,
+html.light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+
+[data-theme='light'] .bg-white\/5,
+[data-theme='light'] .bg-white\/6,
+[data-theme='light'] .bg-white\/10,
+html.light .bg-white\/5,
+html.light .bg-white\/6,
+html.light .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+[data-theme='light'] .border-white\/10,
+[data-theme='light'] .border-white\/15,
+html.light .border-white\/10,
+html.light .border-white\/15 {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme='light'] .text-white,
+[data-theme='light'] .text-slate-100,
+[data-theme='light'] .text-slate-200,
+html.light .text-white,
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .text-slate-300,
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+[data-theme='light'] .text-slate-400,
+[data-theme='light'] .text-slate-500,
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .text-sky-300,
+[data-theme='light'] .text-sky-200,
+html.light .text-sky-300,
+html.light .text-sky-200 {
+  color: #0369a1 !important;
+}
+
+[data-theme='light'] .gemini-btn,
+[data-theme='light'] .gemini-btn *,
+[data-theme='light'] .gemini-gold-btn,
+[data-theme='light'] .gemini-gold-btn *,
+[data-theme='light'] .hm-btn,
+[data-theme='light'] .hm-btn *,
+html.light .gemini-btn,
+html.light .gemini-btn *,
+html.light .gemini-gold-btn,
+html.light .gemini-gold-btn *,
+html.light .hm-btn,
+html.light .hm-btn * {
+  color: #ffffff !important;
+}
+
+/* Official A4 Hospital Report & 58x40mm TVS Sticker Print Isolation */
+@media screen {
+  .print-only-root {
+    display: none !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 6mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body > *:not(.print-only-root) {
+    display: none !important;
+  }
+
+  .print-only-root,
+  .print-only-root * {
+    visibility: visible !important;
+  }
+
+  .print-only-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

@@ -1,0 +1,19 @@
+# Supabase local/link config — project DentalAPP
+# Link: supabase link --project-ref raplgucllkarnkhgyofj
+
+[project]
+id = "raplgucllkarnkhgyofj"
+
+[api]
+enabled = true
+
+[db]
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/login"]
+
+[storage]
+enabled = true
