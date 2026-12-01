@@ -1,6 +1,6 @@
 /**
  * Clinical source-of-truth adapter.
- * Demo mode → in-memory `useHospitalStore`.
+ * Demo mode → in-memory `useDentalStore`.
  * Production → Supabase tables + Storage (private buckets) under RLS.
  * Never write clinical entities to localStorage.
  */

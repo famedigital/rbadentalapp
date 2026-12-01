@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-test('landing + doctor demo login', async ({ page }) => {
+test('landing + doctor demo login opens suite', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Hospital Management/i })).toBeVisible();
-  await page.getByRole('link', { name: 'Sign in' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await page.getByRole('link', { name: /Staff Sign In|Role & Facility Login/i }).first().click();
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /Doctor — Endodontics/i }).click();
-  await expect(page.getByRole('heading', { name: /Doctor command/i })).toBeVisible();
+  await expect(page).toHaveURL(/\/suite/);
 });

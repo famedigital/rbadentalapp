@@ -2,7 +2,7 @@
 
 Multi-facility **Hospital Management** OS for RBA / Bhutan hospitals. **Dental is the pilot department** — not the product brand.
 
-Security-first · role dashboards · care teams · facility transfers · Patient 360 · pharmacy POS · enterprise 3D dental chart (pilot).
+Clinical product surface: **`/suite`** (3D chart, schedule, patients, pharmacy, portal, admin).
 
 **Stack:** React 19 · Vite 8 · Tailwind 4 · Zustand · React Router · TanStack Query · Supabase (Auth/DB/Storage) · R3F/Three · Vitest · Playwright
 
@@ -23,31 +23,26 @@ npm run dev
 | `npm run perf:budget` | Bundle size gate (post-build) |
 | `npm run lint` | Oxlint |
 
-## Role portals
+## Routes
 
-| Role | Route pattern |
-|------|----------------|
-| Doctor (dept-styled) | `/app/:org/:facility/doctor/:dept/...` |
-| Paired nurse | `/app/:org/:facility/nurse/:dept/...` |
-| Pharmacy POS | `/app/:org/:facility/pharmacy/...` |
-| Patient | `/app/:org/:facility/patient/...` |
-| Super admin | `/platform/superadmin/...` |
+| Path | Purpose |
+|------|---------|
+| `/` | Landing |
+| `/login` (+ optional `/:role/:dept`) | Auth / demo role presets |
+| `/suite` | Clinical suite (requires session) |
 
-Demo login presets live on `/login` when Supabase env is missing (`VITE_FORCE_DEMO` or empty keys). **No in-app role switcher.**
+Demo presets on `/login` open `/suite` with the matching workspace tab. Production Auth uses Supabase (memberships wiring in Wave 2).
 
 ## Documentation
 
 | Doc | Contents |
 |-----|----------|
 | [docs/README.md](./docs/README.md) | Doc hub |
-| [docs/ACCEPTANCE_CRITERIA.md](./docs/ACCEPTANCE_CRITERIA.md) | Program acceptance checklist |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | App shape |
 | [docs/SECURITY.md](./docs/SECURITY.md) | RLS, secrets, Storage, audit |
-| [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) | Human UI tokens — anti AI-slop |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Tenancy, routers, stores |
-| [docs/modules/dental-pilot.md](./docs/modules/dental-pilot.md) | Dental pilot module |
+| [docs/modules/dental-pilot.md](./docs/modules/dental-pilot.md) | Dental pilot |
 | [docs/modules/pharmacy.md](./docs/modules/pharmacy.md) | Pharmacy POS |
-| [docs/ENTERPRISE_HOSPITAL_MANAGEMENT_PLAN.md](./docs/ENTERPRISE_HOSPITAL_MANAGEMENT_PLAN.md) | Master plan |
 
 ## Persistence rule
 
-Clinical PHI lives in **Supabase** (or in-memory demo store). **Do not** persist clinical data to `localStorage`. Session UI prefs only.
+Clinical PHI: Supabase in production (Wave 3); demo uses in-memory `useDentalStore`. **Do not** persist clinical data to `localStorage`.

@@ -92,6 +92,8 @@ export interface PerioRecord {
   recessionMm: number;
 }
 
+export type DoseSlot = 'morning' | 'midday' | 'evening' | 'night';
+
 export interface Prescription {
   id: string;
   patientId: string;
@@ -105,6 +107,18 @@ export interface Prescription {
   dispensed?: boolean;
   dispensedAt?: string;
   dispensedBy?: string;
+  /** Kurato-style regimen (optional — derived when missing). */
+  purpose?: string;
+  timesPerDay?: number;
+  doseSlots?: DoseSlot[];
+  slotTimes?: Partial<Record<DoseSlot, string>>;
+  /** ISO dates of doses taken this week (YYYY-MM-DD:slot). */
+  takenKeys?: string[];
+  adherencePct?: number;
+  supplyDays?: number;
+  refillsLeft?: number;
+  status?: 'active' | 'stopped';
+  stoppedReason?: string;
 }
 
 export interface RadiographRecord {

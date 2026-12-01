@@ -238,16 +238,19 @@ export const ClinicToolsView: React.FC = () => {
   };
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Header */}
-      <div className="shrink-0 glass-panel border-x-0 border-t-0 px-3.5 lg:px-6 pt-3 pb-2.5 space-y-2.5">
+    <div className="h-full flex flex-col text-[var(--os-ink)]">
+      <div className="shrink-0 px-4 lg:px-6 pt-3 pb-2.5 space-y-2.5 border-b border-[var(--os-line)]">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="min-w-0">
-            <h1 className="text-sm lg:text-base font-extrabold gemini-text truncate">
-              Departments & Specialist Workspaces
+            <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight leading-tight">
+              Departments
             </h1>
-            <p className="text-[11px] text-slate-400 truncate">
-              Patient: <span className="text-sky-300 font-semibold">{patient.rank} {patient.name}</span>
+            <p className="text-[12px] text-[var(--os-ink-soft)] mt-0.5 truncate">
+              Specialty charting for{' '}
+              <span className="font-semibold text-[var(--os-ink)]">
+                {patient.rank} {patient.name}
+              </span>
+              — pick a dept, fill the form, save to their file
             </p>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -255,7 +258,7 @@ export const ClinicToolsView: React.FC = () => {
               aria-label="Active Specialist Doctor"
               value={activeSpecialist}
               onChange={(e) => setActiveSpecialist(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl glass-card text-[10px] font-bold text-sky-200 max-w-[190px]"
+              className="px-2.5 py-1.5 rounded-full bg-[var(--os-panel)] border border-[var(--os-line)] text-[11px] font-bold text-[var(--os-ink)] max-w-[190px]"
             >
               {RBA_OFFICERS.map((off) => (
                 <option key={off} value={off.split(' (')[0]}>
@@ -269,7 +272,7 @@ export const ClinicToolsView: React.FC = () => {
                 resetDemoData();
                 flashSaved('Clinic demo data restored');
               }}
-              className="px-2.5 py-1.5 rounded-xl glass-card text-[10px] font-semibold text-slate-300 flex items-center gap-1 active:scale-95 shrink-0"
+              className="px-2.5 py-1.5 rounded-full border border-[var(--os-line)] bg-[var(--os-panel)] text-[11px] font-semibold text-[var(--os-ink-soft)] flex items-center gap-1 active:scale-95 shrink-0 cursor-pointer"
             >
               <RefreshCw className="w-3 h-3" />
               Reset
@@ -277,14 +280,13 @@ export const ClinicToolsView: React.FC = () => {
           </div>
         </div>
 
-        {/* Tool Tabs */}
         <div className="flex gap-1 overflow-x-auto no-scrollbar">
           {[
-            { id: 'departments', label: 'Departments (9)', icon: Building2 },
-            { id: 'ortho', label: 'Ortho (ABO)', icon: Award },
+            { id: 'departments', label: 'Chart by dept', icon: Building2 },
+            { id: 'ortho', label: 'Ortho', icon: Award },
             { id: 'overview', label: 'Readiness', icon: Shield },
             { id: 'soap', label: 'SOAP', icon: FileText },
-            { id: 'perio', label: 'Perio 6-Pt', icon: Activity },
+            { id: 'perio', label: 'Perio', icon: Activity },
             { id: 'rx', label: 'Rx', icon: Pill },
             { id: 'xray', label: 'X-Ray', icon: Scan },
           ].map((t) => {
@@ -295,10 +297,10 @@ export const ClinicToolsView: React.FC = () => {
                 key={t.id}
                 type="button"
                 onClick={() => setClinicTool(t.id as typeof toolTab)}
-                className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0 border transition ${
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 shrink-0 border transition cursor-pointer ${
                   active
-                    ? 'gemini-btn border-transparent'
-                    : 'glass-card text-slate-400 border-white/10'
+                    ? 'bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] border-transparent'
+                    : 'bg-[var(--os-panel)] text-[var(--os-ink-soft)] border-[var(--os-line)] hover:border-[var(--os-line-2)]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -316,18 +318,17 @@ export const ClinicToolsView: React.FC = () => {
       ) : (
         <>
           {savedBanner && (
-            <div className="mx-3.5 lg:mx-6 mt-2.5 px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-xs font-semibold text-emerald-200 flex items-center gap-2 shrink-0">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="mx-4 lg:mx-6 mt-2 px-3 py-2 rounded-xl bg-[var(--os-tile-2)] border border-[var(--os-good)]/25 text-xs font-semibold text-[var(--os-good)] flex items-center gap-2 shrink-0">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               {savedBanner}
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto px-3.5 lg:px-6 py-3 space-y-3 no-scrollbar">
+          <div className="flex-1 overflow-y-auto px-4 lg:px-6 py-3 space-y-3 no-scrollbar">
             {toolTab === 'departments' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-                {/* Left Column: 9-Department Selector + Tailored Specialist Workspace */}
-                <div className="lg:col-span-7 space-y-3">
-                  <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                <div className="lg:col-span-8 space-y-2.5">
+                  <div className="flex flex-wrap gap-1.5">
                     {DEPARTMENTS.map((dept) => {
                       const Icon = dept.icon;
                       const active = selectedDept === dept.id;
@@ -336,37 +337,42 @@ export const ClinicToolsView: React.FC = () => {
                           key={dept.id}
                           type="button"
                           onClick={() => setClinicTool('departments', dept.id)}
-                          className={`p-2 rounded-xl border text-left transition active:scale-95 ${
+                          title={dept.subtitle}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[11px] font-bold transition active:scale-95 cursor-pointer ${
                             active
-                              ? 'glass-card-glow border-sky-400/50 text-sky-200'
-                              : 'glass-card text-slate-300 border-white/10'
+                              ? 'bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] border-transparent'
+                              : 'bg-[var(--os-panel)] text-[var(--os-ink-2)] border-[var(--os-line)] hover:border-[var(--os-line-2)]'
                           }`}
                         >
-                          <Icon
-                            className={`w-4 h-4 mb-1 ${active ? 'text-sky-300' : 'text-slate-400'}`}
-                          />
-                          <p className="text-[10px] font-bold leading-tight truncate">{dept.short}</p>
+                          <Icon className="w-3.5 h-3.5" />
+                          {dept.short}
                         </button>
                       );
                     })}
                   </div>
 
-                  {/* Tailored Department-Specific UI */}
-                  <div className="p-3.5 rounded-2xl glass-card space-y-3">
+                  <div className="p-3.5 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)] space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h2 className="text-xs font-extrabold gemini-text">
-                          {activeDeptConfig.id} Workspace
+                        <h2 className="text-sm font-extrabold text-[var(--os-ink)]">
+                          {activeDeptConfig.short}
                         </h2>
-                        <p className="text-[10px] text-slate-400">{activeDeptConfig.subtitle}</p>
+                        <p className="text-[11px] text-[var(--os-ink-soft)]">
+                          {activeDeptConfig.subtitle}
+                        </p>
                       </div>
-                      <input
-                        type="number"
-                        placeholder="Tooth #"
-                        value={deptTooth}
-                        onChange={(e) => setDeptTooth(e.target.value)}
-                        className="w-16 px-2 py-1 rounded-lg bg-slate-950/70 border border-white/15 text-[11px] font-mono text-sky-300 text-center"
-                      />
+                      <label className="text-right">
+                        <span className="block text-[9px] font-bold uppercase text-[var(--os-ink-soft)] mb-0.5">
+                          Tooth
+                        </span>
+                        <input
+                          type="number"
+                          placeholder="#"
+                          value={deptTooth}
+                          onChange={(e) => setDeptTooth(e.target.value)}
+                          className="w-14 px-2 py-1.5 rounded-lg bg-[var(--os-card-2)] border border-[var(--os-line)] text-[11px] font-mono text-[var(--os-coral)] text-center"
+                        />
+                      </label>
                     </div>
 
                     {/* 1. ENDODONTICS: Multi-Canal Working Length Table */}
@@ -376,7 +382,7 @@ export const ClinicToolsView: React.FC = () => {
                           <select
                             value={endoVitality}
                             onChange={(e) => setEndoVitality(e.target.value)}
-                            className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                            className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                           >
                             <option>Cold (+ Lingering)</option>
                             <option>Cold (- Non-Vital)</option>
@@ -388,20 +394,20 @@ export const ClinicToolsView: React.FC = () => {
                             value={endoMaf}
                             onChange={(e) => setEndoMaf(e.target.value)}
                             placeholder="MAF (e.g. 25/.06)"
-                            className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                            className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                           />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                          <span className="text-[10px] font-bold uppercase text-[var(--os-ink-soft)] block mb-1">
                             Canal Working Lengths (mm)
                           </span>
                           <div className="grid grid-cols-4 gap-1.5">
                             {(['MB', 'ML', 'D', 'P'] as const).map((canal) => (
                               <div
                                 key={canal}
-                                className="p-1.5 rounded-xl bg-white/5 border border-white/10 text-center"
+                                className="p-1.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] text-center"
                               >
-                                <span className="text-[9px] font-bold text-sky-300 block">
+                                <span className="text-[9px] font-bold text-[var(--os-coral)] block">
                                   {canal}
                                 </span>
                                 <input
@@ -411,7 +417,7 @@ export const ClinicToolsView: React.FC = () => {
                                   onChange={(e) =>
                                     setEndoCanals((c) => ({ ...c, [canal]: e.target.value }))
                                   }
-                                  className="w-full mt-0.5 bg-transparent text-xs font-mono text-center text-white focus:outline-none"
+                                  className="w-full mt-0.5 bg-transparent text-xs font-mono text-center text-[var(--os-ink)] focus:outline-none"
                                 />
                               </div>
                             ))}
@@ -420,7 +426,7 @@ export const ClinicToolsView: React.FC = () => {
                         <select
                           value={endoObturation}
                           onChange={(e) => setEndoObturation(e.target.value)}
-                          className="w-full px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         >
                           <option>Gutta-Percha + AH Plus</option>
                           <option>Bioceramic Sealer (Warm Vertical)</option>
@@ -436,7 +442,7 @@ export const ClinicToolsView: React.FC = () => {
                         <select
                           value={omfsClass}
                           onChange={(e) => setOmfsClass(e.target.value)}
-                          className="w-full px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         >
                           <option>Simple Extraction</option>
                           <option>Mesioangular Impaction</option>
@@ -461,7 +467,7 @@ export const ClinicToolsView: React.FC = () => {
                                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
                                     active
                                       ? 'gemini-btn border-transparent'
-                                      : 'bg-white/5 text-slate-400 border-white/10'
+                                      : 'bg-[var(--os-card-2)] text-[var(--os-ink-soft)] border-[var(--os-line)]'
                                   }`}
                                 >
                                   {step}
@@ -476,12 +482,12 @@ export const ClinicToolsView: React.FC = () => {
                             value={omfsSuture}
                             onChange={(e) => setOmfsSuture(e.target.value)}
                             placeholder="Sutures"
-                            className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                            className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                           />
                           <select
                             value={omfsDuty}
                             onChange={(e) => setOmfsDuty(e.target.value)}
-                            className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                            className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                           >
                             <option>Fit for Duty</option>
                             <option>48h Light Duty</option>
@@ -497,7 +503,7 @@ export const ClinicToolsView: React.FC = () => {
                         <select
                           value={prosthoType}
                           onChange={(e) => setProsthoType(e.target.value)}
-                          className="w-full px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         >
                           <option>Monolithic Zirconia Crown</option>
                           <option>E.max Ceramic Veneer</option>
@@ -506,7 +512,7 @@ export const ClinicToolsView: React.FC = () => {
                           <option>Complete Denture</option>
                         </select>
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                          <span className="text-[10px] font-bold uppercase text-[var(--os-ink-soft)] block mb-1">
                             Vita Classical Shade Matrix
                           </span>
                           <div className="flex flex-wrap gap-1.5">
@@ -518,7 +524,7 @@ export const ClinicToolsView: React.FC = () => {
                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border ${
                                   prosthoShade === sh
                                     ? 'gemini-gold-btn border-transparent'
-                                    : 'bg-white/5 text-slate-300 border-white/10'
+                                    : 'bg-[var(--os-card-2)] text-[var(--os-ink-2)] border-[var(--os-line)]'
                                 }`}
                               >
                                 {sh}
@@ -535,7 +541,7 @@ export const ClinicToolsView: React.FC = () => {
                               className={`py-1.5 px-1 rounded-lg text-[9px] font-bold border ${
                                 prosthoStage === st
                                   ? 'gemini-btn border-transparent'
-                                  : 'bg-white/5 text-slate-400 border-white/10'
+                                  : 'bg-[var(--os-card-2)] text-[var(--os-ink-soft)] border-[var(--os-line)]'
                               }`}
                             >
                               {st}
@@ -552,7 +558,7 @@ export const ClinicToolsView: React.FC = () => {
                           <select
                             value={impSystem}
                             onChange={(e) => setImpSystem(e.target.value)}
-                            className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                            className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                           >
                             <option>Straumann BLX 4.1 x 10mm</option>
                             <option>NobelActive 4.3 x 11.5mm</option>
@@ -561,7 +567,7 @@ export const ClinicToolsView: React.FC = () => {
                           <select
                             value={impBone}
                             onChange={(e) => setImpBone(e.target.value)}
-                            className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                            className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                           >
                             <option>D1 (Dense Cortical)</option>
                             <option>D2 (Dense-Porous Cortical)</option>
@@ -570,19 +576,19 @@ export const ClinicToolsView: React.FC = () => {
                           </select>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
-                          <div className="p-2 rounded-xl bg-white/5 border border-white/10">
-                            <span className="text-[10px] text-slate-400 block">
+                          <div className="p-2 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)]">
+                            <span className="text-[10px] text-[var(--os-ink-soft)] block">
                               Insertion Torque (Ncm)
                             </span>
                             <input
                               type="number"
                               value={impTorque}
                               onChange={(e) => setImpTorque(e.target.value)}
-                              className="w-full mt-0.5 bg-transparent text-sm font-mono font-bold text-sky-300 focus:outline-none"
+                              className="w-full mt-0.5 bg-transparent text-sm font-mono font-bold text-[var(--os-coral)] focus:outline-none"
                             />
                           </div>
-                          <div className="p-2 rounded-xl bg-white/5 border border-white/10">
-                            <span className="text-[10px] text-slate-400 block">
+                          <div className="p-2 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)]">
+                            <span className="text-[10px] text-[var(--os-ink-soft)] block">
                               ISQ Stability (0–100)
                             </span>
                             <input
@@ -611,7 +617,7 @@ export const ClinicToolsView: React.FC = () => {
                             return (
                               <div
                                 key={site}
-                                className={`p-1.5 rounded-xl bg-white/5 border text-center ${color}`}
+                                className={`p-1.5 rounded-xl bg-[var(--os-card-2)] border text-center ${color}`}
                               >
                                 <span className="text-[9px] font-bold block">{site}</span>
                                 <input
@@ -637,7 +643,7 @@ export const ClinicToolsView: React.FC = () => {
                             className={`py-2 rounded-xl border text-xs font-bold ${
                               perioBop
                                 ? 'bg-rose-500/20 border-rose-500/40 text-rose-300'
-                                : 'bg-white/5 border-white/10 text-slate-300'
+                                : 'bg-[var(--os-card-2)] border-[var(--os-line)] text-[var(--os-ink-2)]'
                             }`}
                           >
                             BoP: {perioBop ? 'Positive (+)' : 'Negative (-)'}
@@ -645,7 +651,7 @@ export const ClinicToolsView: React.FC = () => {
                           <select
                             value={perioFurcation}
                             onChange={(e) => setPerioFurcation(e.target.value)}
-                            className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                            className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                           >
                             <option>None / Mobility 0</option>
                             <option>Grade I • Mobility 1</option>
@@ -673,7 +679,7 @@ export const ClinicToolsView: React.FC = () => {
                               className={`py-1.5 rounded-xl text-[10px] font-bold border ${
                                 pedFrankl.startsWith(f[0])
                                   ? 'gemini-btn border-transparent'
-                                  : 'bg-white/5 text-slate-300 border-white/10'
+                                  : 'bg-[var(--os-card-2)] text-[var(--os-ink-2)] border-[var(--os-line)]'
                               }`}
                             >
                               Frankl {f}
@@ -683,7 +689,7 @@ export const ClinicToolsView: React.FC = () => {
                         <select
                           value={pedCare}
                           onChange={(e) => setPedCare(e.target.value)}
-                          className="w-full px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         >
                           <option>Pit & Fissure Sealant</option>
                           <option>5% NaF Fluoride Varnish</option>
@@ -706,7 +712,7 @@ export const ClinicToolsView: React.FC = () => {
                                 className={`py-1.5 rounded-lg text-[9px] font-bold border ${
                                   restClass === cls
                                     ? 'gemini-btn border-transparent'
-                                    : 'bg-white/5 text-slate-300 border-white/10'
+                                    : 'bg-[var(--os-card-2)] text-[var(--os-ink-2)] border-[var(--os-line)]'
                                 }`}
                               >
                                 {cls.replace('Class ', 'C')}
@@ -727,7 +733,7 @@ export const ClinicToolsView: React.FC = () => {
                               className={`w-9 h-8 rounded-lg text-xs font-mono font-bold border ${
                                 restSurfaces.includes(s)
                                   ? 'gemini-gold-btn border-transparent'
-                                  : 'bg-white/5 text-slate-400 border-white/10'
+                                  : 'bg-[var(--os-card-2)] text-[var(--os-ink-soft)] border-[var(--os-line)]'
                               }`}
                             >
                               {s}
@@ -737,7 +743,7 @@ export const ClinicToolsView: React.FC = () => {
                         <select
                           value={restIsolation}
                           onChange={(e) => setRestIsolation(e.target.value)}
-                          className="w-full px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         >
                           <option>Rubber Dam + Selective Etch</option>
                           <option>Rubber Dam + Total Etch</option>
@@ -752,7 +758,7 @@ export const ClinicToolsView: React.FC = () => {
                         <select
                           value={radModality}
                           onChange={(e) => setRadModality(e.target.value)}
-                          className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         >
                           <option>OPG Panoramic</option>
                           <option>Periapical RVG</option>
@@ -764,7 +770,7 @@ export const ClinicToolsView: React.FC = () => {
                           value={radTmj}
                           onChange={(e) => setRadTmj(e.target.value)}
                           placeholder="TMJ & Mucosa"
-                          className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         />
                       </div>
                     )}
@@ -775,7 +781,7 @@ export const ClinicToolsView: React.FC = () => {
                         <select
                           value={readyClass}
                           onChange={(e) => setReadyClass(e.target.value)}
-                          className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         >
                           <option>Class 1 — Worldwide Deployable</option>
                           <option>Class 2 — Minor Tx Needed</option>
@@ -787,7 +793,7 @@ export const ClinicToolsView: React.FC = () => {
                           value={readyClearance}
                           onChange={(e) => setReadyClearance(e.target.value)}
                           placeholder="Mission Clearance"
-                          className="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+                          className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                         />
                       </div>
                     )}
@@ -797,56 +803,55 @@ export const ClinicToolsView: React.FC = () => {
                       value={deptSummary}
                       onChange={(e) => setDeptSummary(e.target.value)}
                       placeholder={`${activeDeptConfig.short} clinical notes & protocol...`}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100 placeholder:text-slate-500"
+                      className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)]"
                     />
 
                     <button
                       type="button"
                       onClick={handleSaveDepartment}
-                      className="w-full py-2.5 rounded-xl gemini-btn font-bold text-xs flex items-center justify-center gap-1.5 active:scale-98"
+                      className="w-full py-2.5 rounded-full bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.99] cursor-pointer hover:brightness-110"
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      Save {activeDeptConfig.short} Record
+                      Save {activeDeptConfig.short} to patient file
                     </button>
                   </div>
                 </div>
 
-                {/* Right Column: Recent Logs for Selected Department */}
-                <div className="lg:col-span-5 space-y-2.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {activeDeptConfig.short} History ({deptRecords.length})
+                <div className="lg:col-span-4 space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
+                    {activeDeptConfig.short} on file ({deptRecords.length})
                   </p>
                   {deptRecords.length === 0 ? (
-                    <div className="p-6 rounded-2xl glass-card text-center">
-                      <p className="text-xs font-semibold text-slate-300">
-                        No {activeDeptConfig.short} logs yet
+                    <div className="p-4 rounded-2xl border border-dashed border-[var(--os-line-2)] bg-[var(--os-card-2)] text-center">
+                      <p className="text-xs font-semibold text-[var(--os-ink)]">
+                        Nothing saved in {activeDeptConfig.short} yet
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
-                        Complete the specialist form to log directly to {patient.rank}{' '}
-                        {patient.name}'s file.
+                      <p className="text-[11px] text-[var(--os-ink-soft)] mt-1 leading-relaxed">
+                        Fill the form and save — it attaches to {patient.name.split(' ')[0]}’s
+                        clinical file.
                       </p>
                     </div>
                   ) : (
                     deptRecords.map((rec) => (
                       <div
                         key={rec.id}
-                        className="p-3 rounded-2xl glass-card space-y-1.5"
+                        className="p-3 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)] space-y-1.5"
                       >
                         <div className="flex items-center justify-between text-[10px]">
-                          <span className="font-bold text-sky-300">
+                          <span className="font-bold text-[var(--os-coral)]">
                             {rec.department}
-                            {rec.toothFdi ? ` • #${rec.toothFdi}` : ''}
+                            {rec.toothFdi ? ` · #${rec.toothFdi}` : ''}
                           </span>
-                          <span className="font-mono text-slate-500">{rec.date}</span>
+                          <span className="font-mono text-[var(--os-ink-soft)]">{rec.date}</span>
                         </div>
-                        <p className="text-xs text-slate-100 font-medium">{rec.summary}</p>
+                        <p className="text-xs text-[var(--os-ink)] font-medium">{rec.summary}</p>
                         <div className="flex flex-wrap gap-1 pt-0.5">
                           {Object.entries(rec.metrics).map(([k, v]) => (
                             <span
                               key={k}
-                              className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] text-slate-300"
+                              className="px-1.5 py-0.5 rounded-md bg-[var(--os-card-2)] border border-[var(--os-line)] text-[9px] text-[var(--os-ink-2)]"
                             >
-                              <strong className="text-slate-400">{k}:</strong> {v}
+                              <strong className="text-[var(--os-ink-soft)]">{k}:</strong> {v}
                             </span>
                           ))}
                         </div>
@@ -859,29 +864,29 @@ export const ClinicToolsView: React.FC = () => {
 
             {toolTab === 'overview' && (
               <div className="space-y-3">
-                <div className="p-3.5 rounded-2xl glass-card-glow">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
-                    RBA Dental Readiness Overview
+                <div className="p-3.5 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)]">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-coral)]">
+                    RBA Dental Readiness
                   </p>
-                  <p className="text-xs text-slate-300 mt-0.5">
-                    NATO / Military Dental Fitness Classification across {patients.length} active records
+                  <p className="text-xs text-[var(--os-ink-soft)] mt-0.5">
+                    Class 1–4 across {patients.length} active records
                   </p>
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3">
                     <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
                       <p className="text-[10px] text-emerald-300 font-semibold">Class 1 (Deployable)</p>
-                      <p className="text-lg font-extrabold text-white">{classCounts['Class 1']}</p>
+                      <p className="text-lg font-extrabold text-[var(--os-ink)]">{classCounts['Class 1']}</p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
-                      <p className="text-[10px] text-sky-300 font-semibold">Class 2 (Minor Tx)</p>
-                      <p className="text-lg font-extrabold text-white">{classCounts['Class 2']}</p>
+                      <p className="text-[10px] text-[var(--os-coral)] font-semibold">Class 2 (Minor Tx)</p>
+                      <p className="text-lg font-extrabold text-[var(--os-ink)]">{classCounts['Class 2']}</p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
                       <p className="text-[10px] text-amber-300 font-semibold">Class 3 (Urgent Tx)</p>
-                      <p className="text-lg font-extrabold text-white">{classCounts['Class 3']}</p>
+                      <p className="text-lg font-extrabold text-[var(--os-ink)]">{classCounts['Class 3']}</p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30">
                       <p className="text-[10px] text-rose-300 font-semibold">Class 4 (Exam Due)</p>
-                      <p className="text-lg font-extrabold text-white">{classCounts['Class 4']}</p>
+                      <p className="text-lg font-extrabold text-[var(--os-ink)]">{classCounts['Class 4']}</p>
                     </div>
                   </div>
                 </div>
@@ -895,28 +900,28 @@ export const ClinicToolsView: React.FC = () => {
                   value={subj}
                   onChange={(e) => setSubj(e.target.value)}
                   placeholder="S — Subjective (Chief complaint, pain history)..."
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                 />
                 <textarea
                   rows={2}
                   value={obj}
                   onChange={(e) => setObj(e.target.value)}
                   placeholder="O — Objective (Clinical exam, vitality, percussion)..."
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                 />
                 <textarea
                   rows={2}
                   value={assess}
                   onChange={(e) => setAssess(e.target.value)}
                   placeholder="A — Assessment (ICD-10 diagnosis)..."
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                 />
                 <textarea
                   rows={2}
                   value={plan}
                   onChange={(e) => setPlan(e.target.value)}
                   placeholder="P — Plan (Procedure, Rx, follow-up)..."
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                 />
                 <button
                   type="button"
@@ -946,14 +951,14 @@ export const ClinicToolsView: React.FC = () => {
               <div className="space-y-3 max-w-2xl">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--os-ink-soft)] mb-1">
                       Tooth (FDI)
                     </label>
                     <input
                       type="number"
                       value={perioFdi}
                       onChange={(e) => setPerioFdi(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                      className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                     />
                   </div>
                   <div className="flex items-end">
@@ -963,7 +968,7 @@ export const ClinicToolsView: React.FC = () => {
                       className={`w-full py-2 rounded-xl border text-xs font-bold transition ${
                         bleeding
                           ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
-                          : 'bg-slate-900 border-slate-700 text-slate-300'
+                          : 'bg-[var(--os-panel)] border-slate-700 text-[var(--os-ink-2)]'
                       }`}
                     >
                       BoP: {bleeding ? 'Positive (+)' : 'Negative (-)'}
@@ -974,7 +979,7 @@ export const ClinicToolsView: React.FC = () => {
                 <div className="grid grid-cols-3 gap-2">
                   {(['MB', 'B', 'DB', 'ML', 'L', 'DL'] as const).map((site, idx) => (
                     <div key={site} className="p-2 rounded-xl glass-card">
-                      <span className="text-[10px] text-slate-400 font-bold">{site} (mm)</span>
+                      <span className="text-[10px] text-[var(--os-ink-soft)] font-bold">{site} (mm)</span>
                       <input
                         type="number"
                         min={1}
@@ -985,7 +990,7 @@ export const ClinicToolsView: React.FC = () => {
                           next[idx] = Number(e.target.value);
                           setDepths(next);
                         }}
-                        className="w-full mt-1 px-2 py-1 rounded-lg bg-slate-950/70 text-xs font-mono text-sky-300"
+                        className="w-full mt-1 px-2 py-1 rounded-lg bg-[var(--os-panel)] text-xs font-mono text-[var(--os-coral)]"
                       />
                     </div>
                   ))}
@@ -1011,7 +1016,7 @@ export const ClinicToolsView: React.FC = () => {
 
             {toolTab === 'rx' && (
               <div className="space-y-2.5 max-w-2xl">
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[var(--os-ink-soft)]">
                   1-Tap RBA Formulary Prescriptions (checks patient allergies):
                 </p>
                 {RX_TEMPLATES.map((tpl) => (
@@ -1020,8 +1025,8 @@ export const ClinicToolsView: React.FC = () => {
                     className="p-3 rounded-2xl glass-card flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-100">{tpl.medication}</p>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-xs font-bold text-[var(--os-ink)]">{tpl.medication}</p>
+                      <p className="text-[10px] text-[var(--os-ink-soft)]">
                         {tpl.dosage} • {tpl.frequency} • {tpl.duration}
                       </p>
                     </div>
@@ -1049,7 +1054,7 @@ export const ClinicToolsView: React.FC = () => {
                   <select
                     value={radType}
                     onChange={(e) => setRadType(e.target.value as typeof radType)}
-                    className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                    className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                   >
                     <option value="Periapical">Periapical</option>
                     <option value="OPG">OPG (Panoramic)</option>
@@ -1061,7 +1066,7 @@ export const ClinicToolsView: React.FC = () => {
                     placeholder="Tooth FDI (optional)"
                     value={radTooth}
                     onChange={(e) => setRadTooth(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                    className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                   />
                 </div>
                 <textarea
@@ -1069,7 +1074,7 @@ export const ClinicToolsView: React.FC = () => {
                   value={radFindings}
                   onChange={(e) => setRadFindings(e.target.value)}
                   placeholder="Radiographic findings (lamina dura, bone level, periapical status)..."
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                 />
                 <button
                   type="button"

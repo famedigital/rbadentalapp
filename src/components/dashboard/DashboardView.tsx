@@ -1,16 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
   ArrowRight,
   Box,
   Building2,
-  CalendarDays,
   ClipboardPlus,
   Clock,
   ShieldCheck,
   Sliders,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
@@ -30,6 +27,13 @@ const QUICK_DEPTS: Array<{ id: DentalDepartment; label: string }> = [
   { id: 'Military Readiness', label: 'RBA Readiness' },
 ];
 
+function greetingForNow(d = new Date()) {
+  const h = d.getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export const DashboardView: React.FC = () => {
   const patients = useDentalStore((s) => s.patients);
   const appointments = useDentalStore((s) => s.appointments);
@@ -40,16 +44,32 @@ export const DashboardView: React.FC = () => {
   const openPatientInDepartment = useDentalStore((s) => s.openPatientInDepartment);
   const openPatientInOrtho = useDentalStore((s) => s.openPatientInOrtho);
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
+  const currentRole = useDentalStore((s) => s.currentRole);
 
   const [modalPatientId, setModalPatientId] = useState<string | null>(null);
 
   const today = getTodayISO();
+  const todayLabel = useMemo(() => {
+    try {
+      return new Date(`${today}T12:00:00`).toLocaleDateString(undefined, {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+      });
+    } catch {
+      return today;
+    }
+  }, [today]);
+
   const todayApts = appointments
     .filter((a) => a.date === today && a.status !== 'cancelled')
     .sort((a, b) => a.time.localeCompare(b.time));
 
   const inChairCount = todayApts.filter(
     (a) => a.status === 'in-chair' || a.status === 'checked-in'
+  ).length;
+  const stillToCome = todayApts.filter(
+    (a) => a.status === 'scheduled' || a.status === 'pending-approval'
   ).length;
   const emergencyCount = todayApts.filter((a) => a.priority === 'Field Emergency').length;
   const class1Count = patients.filter((p) => p.readinessClass === 'Class 1').length;
@@ -69,132 +89,150 @@ export const DashboardView: React.FC = () => {
     (activePatient.specialtyRecords ?? []).map((r) => r.department)
   ).size;
 
+  const firstName =
+    currentRole === 'doctor'
+      ? 'Doctor'
+      : currentRole === 'nurse'
+        ? 'Nurse'
+        : currentRole === 'pharmacy'
+          ? 'Pharmacist'
+          : 'Team';
+
+  const inRooms = todayApts.filter((a) => a.status === 'in-chair' || a.status === 'checked-in');
+
   return (
-    <div className="h-full overflow-y-auto px-3.5 lg:px-6 py-4 space-y-4 no-scrollbar">
-      {/* Gemini-Style Hero Command Header */}
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-sky-300" />
-            <h1 className="text-base lg:text-lg font-extrabold gemini-text">
-              Command Dashboard
-            </h1>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">
-            Royal Bhutan Army Dental Hospital • {today}
+    <div className="h-full overflow-y-auto px-4 lg:px-6 py-3 space-y-3 no-scrollbar text-[var(--os-ink)]">
+      {/* One greeting row — header no longer repeats Today / Doctor */}
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+            {greetingForNow()}, {firstName}
+          </h1>
+          <p className="text-[12px] text-[var(--os-ink-soft)] mt-0.5 truncate">
+            {todayLabel} · {todayApts.length} visits
+            {stillToCome > 0 ? ` · ${stillToCome} still to come` : ''}
           </p>
         </div>
+        <div className="flex flex-wrap gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('patients')}
+            className="os-btn-ghost text-[11px] !py-1.5 !px-3"
+          >
+            New patient
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('schedule')}
+            className="os-btn-primary text-[11px] !py-1.5 !px-3"
+          >
+            Book a visit
+          </button>
+        </div>
+      </header>
+
+      {/* Compact KPI strip — not half the viewport */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <button
           type="button"
           onClick={() => setActiveTab('patients')}
-          className="px-3 py-1.5 rounded-2xl glass-card text-[11px] font-semibold text-sky-200 flex items-center gap-1.5 active:scale-95 transition hover:border-sky-400/40"
+          className="os-kpi os-kpi-peach text-left cursor-pointer active:scale-[0.99] flex items-baseline justify-between gap-2"
         >
-          <Users className="w-3.5 h-3.5 text-sky-300" />
-          {patients.length} Patients
-        </button>
-      </div>
-
-      {/* Live Clinic KPI Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab('schedule')}
-          className="p-3.5 rounded-2xl glass-card-glow text-left active:scale-98 transition group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
-              Chair Queue
+          <span>
+            <span className="block text-[10px] font-bold uppercase tracking-wide text-[var(--os-ink-soft)]">
+              In care
             </span>
-            <Activity className="w-4 h-4 text-sky-300 group-hover:scale-110 transition" />
-          </div>
-          <p className="text-2xl font-extrabold text-white mt-1.5">{inChairCount}</p>
-          <p className="text-[10px] text-slate-400">In-chair / Checked-in</p>
+            <span className="text-[10px] text-[var(--os-ink-soft)]">Class 1 · {class1Count}</span>
+          </span>
+          <span className="text-2xl font-extrabold tabular-nums leading-none">{patients.length}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('schedule')}
-          className="p-3.5 rounded-2xl glass-card text-left active:scale-98 transition group"
+          className="os-kpi os-kpi-mint text-left cursor-pointer active:scale-[0.99] flex items-baseline justify-between gap-2"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
-              Today's Bookings
+          <span>
+            <span className="block text-[10px] font-bold uppercase tracking-wide text-[var(--os-ink-soft)]">
+              Visits
             </span>
-            <CalendarDays className="w-4 h-4 text-indigo-300 group-hover:scale-110 transition" />
-          </div>
-          <p className="text-2xl font-extrabold text-white mt-1.5">{todayApts.length}</p>
-          <p className="text-[10px] text-slate-400">Across 3 dental chairs</p>
+            <span className="text-[10px] text-[var(--os-ink-soft)]">
+              {inChairCount} in rooms · {stillToCome} up
+            </span>
+          </span>
+          <span className="text-2xl font-extrabold tabular-nums leading-none">{todayApts.length}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('schedule')}
-          className="p-3.5 rounded-2xl glass-card border-rose-400/25 text-left active:scale-98 transition group"
+          className="os-kpi os-kpi-sand text-left cursor-pointer active:scale-[0.99] flex items-baseline justify-between gap-2"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
-              Emergencies
+          <span>
+            <span className="block text-[10px] font-bold uppercase tracking-wide text-[var(--os-ink-soft)]">
+              Emergency
             </span>
-            <AlertTriangle className="w-4 h-4 text-rose-400 group-hover:scale-110 transition" />
-          </div>
-          <p className="text-2xl font-extrabold text-white mt-1.5">{emergencyCount}</p>
-          <p className="text-[10px] text-slate-400">Field evacuations today</p>
+            <span className="text-[10px] text-[var(--os-ink-soft)] flex items-center gap-1">
+              <AlertTriangle className="w-3 h-3 text-[var(--os-coral)]" />
+              Field priority
+            </span>
+          </span>
+          <span className="text-2xl font-extrabold tabular-nums leading-none">{emergencyCount}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('patients')}
-          className="p-3.5 rounded-2xl glass-card border-emerald-400/25 text-left active:scale-98 transition group"
+          className="os-kpi os-kpi-lilac text-left cursor-pointer active:scale-[0.99] flex items-baseline justify-between gap-2"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-              Class 1 Ready
+          <span>
+            <span className="block text-[10px] font-bold uppercase tracking-wide text-[var(--os-ink-soft)]">
+              Ready
             </span>
-            <ShieldCheck className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition" />
-          </div>
-          <p className="text-2xl font-extrabold text-white mt-1.5">
-            {class1Count}/{patients.length}
-          </p>
-          <p className="text-[10px] text-slate-400">Deployable personnel</p>
+            <span className="text-[10px] text-[var(--os-ink-soft)] flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3 text-[var(--os-good)]" />
+              Class 1
+            </span>
+          </span>
+          <span className="text-2xl font-extrabold tabular-nums leading-none">
+            {class1Count}
+            <span className="text-sm font-bold text-[var(--os-ink-soft)]">/{patients.length}</span>
+          </span>
         </button>
       </div>
 
-      {/* Desktop 2-Col / Mobile Stack */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        {/* Active Patient Multi-Department File Card */}
-        <div className="lg:col-span-6 p-4 rounded-3xl glass-card-glow space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Active patient file */}
+        <section className="lg:col-span-5 rounded-2xl border border-[var(--os-line)] bg-[var(--os-panel)] p-4 shadow-[var(--os-shadow)] space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-sky-300">
-                Active Patient File
-              </span>
-              <h2 className="text-base font-extrabold text-white truncate mt-0.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--os-ink-soft)]">
+                Active patient
+              </p>
+              <h2 className="text-lg font-extrabold truncate mt-0.5">
                 {activePatient.rank} {activePatient.name}
               </h2>
-              <p className="text-[11px] text-slate-400 truncate">
-                {activePatient.serviceNo} • {activePatient.unit}
+              <p className="text-[12px] text-[var(--os-ink-soft)] truncate">
+                {activePatient.serviceNo} · {activePatient.unit}
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[10px] font-bold shrink-0">
-              {activePatient.readinessClass}
-            </span>
+            <span className="os-chip shrink-0">{activePatient.readinessClass}</span>
           </div>
 
-          {/* Multi-Department & Reports Summary */}
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10">
-              <p className="text-sm font-extrabold text-amber-300">{activeTeethFindings}</p>
-              <p className="text-[10px] text-slate-400">3D Findings</p>
+            <div className="rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] p-2.5">
+              <p className="text-sm font-extrabold">{activeTeethFindings}</p>
+              <p className="text-[10px] text-[var(--os-ink-soft)]">3D findings</p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10">
-              <p className="text-sm font-extrabold text-sky-300">
+            <div className="rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] p-2.5">
+              <p className="text-sm font-extrabold">
                 {activeDeptsCount + (activePatient.ortho ? 1 : 0)}
               </p>
-              <p className="text-[10px] text-slate-400">Active Depts</p>
+              <p className="text-[10px] text-[var(--os-ink-soft)]">Depts</p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10">
-              <p className="text-sm font-extrabold text-emerald-300">{activeReportsCount}</p>
-              <p className="text-[10px] text-slate-400">Reports / Photos</p>
+            <div className="rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] p-2.5">
+              <p className="text-sm font-extrabold">{activeReportsCount}</p>
+              <p className="text-[10px] text-[var(--os-ink-soft)]">Media</p>
             </div>
           </div>
 
@@ -202,57 +240,92 @@ export const DashboardView: React.FC = () => {
             <button
               type="button"
               onClick={openQuickLog}
-              className="py-2.5 rounded-2xl gemini-gold-btn font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition"
+              className="py-2.5 rounded-xl bg-[var(--os-coral)] text-white font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
             >
               <ClipboardPlus className="w-3.5 h-3.5" />
-              + Log Visit
+              Log
             </button>
             <button
               type="button"
               onClick={() => openPatientIn3D(activePatient.id)}
-              className="py-2.5 rounded-2xl gemini-btn font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition"
+              className="py-2.5 rounded-xl bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
             >
               <Box className="w-3.5 h-3.5" />
-              3D Chart
+              3D
             </button>
             <button
               type="button"
               onClick={() => openPatientInDepartment(activePatient.id, 'Endodontics')}
-              className="py-2.5 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/12 text-slate-100 font-semibold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition"
+              className="py-2.5 rounded-xl border border-[var(--os-line-2)] bg-[var(--os-card-2)] font-semibold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
             >
-              <Building2 className="w-3.5 h-3.5 text-amber-300" />
+              <Building2 className="w-3.5 h-3.5" />
               Depts
             </button>
             <button
               type="button"
               onClick={() => openPatientInOrtho(activePatient.id)}
-              className="py-2.5 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/12 text-slate-100 font-semibold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition"
+              className="py-2.5 rounded-xl border border-[var(--os-line-2)] bg-[var(--os-card-2)] font-semibold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
             >
-              <Sliders className="w-3.5 h-3.5 text-sky-300" />
+              <Sliders className="w-3.5 h-3.5" />
               Ortho
             </button>
           </div>
-        </div>
+        </section>
 
-        {/* Up Next in Today's Schedule */}
-        <div className="lg:col-span-6 space-y-2.5">
+        {/* Up next + in rooms */}
+        <section className="lg:col-span-7 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-sky-300" />
-              Up Next Today
+            <h3 className="text-sm font-extrabold flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-[var(--os-coral)]" />
+              Up next
             </h3>
             <button
               type="button"
               onClick={() => setActiveTab('schedule')}
-              className="text-[11px] font-semibold text-sky-300 flex items-center gap-0.5 hover:text-sky-200"
+              className="text-[12px] font-bold text-[var(--os-ink-soft)] flex items-center gap-0.5 hover:text-[var(--os-ink)] cursor-pointer"
             >
-              Full Schedule <ArrowRight className="w-3 h-3" />
+              Open the floor <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          {inRooms.length > 0 && (
+            <div className="rounded-2xl border border-[var(--os-line)] bg-[var(--os-panel)] p-3 shadow-[var(--os-shadow)]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--os-ink-soft)] mb-2">
+                In the rooms now
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {inRooms.slice(0, 6).map((apt) => {
+                  const pat = patients.find((p) => p.id === apt.patientId);
+                  return (
+                    <button
+                      key={apt.id}
+                      type="button"
+                      onClick={() => {
+                        if (!pat) return;
+                        setActivePatient(pat.id);
+                        setModalPatientId(pat.id);
+                      }}
+                      className="os-chip cursor-pointer hover:border-[var(--os-ink)]"
+                    >
+                      <span className="w-5 h-5 rounded-md bg-[var(--os-tile-2)] text-[9px] font-extrabold flex items-center justify-center">
+                        {(pat?.name ?? '?')
+                          .split(' ')
+                          .slice(0, 2)
+                          .map((w) => w[0])
+                          .join('')}
+                      </span>
+                      {pat?.name.split(' ')[0] ?? 'Patient'} · {apt.chair}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="space-y-2">
             {todayApts.slice(0, 5).map((apt) => {
               const pat = patients.find((p) => p.id === apt.patientId);
+              const isNow = apt.status === 'in-chair' || apt.status === 'checked-in';
               return (
                 <div
                   key={apt.id}
@@ -261,18 +334,19 @@ export const DashboardView: React.FC = () => {
                     setActivePatient(pat.id);
                     setModalPatientId(pat.id);
                   }}
-                  className="p-3 rounded-2xl glass-card flex items-center justify-between gap-2.5 hover:border-sky-400/45 transition cursor-pointer"
+                  className="p-3 rounded-2xl border border-[var(--os-line)] bg-[var(--os-panel)] flex items-center justify-between gap-2.5 hover:border-[var(--os-line-2)] shadow-[var(--os-shadow)] transition cursor-pointer"
+                  style={isNow ? { borderLeft: '3px solid var(--os-now)' } : undefined}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-400/25 text-[11px] font-mono font-bold text-sky-200 shrink-0">
+                    <span className="px-2.5 py-1 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] text-[11px] font-mono font-bold shrink-0">
                       {apt.time}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-100 truncate">
+                      <p className="text-xs font-bold truncate">
                         {pat ? `${pat.rank} ${pat.name}` : 'Patient'}
                       </p>
-                      <p className="text-[10px] text-slate-400 truncate">
-                        {apt.procedure} • {apt.chair}
+                      <p className="text-[10px] text-[var(--os-ink-soft)] truncate">
+                        {apt.procedure} · {apt.chair}
                       </p>
                     </div>
                   </div>
@@ -285,9 +359,9 @@ export const DashboardView: React.FC = () => {
                           setActivePatient(pat.id);
                           setModalPatientId(pat.id);
                         }}
-                        className="px-2.5 py-1.5 rounded-xl glass-card border border-white/15 text-[10px] font-bold text-slate-200 hover:border-sky-400/45 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-xl border border-[var(--os-line-2)] text-[10px] font-bold hover:bg-[var(--os-card-2)] cursor-pointer"
                       >
-                        Patient 360
+                        File
                       </button>
                       <button
                         type="button"
@@ -295,7 +369,7 @@ export const DashboardView: React.FC = () => {
                           e.stopPropagation();
                           openPatientIn3D(pat.id, apt.toothFdi);
                         }}
-                        className="px-3 py-1.5 rounded-xl gemini-btn text-[10px] font-bold active:scale-95 transition cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] text-[10px] font-bold active:scale-95 transition cursor-pointer"
                       >
                         Open 3D
                       </button>
@@ -304,18 +378,28 @@ export const DashboardView: React.FC = () => {
                 </div>
               );
             })}
+            {todayApts.length === 0 && (
+              <p className="text-sm text-[var(--os-ink-soft)] py-6 text-center border border-dashed border-[var(--os-line-2)] rounded-2xl">
+                No visits scheduled for today.
+              </p>
+            )}
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* Quick-Launch Any Department */}
-      <div className="space-y-2 pb-3">
-        <h3 className="text-xs font-bold text-slate-300">Quick-Launch Department</h3>
+      {/* Quick-launch departments */}
+      <section className="space-y-2 pb-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-extrabold flex items-center gap-1.5">
+            <Users className="w-4 h-4 text-[var(--os-ink-soft)]" />
+            Quick-launch department
+          </h3>
+        </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => openPatientInOrtho(activePatient.id)}
-            className="px-3 py-1.5 rounded-full gemini-btn text-[11px] font-bold active:scale-95 transition"
+            className="os-btn-primary text-[11px]"
           >
             Orthodontics (ABO/IOTN)
           </button>
@@ -324,13 +408,13 @@ export const DashboardView: React.FC = () => {
               key={d.id}
               type="button"
               onClick={() => openPatientInDepartment(activePatient.id, d.id)}
-              className="px-3 py-1.5 rounded-full glass-card text-[11px] font-semibold text-slate-200 hover:text-white hover:border-sky-400/35 active:scale-95 transition"
+              className="os-btn-ghost text-[11px]"
             >
               {d.label}
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       <Patient360Modal
         open={Boolean(modalPatientId)}

@@ -69,7 +69,7 @@ const STATUS_STYLE: Record<
   'checked-in': {
     label: 'Checked In',
     card: 'bg-sky-500/18 border-sky-400/45 hover:border-sky-400/70',
-    badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+    badge: 'bg-[var(--os-coral-soft)] text-[var(--os-coral)] border-sky-400/40',
     next: 'in-chair',
     nextLabel: 'Seat in Chair',
   },
@@ -253,16 +253,16 @@ export const ScheduleView: React.FC = () => {
   return (
     <div className="h-full flex flex-col">
       {/* Calendar Header */}
-      <div className="shrink-0 glass-panel border-x-0 border-t-0 px-3.5 lg:px-6 pt-3 pb-2.5 space-y-2.5">
+      <div className="shrink-0 px-3.5 lg:px-6 pt-4 pb-2.5 space-y-2.5 border-b border-[var(--os-line)]">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <div>
-              <h1 className="text-sm lg:text-base font-extrabold gemini-text">
-                Clinic Calendar
+              <h1 className="text-[26px] lg:text-[30px] font-extrabold text-[var(--os-ink)] tracking-tight leading-tight">
+                Schedule
               </h1>
-              <p className="text-[11px] text-slate-400">
-                {monthTitle} • {dayAppointments.length} booked on{' '}
-                <span className="font-mono text-sky-300">{selectedDate}</span>
+              <p className="text-sm text-[var(--os-ink-soft)] mt-0.5">
+                {monthTitle} · {dayAppointments.length} booked on{' '}
+                <span className="font-mono text-[var(--os-coral)]">{selectedDate}</span>
               </p>
             </div>
           </div>
@@ -274,14 +274,14 @@ export const ScheduleView: React.FC = () => {
                 type="button"
                 onClick={() => shiftDate(viewSpan === 'month' ? -30 : viewSpan === 'week' ? -7 : -1)}
                 aria-label="Previous"
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white"
+                className="p-1.5 rounded-lg text-[var(--os-ink-2)] hover:text-[var(--os-ink)]"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedDate(getOffsetDateISO(0))}
-                className="px-2 py-1 text-[10px] font-bold text-sky-300"
+                className="px-2 py-1 text-[10px] font-bold text-[var(--os-coral)]"
               >
                 Today
               </button>
@@ -289,7 +289,7 @@ export const ScheduleView: React.FC = () => {
                 type="button"
                 onClick={() => shiftDate(viewSpan === 'month' ? 30 : viewSpan === 'week' ? 7 : 1)}
                 aria-label="Next"
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white"
+                className="p-1.5 rounded-lg text-[var(--os-ink-2)] hover:text-[var(--os-ink)]"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -303,7 +303,7 @@ export const ScheduleView: React.FC = () => {
                   type="button"
                   onClick={() => setViewSpan(sp)}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition ${
-                    viewSpan === sp ? 'gemini-btn' : 'text-slate-400 hover:text-slate-200'
+                    viewSpan === sp ? 'gemini-btn' : 'text-[var(--os-ink-soft)] hover:text-[var(--os-ink)]'
                   }`}
                 >
                   {sp}
@@ -332,7 +332,7 @@ export const ScheduleView: React.FC = () => {
               className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition shrink-0 ${
                 chairFilter === c
                   ? 'gemini-btn border-transparent'
-                  : 'glass-card text-slate-400 border-white/10'
+                  : 'glass-card text-[var(--os-ink-soft)] border-[var(--os-line)]'
               }`}
             >
               {c === 'ALL' ? 'All Chairs' : c}
@@ -341,7 +341,7 @@ export const ScheduleView: React.FC = () => {
           <select
             value={staffFilter}
             onChange={(e) => setStaffFilter(e.target.value)}
-            className="px-2.5 py-1 rounded-lg glass-card text-[10px] font-semibold text-sky-300 shrink-0"
+            className="px-2.5 py-1 rounded-lg glass-card text-[10px] font-semibold text-[var(--os-coral)] shrink-0"
           >
             <option value="ALL">All Doctors & Nurses</option>
             {RBA_OFFICERS.map((o) => (
@@ -373,17 +373,17 @@ export const ScheduleView: React.FC = () => {
                 return (
                   <div
                     key={req.id}
-                    className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-2"
+                    className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex flex-col gap-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-bold text-slate-100">
+                        <p className="text-xs font-bold text-[var(--os-ink)]">
                           {pat ? `${pat.rank ? `${pat.rank} ` : ''}${pat.name}` : 'Patient'} •{' '}
                           <span className="font-mono text-amber-300">
                             {req.date} {req.time}
                           </span>
                         </p>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[10px] text-[var(--os-ink-soft)]">
                           {req.procedure} • {req.officer.split(' (')[0]}
                         </p>
                       </div>
@@ -422,7 +422,7 @@ export const ScheduleView: React.FC = () => {
                               `RBA Dental Appointment Confirmed (${req.date} ${req.time})`,
                               confirmMsg
                             )}
-                            className="px-2.5 py-1.5 rounded-lg glass-card font-bold text-[10px] text-slate-200 flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-lg glass-card font-bold text-[10px] text-[var(--os-ink)] flex items-center gap-1"
                           >
                             <Mail className="w-3 h-3 text-amber-300" />
                             Email
@@ -442,14 +442,14 @@ export const ScheduleView: React.FC = () => {
             {/* Desktop 3-Chair Hour Grid */}
             <div className="hidden lg:block glass-card rounded-2xl overflow-hidden">
               {/* Column Headers */}
-              <div className="grid grid-cols-[72px_1fr_1fr_1fr] border-b border-white/10 bg-white/5">
-                <div className="p-2.5 text-[10px] font-bold uppercase text-slate-400 text-center">
+              <div className="grid grid-cols-[72px_1fr_1fr_1fr] border-b border-[var(--os-line)] bg-[var(--os-card-2)]">
+                <div className="p-2.5 text-[10px] font-bold uppercase text-[var(--os-ink-soft)] text-center">
                   Hour
                 </div>
                 {CHAIRS.map((ch) => (
                   <div
                     key={ch}
-                    className="p-2.5 text-xs font-bold text-slate-100 border-l border-white/10 text-center"
+                    className="p-2.5 text-xs font-bold text-[var(--os-ink)] border-l border-[var(--os-line)] text-center"
                   >
                     {ch}
                   </div>
@@ -462,9 +462,9 @@ export const ScheduleView: React.FC = () => {
                 return (
                   <div
                     key={hr}
-                    className="grid grid-cols-[72px_1fr_1fr_1fr] border-b border-white/8 min-h-[64px]"
+                    className="grid grid-cols-[72px_1fr_1fr_1fr] border-b border-[var(--os-line)] min-h-[64px]"
                   >
-                    <div className="p-2 text-[11px] font-mono font-semibold text-slate-400 text-center border-r border-white/10 flex items-start justify-center">
+                    <div className="p-2 text-[11px] font-mono font-semibold text-[var(--os-ink-soft)] text-center border-r border-[var(--os-line)] flex items-start justify-center">
                       {hr}
                     </div>
                     {CHAIRS.map((ch) => {
@@ -474,13 +474,13 @@ export const ScheduleView: React.FC = () => {
                       return (
                         <div
                           key={ch}
-                          className="p-1.5 border-l border-white/8 flex flex-col gap-1 group relative"
+                          className="p-1.5 border-l border-[var(--os-line)] flex flex-col gap-1 group relative"
                         >
                           {slotApts.length === 0 ? (
                             <button
                               type="button"
                               onClick={() => openQuickBookAt(hr, ch)}
-                              className="w-full h-full min-h-[48px] rounded-xl border border-dashed border-transparent hover:border-sky-400/35 hover:bg-sky-500/8 text-[10px] text-transparent hover:text-sky-300 flex items-center justify-center gap-1 transition"
+                              className="w-full h-full min-h-[48px] rounded-xl border border-dashed border-transparent hover:border-[var(--os-line-2)] hover:bg-sky-500/8 text-[10px] text-transparent hover:text-[var(--os-coral)] flex items-center justify-center gap-1 transition"
                             >
                               <Plus className="w-3 h-3" /> Book {hr}
                             </button>
@@ -501,7 +501,7 @@ export const ScheduleView: React.FC = () => {
                                   }`}
                                 >
                                   <div className="flex items-center justify-between gap-1">
-                                    <span className="text-[11px] font-bold text-white truncate">
+                                    <span className="text-[11px] font-bold text-[var(--os-ink)] truncate">
                                       {apt.time} • {pat ? `${pat.rank} ${pat.name}` : 'Patient'}
                                     </span>
                                     <span
@@ -510,7 +510,7 @@ export const ScheduleView: React.FC = () => {
                                       {st.label}
                                     </span>
                                   </div>
-                                  <p className="text-[10px] text-slate-300 truncate mt-0.5">
+                                  <p className="text-[10px] text-[var(--os-ink-2)] truncate mt-0.5">
                                     {apt.procedure}
                                     {apt.toothFdi ? ` (#${apt.toothFdi})` : ''} •{' '}
                                     {apt.officer.split(' (')[0]}
@@ -534,18 +534,18 @@ export const ScheduleView: React.FC = () => {
                 const slotApts = dayAppointments.filter((a) => a.time.startsWith(hrPrefix));
                 return (
                   <div key={hr} className="flex gap-2.5 items-stretch">
-                    <div className="w-12 shrink-0 pt-2 text-[11px] font-mono font-bold text-slate-400">
+                    <div className="w-12 shrink-0 pt-2 text-[11px] font-mono font-bold text-[var(--os-ink-soft)]">
                       {hr}
                     </div>
-                    <div className="flex-1 min-w-0 space-y-1.5 pb-2 border-b border-white/8">
+                    <div className="flex-1 min-w-0 space-y-1.5 pb-2 border-b border-[var(--os-line)]">
                       {slotApts.length === 0 ? (
                         <button
                           type="button"
                           onClick={() => openQuickBookAt(hr)}
-                          className="w-full py-2 px-3 rounded-xl border border-dashed border-white/10 text-[10px] text-slate-500 hover:text-sky-300 hover:border-sky-400/35 text-left flex items-center justify-between transition"
+                          className="w-full py-2 px-3 rounded-xl border border-dashed border-[var(--os-line)] text-[10px] text-[var(--os-ink-soft)] hover:text-[var(--os-coral)] hover:border-[var(--os-line-2)] text-left flex items-center justify-between transition"
                         >
                           <span>Open slot</span>
-                          <span className="text-sky-300 font-semibold">+ Book</span>
+                          <span className="text-[var(--os-coral)] font-semibold">+ Book</span>
                         </button>
                       ) : (
                         slotApts.map((apt) => {
@@ -564,7 +564,7 @@ export const ScheduleView: React.FC = () => {
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-white truncate">
+                                <span className="text-xs font-bold text-[var(--os-ink)] truncate">
                                   {apt.time} • {pat ? `${pat.rank} ${pat.name}` : 'Patient'}
                                 </span>
                                 <span
@@ -573,7 +573,7 @@ export const ScheduleView: React.FC = () => {
                                   {st.label}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-slate-300 truncate mt-0.5">
+                              <p className="text-[11px] text-[var(--os-ink-2)] truncate mt-0.5">
                                 {apt.procedure}
                                 {apt.toothFdi ? ` • #${apt.toothFdi}` : ''} • {apt.chair}
                               </p>
@@ -610,18 +610,18 @@ export const ScheduleView: React.FC = () => {
                       setSelectedDate(day.iso);
                       setViewSpan('day');
                     }}
-                    className="flex items-center justify-between pb-1.5 border-b border-white/10 text-left"
+                    className="flex items-center justify-between pb-1.5 border-b border-[var(--os-line)] text-left"
                   >
-                    <span className="text-xs font-bold text-slate-100">
+                    <span className="text-xs font-bold text-[var(--os-ink)]">
                       {day.dayName} {day.dayNum}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[9px] font-bold">
+                    <span className="px-1.5 py-0.5 rounded-full bg-[var(--os-coral-soft)] text-[var(--os-coral)] text-[9px] font-bold">
                       {apts.length}
                     </span>
                   </button>
                   <div className="space-y-1.5 flex-1">
                     {apts.length === 0 ? (
-                      <p className="text-[10px] text-slate-500 py-2">No bookings</p>
+                      <p className="text-[10px] text-[var(--os-ink-soft)] py-2">No bookings</p>
                     ) : (
                       apts.map((apt) => {
                         const pat = patients.find((p) => p.id === apt.patientId);
@@ -633,13 +633,13 @@ export const ScheduleView: React.FC = () => {
                             onClick={() => setActiveAptId(apt.id)}
                             className={`w-full p-2 rounded-xl border text-left ${st.card}`}
                           >
-                            <p className="text-[10px] font-mono font-bold text-sky-200">
+                            <p className="text-[10px] font-mono font-bold text-[var(--os-coral)]">
                               {apt.time}
                             </p>
-                            <p className="text-[11px] font-bold text-white truncate">
+                            <p className="text-[11px] font-bold text-[var(--os-ink)] truncate">
                               {pat ? `${pat.rank} ${pat.name.split(' ')[0]}` : 'Patient'}
                             </p>
-                            <p className="text-[9px] text-slate-300 truncate">{apt.procedure}</p>
+                            <p className="text-[9px] text-[var(--os-ink-2)] truncate">{apt.procedure}</p>
                           </button>
                         );
                       })
@@ -654,7 +654,7 @@ export const ScheduleView: React.FC = () => {
         {/* MONTH VIEW — Full Monthly Calendar Grid */}
         {viewSpan === 'month' && (
           <div className="glass-card rounded-2xl p-3 space-y-2">
-            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-slate-400 pb-1">
+            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-[var(--os-ink-soft)] pb-1">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
                 <div key={d}>{d}</div>
               ))}
@@ -675,24 +675,24 @@ export const ScheduleView: React.FC = () => {
                       setSelectedDate(cell.iso!);
                       setViewSpan('day');
                     }}
-                    className={`h-16 lg:h-24 p-1.5 rounded-xl border flex flex-col justify-between text-left transition hover:border-sky-400/50 ${
+                    className={`h-16 lg:h-24 p-1.5 rounded-xl border flex flex-col justify-between text-left transition hover:border-[var(--os-line-2)] ${
                       isSelected
-                        ? 'bg-sky-500/20 border-sky-400'
-                        : 'bg-white/4 border-white/8'
+                        ? 'bg-[var(--os-coral-soft)] border-sky-400'
+                        : 'bg-white/4 border-[var(--os-line)]'
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-xs font-bold text-slate-100">{cell.dayNum}</span>
+                      <span className="text-xs font-bold text-[var(--os-ink)]">{cell.dayNum}</span>
                       {hasEmergency && (
                         <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse-soft" />
                       )}
                     </div>
                     {dayApts.length > 0 && (
                       <div className="space-y-0.5 w-full overflow-hidden">
-                        <span className="inline-block px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9px] font-bold">
+                        <span className="inline-block px-1.5 py-0.5 rounded bg-[var(--os-coral-soft)] text-[var(--os-coral)] text-[9px] font-bold">
                           {dayApts.length} appt{dayApts.length > 1 ? 's' : ''}
                         </span>
-                        <p className="hidden lg:block text-[9px] text-slate-300 truncate">
+                        <p className="hidden lg:block text-[9px] text-[var(--os-ink-2)] truncate">
                           {dayApts[0].time} {dayApts[0].procedure}
                         </p>
                       </div>
@@ -734,16 +734,16 @@ export const ScheduleView: React.FC = () => {
         {activeApt && activeAptPatient && (
           <div className="space-y-3">
             <div className="p-3 rounded-2xl glass-card space-y-1 text-xs">
-              <p className="font-bold text-slate-100">
+              <p className="font-bold text-[var(--os-ink)]">
                 {activeApt.procedure}
                 {activeApt.toothFdi ? ` • Tooth #${activeApt.toothFdi}` : ''}
               </p>
-              <p className="text-slate-400">
-                Doctor: <strong className="text-slate-200">{activeApt.officer}</strong>
+              <p className="text-[var(--os-ink-soft)]">
+                Doctor: <strong className="text-[var(--os-ink)]">{activeApt.officer}</strong>
               </p>
               {activeApt.nurse && (
-                <p className="text-slate-400">
-                  Nurse: <strong className="text-slate-200">{activeApt.nurse}</strong>
+                <p className="text-[var(--os-ink-soft)]">
+                  Nurse: <strong className="text-[var(--os-ink)]">{activeApt.nurse}</strong>
                 </p>
               )}
               {activeApt.checkedInVia === 'QR' && (
@@ -752,7 +752,7 @@ export const ScheduleView: React.FC = () => {
                 </p>
               )}
               {activeApt.callLog && (
-                <p className="text-sky-300 text-[11px] pt-1">Call Log: {activeApt.callLog}</p>
+                <p className="text-[var(--os-coral)] text-[11px] pt-1">Call Log: {activeApt.callLog}</p>
               )}
               {activeApt.notes && (
                 <p className="text-amber-300 text-[11px] pt-1">{activeApt.notes}</p>
@@ -766,7 +766,7 @@ export const ScheduleView: React.FC = () => {
                   openPatientIn3D(activeAptPatient.id, activeApt.toothFdi);
                   setActiveAptId(null);
                 }}
-                className="py-2.5 rounded-xl glass-card font-bold text-xs text-sky-300 flex items-center justify-center gap-1.5"
+                className="py-2.5 rounded-xl glass-card font-bold text-xs text-[var(--os-coral)] flex items-center justify-center gap-1.5"
               >
                 <Box className="w-4 h-4" />
                 Open 3D Chart
@@ -802,7 +802,7 @@ export const ScheduleView: React.FC = () => {
                     })})`
                   )
                 }
-                className="py-2 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5"
+                className="py-2 rounded-xl bg-[var(--os-coral-soft)] border border-[var(--os-coral)]/30 text-[var(--os-coral)] text-xs font-bold flex items-center justify-center gap-1.5"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
                 Log Nurse Call
@@ -823,7 +823,7 @@ export const ScheduleView: React.FC = () => {
             </div>
 
             {/* Shift / Edit / Replace / Cancel Appointment Controls */}
-            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--os-line)]">
               <button
                 type="button"
                 onClick={() => {
@@ -837,7 +837,7 @@ export const ScheduleView: React.FC = () => {
                   });
                   setEditAptOpen((v) => !v);
                 }}
-                className="py-2.5 rounded-xl glass-card border border-white/15 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 rounded-xl glass-card border border-[var(--os-line)] text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 {editAptOpen ? 'Close Shift / Edit' : 'Shift / Replace / Edit'}
@@ -878,7 +878,7 @@ export const ScheduleView: React.FC = () => {
                 <select
                   value={editAptForm.patientId}
                   onChange={(e) => setEditAptForm((f) => ({ ...f, patientId: e.target.value }))}
-                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                  className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                 >
                   {patients.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -891,12 +891,12 @@ export const ScheduleView: React.FC = () => {
                     type="date"
                     value={editAptForm.date}
                     onChange={(e) => setEditAptForm((f) => ({ ...f, date: e.target.value }))}
-                    className="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                    className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                   />
                   <select
                     value={editAptForm.time}
                     onChange={(e) => setEditAptForm((f) => ({ ...f, time: e.target.value }))}
-                    className="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                    className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                   >
                     {HOURS.map((h) => (
                       <option key={h} value={h}>{h}</option>
@@ -909,7 +909,7 @@ export const ScheduleView: React.FC = () => {
                     onChange={(e) =>
                       setEditAptForm((f) => ({ ...f, chair: e.target.value as typeof f.chair }))
                     }
-                    className="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                    className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                   >
                     {CHAIRS.map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -918,7 +918,7 @@ export const ScheduleView: React.FC = () => {
                   <select
                     value={editAptForm.officer}
                     onChange={(e) => setEditAptForm((f) => ({ ...f, officer: e.target.value }))}
-                    className="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                    className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                   >
                     {RBA_OFFICERS.map((o) => (
                       <option key={o} value={o}>{o}</option>
@@ -928,7 +928,7 @@ export const ScheduleView: React.FC = () => {
                 <select
                   value={editAptForm.procedure}
                   onChange={(e) => setEditAptForm((f) => ({ ...f, procedure: e.target.value }))}
-                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                  className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                 >
                   {RBA_CLINICAL_PROCEDURES.map((pr) => (
                     <option key={pr} value={pr}>{pr}</option>
@@ -956,13 +956,13 @@ export const ScheduleView: React.FC = () => {
       >
         <form onSubmit={handleBook} className="space-y-3">
           <div>
-            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
+            <label className="block text-[10px] font-semibold uppercase text-[var(--os-ink-soft)] mb-1">
               Patient (RBA Personnel / Family)
             </label>
             <select
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="w-full px-3 py-2.5 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             >
               {patients.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -974,24 +974,24 @@ export const ScheduleView: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
+              <label className="block text-[10px] font-semibold uppercase text-[var(--os-ink-soft)] mb-1">
                 Time
               </label>
               <input
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
               />
             </div>
             <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
+              <label className="block text-[10px] font-semibold uppercase text-[var(--os-ink-soft)] mb-1">
                 Duration
               </label>
               <select
                 value={durationMin}
                 onChange={(e) => setDurationMin(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
               >
                 <option value={30}>30 mins</option>
                 <option value={45}>45 mins</option>
@@ -1010,13 +1010,13 @@ export const ScheduleView: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
+              <label className="block text-[10px] font-semibold uppercase text-[var(--os-ink-soft)] mb-1">
                 Chair
               </label>
               <select
                 value={chair}
                 onChange={(e) => setChair(e.target.value as typeof chair)}
-                className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
               >
                 {CHAIRS.map((c) => (
                   <option key={c} value={c}>
@@ -1026,13 +1026,13 @@ export const ScheduleView: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
+              <label className="block text-[10px] font-semibold uppercase text-[var(--os-ink-soft)] mb-1">
                 Priority
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as AppointmentPriority)}
-                className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
               >
                 <option value="Routine">Routine</option>
                 <option value="Urgent">Urgent</option>
@@ -1043,13 +1043,13 @@ export const ScheduleView: React.FC = () => {
 
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2">
-              <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
+              <label className="block text-[10px] font-semibold uppercase text-[var(--os-ink-soft)] mb-1">
                 Procedure
               </label>
               <select
                 value={procedure}
                 onChange={(e) => setProcedure(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
               >
                 {RBA_CLINICAL_PROCEDURES.map((proc) => (
                   <option key={proc} value={proc}>
@@ -1059,7 +1059,7 @@ export const ScheduleView: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
+              <label className="block text-[10px] font-semibold uppercase text-[var(--os-ink-soft)] mb-1">
                 Tooth (FDI)
               </label>
               <input
@@ -1067,19 +1067,19 @@ export const ScheduleView: React.FC = () => {
                 placeholder="e.g. 36"
                 value={toothFdi}
                 onChange={(e) => setToothFdi(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
+            <label className="block text-[10px] font-semibold uppercase text-[var(--os-ink-soft)] mb-1">
               Dental Officer
             </label>
             <select
               value={officer}
               onChange={(e) => setOfficer(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             >
               {RBA_OFFICERS.map((off) => (
                 <option key={off} value={off}>
@@ -1094,7 +1094,7 @@ export const ScheduleView: React.FC = () => {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Clinical notes / evacuation unit..."
-            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+            className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
           />
 
           <button

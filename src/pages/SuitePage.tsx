@@ -18,16 +18,45 @@ export function SuitePage() {
 
   return (
     <MobileShell>
-      {activeTab === 'dashboard' && <DashboardView />}
-      <div className={activeTab === 'chart' ? 'h-full' : 'hidden'}>
+      {activeTab === 'dashboard' && (
+        <div className="h-full min-h-0 os-enter">
+          <DashboardView />
+        </div>
+      )}
+      {/* Keep 3D chart mounted — avoid remount cost on tab switches */}
+      <div className={activeTab === 'chart' ? 'h-full os-fade' : 'hidden'}>
         <ChartView />
       </div>
-      {activeTab === 'schedule' && <ScheduleView />}
-      {activeTab === 'patients' && <PatientsView />}
-      {activeTab === 'clinic' && <ClinicToolsView />}
-      {activeTab === 'pharmacy' && <PharmacyView />}
-      {activeTab === 'admin' && <SuperAdminView />}
-      {activeTab === 'portal' && <PatientPortalView />}
+      {activeTab === 'schedule' && (
+        <div className="h-full min-h-0 os-enter">
+          <ScheduleView />
+        </div>
+      )}
+      {activeTab === 'patients' && (
+        <div className="h-full min-h-0 os-enter">
+          <PatientsView />
+        </div>
+      )}
+      {activeTab === 'clinic' && (
+        <div className="h-full min-h-0 os-enter">
+          <ClinicToolsView />
+        </div>
+      )}
+      {activeTab === 'pharmacy' && (
+        <div className="h-full min-h-0 os-enter">
+          <PharmacyView />
+        </div>
+      )}
+      {activeTab === 'admin' && (
+        <div className="h-full min-h-0 os-enter">
+          <SuperAdminView />
+        </div>
+      )}
+      {activeTab === 'portal' && (
+        <div className="h-full min-h-0 os-enter">
+          <PatientPortalView />
+        </div>
+      )}
       <PhotoCaptureSheet />
       <QuickClinicalLogSheet open={quickLogOpen} onClose={closeQuickLog} />
     </MobileShell>

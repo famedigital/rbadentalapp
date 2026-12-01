@@ -396,21 +396,21 @@ export const ChartView: React.FC = () => {
       </div>
 
       {/* Desktop Right Column: Enterprise 3D Studio (Findings / Real Photos / Implant 3D / CBCT / Patient Edu) */}
-      <aside className="hidden lg:flex lg:flex-col lg:col-span-4 glass-card rounded-3xl p-3 overflow-hidden space-y-2.5">
-        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+      <aside className="hidden lg:flex lg:flex-col lg:col-span-4 rounded-3xl p-3 overflow-hidden space-y-2.5 bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)]">
+        <div className="flex items-center justify-between border-b border-[var(--os-line)] pb-2">
           <div>
-            <h2 className="text-sm font-extrabold gemini-text">3D Clinical Studio</h2>
-            <p className="text-[11px] text-slate-400">
-              {patient.rank} {patient.name} • {treatedCount} active findings
+            <h2 className="text-sm font-extrabold text-[var(--os-ink)]">3D Clinical Studio</h2>
+            <p className="text-[11px] text-[var(--os-ink-soft)]">
+              {patient.rank} {patient.name} · {treatedCount} active findings
             </p>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-full bg-[var(--os-coral-soft)] text-[var(--os-coral)] text-[10px] font-bold border border-[var(--os-coral)]/25">
             {numberingSystem}
           </span>
         </div>
 
         {/* Studio Mode Tabs */}
-        <div className="grid grid-cols-5 gap-1 bg-slate-900/80 p-1 rounded-xl border border-white/10 shrink-0">
+        <div className="grid grid-cols-5 gap-1 bg-[var(--os-card-2)] p-1 rounded-xl border border-[var(--os-line)] shrink-0">
           {[
             { id: 'findings', label: 'Findings', icon: Activity },
             { id: 'photos', label: `Photos`, icon: Camera },
@@ -426,7 +426,9 @@ export const ChartView: React.FC = () => {
                 type="button"
                 onClick={() => setStudioTab(t.id as typeof studioTab)}
                 className={`py-1.5 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
-                  active ? 'gemini-btn text-white' : 'text-slate-400 hover:text-white'
+                  active
+                    ? 'bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)]'
+                    : 'text-[var(--os-ink-soft)] hover:text-[var(--os-ink)]'
                 }`}
               >
                 <Icon className="w-3 h-3" />
@@ -446,7 +448,7 @@ export const ChartView: React.FC = () => {
         <div className="flex-1 overflow-y-auto space-y-2 no-scrollbar">
           {studioTab === 'findings' &&
             (treatedTeeth.length === 0 ? (
-              <p className="text-xs text-slate-400 py-6 text-center">
+              <p className="text-xs text-[var(--os-ink-soft)] py-6 text-center">
                 All 32 teeth healthy. Tap any tooth in 3D or the bottom strip to inspect.
               </p>
             ) : (
@@ -461,12 +463,12 @@ export const ChartView: React.FC = () => {
                     onClick={() => selectTooth(rec.fdi)}
                     className={`w-full p-2.5 rounded-2xl border text-left transition cursor-pointer ${
                       isSel
-                        ? 'glass-card-glow border-sky-400/50'
-                        : 'bg-white/5 border-white/10 hover:border-white/20'
+                        ? 'bg-[var(--os-panel)] border-[var(--os-coral)] shadow-[var(--os-shadow)]'
+                        : 'bg-[var(--os-card-2)] border-[var(--os-line)] hover:border-[var(--os-line-2)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-100">
+                      <span className="text-xs font-bold text-[var(--os-ink)]">
                         #{numberingSystem === 'FDI' ? meta.fdi : meta.universal} — {meta.name}
                       </span>
                       <span
@@ -475,9 +477,10 @@ export const ChartView: React.FC = () => {
                         {cfg.label}
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
-                      {rec.logs.length} clinical log{rec.logs.length === 1 ? '' : 's'} •{' '}
-                      {(rec.photos ?? []).length} B/A photo{(rec.photos ?? []).length === 1 ? '' : 's'}
+                    <p className="text-[10px] text-[var(--os-ink-soft)] mt-0.5">
+                      {rec.logs.length} clinical log{rec.logs.length === 1 ? '' : 's'} ·{' '}
+                      {(rec.photos ?? []).length} B/A photo
+                      {(rec.photos ?? []).length === 1 ? '' : 's'}
                     </p>
                   </button>
                 );

@@ -1,34 +1,34 @@
 # Architecture — Hospital Management
 
-## Tenancy
+## Product surface
 
-`organization` → `facility` → `department` → `department_care_teams` (lead doctor ↔ paired nurse).
+Single clinical app: **`/suite`**.
 
-Patients are **org-scoped** (central). Encounters are facility + department scoped. Facility transfers move `current_facility_id` with an audited transfer record. Inter-dept care uses referrals + new encounters.
+| Route | Role |
+|-------|------|
+| `/` | Marketing / landing |
+| `/login` | Auth 2A + demo presets |
+| `/suite` | Clinical suite (auth required) |
 
-## Auth & RBAC
+Login maps session role → `useDentalStore.switchRole` (doctor / nurse / pharmacy / patient / superadmin) and opens the matching default tab.
 
-- Auth 2A: Google + email/password (Supabase Auth).
-- Memberships bind `user_id` → org/facility/role/primary department.
-- Client never trusted for authorization — **Postgres RLS** enforces reads/writes.
-- Demo mode: login presets only when env missing; **no** in-app role switcher.
+## Tenancy (schema)
 
-## Front-end
+`organization` → `facility` → `department` → `department_care_teams`.
 
-- React Router trees per role under `/app/:org/:facility/...` and `/platform/superadmin`.
-- Dept-styled doctor/nurse shells (`--hm-dept-accent`).
-- Device modes: door / chair / desk (session UI).
-- Clinical velocity chrome: express log templates, offline banner, referral/Rx alerts.
+Patients are org-scoped. Encounters are facility + department scoped. Schema lives in `supabase/migrations/`. **Wave 2–3** wires memberships + clinical reads/writes; until then suite uses seed data in `useDentalStore`.
+
+## Auth
+
+- Demo: presets via `signInDemo` (local only).
+- Live: Supabase email/password + Google; session hydrated in `App.tsx`.
+- Client `RequireAuth` checks session presence. **Wave 2:** load role from `memberships`, never trust `user_metadata` alone.
 
 ## Data
 
 | Layer | Responsibility |
 |-------|----------------|
-| Supabase Postgres + Storage | Production SoT + private patient photos |
-| `useHospitalStore` | Demo/in-memory clinical (never persisted) |
+| `useDentalStore` | Clinical demo SoT (in-memory; no localStorage PHI) |
 | `useSessionStore` | Theme + session context (UI persist OK) |
-| React Query | Server cache when Supabase live |
-
-## Security conflict rule
-
-If speed and security conflict, **security wins** (e.g. no offline controlled dispense).
+| `clinicalRepository` | Adapter toward Supabase |
+| Supabase Postgres + Storage | Production SoT (Wave 3+) |

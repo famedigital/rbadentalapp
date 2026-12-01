@@ -197,7 +197,25 @@ interface DentalState {
     patientId: string,
     rxId: string,
     patch: Partial<
-      Pick<Prescription, 'medication' | 'dosage' | 'frequency' | 'duration' | 'instructions' | 'prescriber'>
+      Pick<
+        Prescription,
+        | 'medication'
+        | 'dosage'
+        | 'frequency'
+        | 'duration'
+        | 'instructions'
+        | 'prescriber'
+        | 'purpose'
+        | 'timesPerDay'
+        | 'doseSlots'
+        | 'slotTimes'
+        | 'takenKeys'
+        | 'adherencePct'
+        | 'supplyDays'
+        | 'refillsLeft'
+        | 'status'
+        | 'stoppedReason'
+      >
     >
   ) => void;
   deletePrescription: (patientId: string, rxId: string) => void;
@@ -249,7 +267,7 @@ function makeId(prefix: string): string {
 }
 
 export const useDentalStore = create<DentalState>()((set) => ({
-      themeMode: 'system',
+      themeMode: 'light',
       currentRole: 'doctor',
       activeSpecialist: 'Maj. Dr. Karma Dorji',
       activeTab: 'dashboard',

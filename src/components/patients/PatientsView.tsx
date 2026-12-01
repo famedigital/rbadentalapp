@@ -24,16 +24,16 @@ import type { Patient, PatientCategory, ReadinessClass } from '../../types/denta
 import { BottomSheet } from '../layout/BottomSheet';
 import { PrintCenterSheet } from '../print/PrintCenterSheet';
 import {
-  EditablePrescriptionCard,
   EditableSoapNoteCard,
   EditableToothLogCard,
 } from './ClinicalRecordEditors';
+import { MedicationsPanel } from './MedicationsPanel';
 
 const READINESS_BADGE: Record<ReadinessClass, string> = {
-  'Class 1': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  'Class 2': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-  'Class 3': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  'Class 4': 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+  'Class 1': 'bg-[var(--os-tile-2)] text-[var(--os-good)] border-[var(--os-good)]/35',
+  'Class 2': 'bg-[var(--os-coral-soft)] text-[var(--os-coral)] border-[var(--os-coral)]/35',
+  'Class 3': 'bg-[var(--os-tile-3)] text-[var(--os-warn)] border-[var(--os-warn)]/35',
+  'Class 4': 'bg-[var(--os-coral-soft)] text-[var(--os-bad)] border-[var(--os-bad)]/35',
 };
 
 export const PatientsView: React.FC = () => {
@@ -46,6 +46,7 @@ export const PatientsView: React.FC = () => {
   const updatePatient = useDentalStore((s) => s.updatePatient);
   const updateReadinessClass = useDentalStore((s) => s.updateReadinessClass);
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
+  const addPrescription = useDentalStore((s) => s.addPrescription);
 
   const [query, setQuery] = useState('');
   const [queueTab, setQueueTab] = useState<'all' | 'today' | 'upcoming' | 'risk'>('all');
@@ -241,11 +242,11 @@ export const PatientsView: React.FC = () => {
     return (
       <div className="space-y-3.5">
         {/* Calm Segmented Tabs */}
-        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)]">
           {[
             { id: 'overview', label: 'Overview' },
             { id: 'logs', label: `Logs (${totalLogs})` },
-            { id: 'rx', label: `Rx (${liveDetail.prescriptions.length})` },
+            { id: 'rx', label: `Meds (${liveDetail.prescriptions.length})` },
             { id: 'media', label: `Media (${totalPhotos + liveDetail.radiographs.length})` },
           ].map((t) => (
             <button
@@ -254,8 +255,8 @@ export const PatientsView: React.FC = () => {
               onClick={() => setDetailTab(t.id as typeof detailTab)}
               className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                 detailTab === t.id
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
-                  : 'text-slate-400 hover:text-white border border-transparent'
+                  ? 'bg-[var(--os-coral-soft)] text-[var(--os-coral)] border border-sky-400/40'
+                  : 'text-[var(--os-ink-soft)] hover:text-[var(--os-ink)] border border-transparent'
               }`}
             >
               {t.label}
@@ -268,23 +269,23 @@ export const PatientsView: React.FC = () => {
           <div className="space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Teeth Findings</p>
-                <p className="text-lg font-extrabold text-sky-300">
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Teeth Findings</p>
+                <p className="text-lg font-extrabold text-[var(--os-coral)]">
                   {Object.values(liveDetail.teeth).filter((t) => t.status !== 'healthy').length}
                 </p>
               </div>
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Clinical Logs</p>
-                <p className="text-lg font-extrabold text-white">{totalLogs}</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Clinical Logs</p>
+                <p className="text-lg font-extrabold text-[var(--os-ink)]">{totalLogs}</p>
               </div>
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Prescriptions</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Prescriptions</p>
                 <p className="text-lg font-extrabold text-emerald-300">
                   {liveDetail.prescriptions.length}
                 </p>
               </div>
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Media &amp; X-Rays</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Media &amp; X-Rays</p>
                 <p className="text-lg font-extrabold text-amber-300">
                   {totalPhotos + liveDetail.radiographs.length}
                 </p>
@@ -294,11 +295,11 @@ export const PatientsView: React.FC = () => {
             {/* Deployment Readiness 1-Tap Selector */}
             <div className="p-3 rounded-2xl glass-card space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)] flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
                   Deployment Dental Readiness
                 </span>
-                <span className="text-[10px] text-slate-400">Last visit: {liveDetail.lastVisit}</span>
+                <span className="text-[10px] text-[var(--os-ink-soft)]">Last visit: {liveDetail.lastVisit}</span>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
                 {(['Class 1', 'Class 2', 'Class 3', 'Class 4'] as ReadinessClass[]).map((cls) => (
@@ -309,7 +310,7 @@ export const PatientsView: React.FC = () => {
                     className={`py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                       liveDetail.readinessClass === cls
                         ? READINESS_BADGE[cls]
-                        : 'bg-white/5 text-slate-400 border-white/10 hover:border-white/20'
+                        : 'bg-[var(--os-card-2)] text-[var(--os-ink-soft)] border-[var(--os-line)] hover:border-white/20'
                     }`}
                   >
                     {cls}
@@ -321,32 +322,32 @@ export const PatientsView: React.FC = () => {
             {/* Recent Clinical Activity Preview */}
             <div className="p-3 rounded-2xl glass-card space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
                   Recent Clinical Activity
                 </span>
                 {totalLogs > 0 && (
                   <button
                     type="button"
                     onClick={() => setDetailTab('logs')}
-                    className="text-[10px] font-bold text-sky-300 hover:underline cursor-pointer"
+                    className="text-[10px] font-bold text-[var(--os-coral)] hover:underline cursor-pointer"
                   >
                     View all →
                   </button>
                 )}
               </div>
               {allToothLogs.length === 0 && liveDetail.soapNotes.length === 0 ? (
-                <p className="text-xs text-slate-400 py-2">No recent clinical logs recorded.</p>
+                <p className="text-xs text-[var(--os-ink-soft)] py-2">No recent clinical logs recorded.</p>
               ) : (
                 <div className="space-y-1.5">
                   {allToothLogs.slice(0, 3).map((log) => (
                     <div
                       key={log.id}
-                      className="px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2 text-xs"
+                      className="px-2.5 py-2 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex items-center justify-between gap-2 text-xs"
                     >
-                      <span className="font-semibold text-slate-200 truncate">
+                      <span className="font-semibold text-[var(--os-ink)] truncate">
                         #{log.toothFdi} • {log.title}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                      <span className="text-[10px] font-mono text-[var(--os-ink-soft)] shrink-0">
                         {log.timestamp}
                       </span>
                     </div>
@@ -358,30 +359,30 @@ export const PatientsView: React.FC = () => {
             {/* Demographics & Lifestyle Summary */}
             <div className="p-3.5 rounded-2xl glass-card grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <p className="text-[10px] text-slate-400">CID Number</p>
-                <p className="font-mono font-bold text-white">{liveDetail.cid}</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">CID Number</p>
+                <p className="font-mono font-bold text-[var(--os-ink)]">{liveDetail.cid}</p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400">Category / Service</p>
-                <p className="font-bold text-white">{liveDetail.serviceNo}</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Category / Service</p>
+                <p className="font-bold text-[var(--os-ink)]">{liveDetail.serviceNo}</p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400">Blood Group</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Blood Group</p>
                 <p className="font-bold text-rose-300">{liveDetail.bloodGroup}</p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400">Unit / Address</p>
-                <p className="font-semibold text-slate-200 truncate">{liveDetail.unit}</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Unit / Address</p>
+                <p className="font-semibold text-[var(--os-ink)] truncate">{liveDetail.unit}</p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400">Phone</p>
-                <a href={`tel:${liveDetail.phone}`} className="font-semibold text-sky-300 hover:underline">
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Phone</p>
+                <a href={`tel:${liveDetail.phone}`} className="font-semibold text-[var(--os-coral)] hover:underline">
                   {liveDetail.phone}
                 </a>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400">Age / Gender</p>
-                <p className="font-semibold text-slate-200">
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Age / Gender</p>
+                <p className="font-semibold text-[var(--os-ink)]">
                   {liveDetail.age} yrs / {liveDetail.gender}
                 </p>
               </div>
@@ -393,7 +394,7 @@ export const PatientsView: React.FC = () => {
         {detailTab === 'logs' && (
           <div className="space-y-2.5">
             {totalLogs === 0 && (
-              <p className="text-xs text-slate-400 text-center py-8">
+              <p className="text-xs text-[var(--os-ink-soft)] text-center py-8">
                 No clinical logs yet. Tap + Log Visit or open 3D Chart to record findings.
               </p>
             )}
@@ -405,16 +406,16 @@ export const PatientsView: React.FC = () => {
                     {rec.department}
                     {rec.toothFdi ? ` • #${rec.toothFdi}` : ''}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500">{rec.date}</span>
+                  <span className="text-[10px] font-mono text-[var(--os-ink-soft)]">{rec.date}</span>
                 </div>
-                <p className="text-xs font-semibold text-slate-100">{rec.summary}</p>
+                <p className="text-xs font-semibold text-[var(--os-ink)]">{rec.summary}</p>
                 <div className="flex flex-wrap gap-1">
                   {Object.entries(rec.metrics).map(([k, v]) => (
                     <span
                       key={k}
-                      className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] text-slate-300"
+                      className="px-1.5 py-0.5 rounded bg-[var(--os-card-2)] border border-[var(--os-line)] text-[9px] text-[var(--os-ink-2)]"
                     >
-                      <strong className="text-slate-400">{k}:</strong> {v}
+                      <strong className="text-[var(--os-ink-soft)]">{k}:</strong> {v}
                     </span>
                   ))}
                 </div>
@@ -431,23 +432,35 @@ export const PatientsView: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 3: PRESCRIPTIONS & MEDS */}
+        {/* TAB 3: MEDICATIONS (Kurato-inspired regimen UI) */}
         {detailTab === 'rx' && (
-          <div className="space-y-2.5">
-            {liveDetail.prescriptions.length === 0 && (
-              <p className="text-xs text-slate-400 text-center py-8">No prescriptions on file.</p>
-            )}
-            {liveDetail.prescriptions.map((rx) => (
-              <EditablePrescriptionCard key={rx.id} patientId={liveDetail.id} rx={rx} />
-            ))}
-          </div>
+          <MedicationsPanel
+            patient={liveDetail}
+            onPrescribe={() =>
+              addPrescription(liveDetail.id, {
+                medication: 'New medication',
+                dosage: '1 tablet',
+                frequency: 'BID',
+                duration: '7 Days',
+                instructions: 'As directed',
+                purpose: 'New prescription',
+                prescriber: 'Clinic',
+                timesPerDay: 2,
+                doseSlots: ['morning', 'evening'],
+                adherencePct: 0,
+                supplyDays: 7,
+                refillsLeft: 1,
+                status: 'active',
+              })
+            }
+          />
         )}
 
         {/* TAB 4: MEDIA, PHOTOS, 3D SNAPSHOTS & RADIOGRAPHS */}
         {detailTab === 'media' && (
           <div className="space-y-3">
             {totalPhotos === 0 && liveDetail.radiographs.length === 0 && (
-              <p className="text-xs text-slate-400 text-center py-8">
+              <p className="text-xs text-[var(--os-ink-soft)] text-center py-8">
                 No photos, 3D snapshots, or radiographs recorded yet.
               </p>
             )}
@@ -464,14 +477,14 @@ export const PatientsView: React.FC = () => {
                     <span className="font-bold text-emerald-300 flex items-center gap-1">
                       <Camera className="w-3 h-3" /> #{ph.toothFdi} • {ph.phase}
                     </span>
-                    <span className="font-mono text-slate-500">{ph.timestamp}</span>
+                    <span className="font-mono text-[var(--os-ink-soft)]">{ph.timestamp}</span>
                   </div>
                   <img
                     src={ph.imageDataUrl}
                     alt={ph.caption}
-                    className="w-full h-36 object-cover rounded-xl bg-slate-950"
+                    className="w-full h-36 object-cover rounded-xl bg-[var(--os-panel)]"
                   />
-                  <p className="text-[11px] text-slate-200 truncate">{ph.caption}</p>
+                  <p className="text-[11px] text-[var(--os-ink)] truncate">{ph.caption}</p>
                 </button>
               ))}
 
@@ -483,17 +496,17 @@ export const PatientsView: React.FC = () => {
                   className="p-2.5 rounded-2xl glass-card border-sky-500/30 text-left space-y-1.5 hover:border-sky-400/60 transition cursor-pointer"
                 >
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-bold text-sky-300 flex items-center gap-1">
+                    <span className="font-bold text-[var(--os-coral)] flex items-center gap-1">
                       <Camera className="w-3 h-3" /> {ph.slot}
                     </span>
-                    <span className="font-mono text-slate-500">{ph.timestamp}</span>
+                    <span className="font-mono text-[var(--os-ink-soft)]">{ph.timestamp}</span>
                   </div>
                   <img
                     src={ph.imageDataUrl}
                     alt={ph.slot}
-                    className="w-full h-36 object-cover rounded-xl bg-slate-950"
+                    className="w-full h-36 object-cover rounded-xl bg-[var(--os-panel)]"
                   />
-                  <p className="text-[10px] text-slate-400 truncate">
+                  <p className="text-[10px] text-[var(--os-ink-soft)] truncate">
                     {ph.department} • {ph.clinician}
                   </p>
                 </button>
@@ -510,14 +523,14 @@ export const PatientsView: React.FC = () => {
                     <span className="font-bold text-amber-300">
                       3D SNAP • {snap.viewMode.toUpperCase()}
                     </span>
-                    <span className="font-mono text-slate-500">{snap.timestamp}</span>
+                    <span className="font-mono text-[var(--os-ink-soft)]">{snap.timestamp}</span>
                   </div>
                   <img
                     src={snap.imageDataUrl}
                     alt={snap.caption}
-                    className="w-full h-36 object-cover rounded-xl bg-slate-950"
+                    className="w-full h-36 object-cover rounded-xl bg-[var(--os-panel)]"
                   />
-                  <p className="text-[11px] font-semibold text-slate-100 truncate">{snap.caption}</p>
+                  <p className="text-[11px] font-semibold text-[var(--os-ink)] truncate">{snap.caption}</p>
                 </button>
               ))}
             </div>
@@ -528,9 +541,9 @@ export const PatientsView: React.FC = () => {
                   <span className="text-[10px] font-bold text-purple-300">
                     {rad.type} {rad.toothFdi ? `(#${rad.toothFdi})` : ''}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500">{rad.date}</span>
+                  <span className="text-[10px] font-mono text-[var(--os-ink-soft)]">{rad.date}</span>
                 </div>
-                <p className="text-[11px] text-slate-300">{rad.findings}</p>
+                <p className="text-[11px] text-[var(--os-ink-2)]">{rad.findings}</p>
               </div>
             ))}
           </div>
@@ -542,30 +555,30 @@ export const PatientsView: React.FC = () => {
   return (
     <div className="h-full flex flex-col">
       {/* Sleek Enterprise Header + Single Unified Toolbar */}
-      <div className="shrink-0 glass-panel border-x-0 border-t-0 px-3 lg:px-4 pt-2.5 pb-2 space-y-2">
+      <div className="shrink-0 px-3 lg:px-5 pt-4 pb-2.5 space-y-3 border-b border-[var(--os-line)]">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 flex-wrap">
             <div>
-              <h1 className="text-sm lg:text-base font-extrabold text-white tracking-tight">
-                Patient Master Index
+              <h1 className="text-[26px] lg:text-[30px] font-extrabold text-[var(--os-ink)] tracking-tight leading-tight">
+                Patients
               </h1>
-              <p className="text-[11px] text-slate-400">
-                Showing {filtered.length} of {patients.length} records
+              <p className="text-sm text-[var(--os-ink-soft)] mt-0.5">
+                {filtered.length} of {patients.length} on the roster
               </p>
             </div>
 
             {/* Compact Executive KPI Pills (Desktop) */}
-            <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-white/10 text-[11px]">
-              <span className="px-2.5 py-1 rounded-lg glass-card text-slate-300 font-semibold">
-                Registry: <strong className="text-white">{patients.length}</strong>
+            <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-[var(--os-line)] text-[11px]">
+              <span className="px-2.5 py-1 rounded-full bg-[var(--os-panel)] border border-[var(--os-line)] text-[var(--os-ink-2)] font-semibold">
+                Registry: <strong className="text-[var(--os-ink)]">{patients.length}</strong>
               </span>
-              <span className="px-2.5 py-1 rounded-lg glass-card text-rose-300 font-semibold">
+              <span className="px-2.5 py-1 rounded-full bg-[var(--os-coral-soft)] border border-[var(--os-coral)]/25 text-[var(--os-coral)] font-semibold">
                 Alerts: <strong>{allergyAlertCount}</strong>
               </span>
-              <span className="px-2.5 py-1 rounded-lg glass-card text-amber-300 font-semibold">
+              <span className="px-2.5 py-1 rounded-full bg-[var(--os-tile-3)] border border-[var(--os-line)] text-[var(--os-warn)] font-semibold">
                 Pending Rx: <strong>{pendingRxPatients}</strong>
               </span>
-              <span className="px-2.5 py-1 rounded-lg glass-card text-emerald-300 font-semibold">
+              <span className="px-2.5 py-1 rounded-full bg-[var(--os-tile-2)] border border-[var(--os-line)] text-[var(--os-good)] font-semibold">
                 Class 1: <strong>{class1Pct}%</strong>
               </span>
             </div>
@@ -577,8 +590,8 @@ export const PatientsView: React.FC = () => {
               onClick={() => setMobileFiltersOpen((v) => !v)}
               className={`lg:hidden px-2.5 py-1.5 rounded-xl glass-card border text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
                 mobileFiltersOpen || categoryFilter !== 'ALL' || readinessFilter !== 'ALL' || allergyOnly
-                  ? 'border-sky-400/50 text-sky-300'
-                  : 'border-white/10 text-slate-200'
+                  ? 'border-sky-400/50 text-[var(--os-coral)]'
+                  : 'border-[var(--os-line)] text-[var(--os-ink)]'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -587,9 +600,9 @@ export const PatientsView: React.FC = () => {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="px-2.5 py-1.5 rounded-xl glass-card border border-white/15 text-[11px] font-semibold text-slate-200 hover:border-sky-400/40 flex items-center gap-1.5 cursor-pointer transition"
+              className="px-2.5 py-1.5 rounded-xl glass-card border border-[var(--os-line)] text-[11px] font-semibold text-[var(--os-ink)] hover:border-[var(--os-line-2)] flex items-center gap-1.5 cursor-pointer transition"
             >
-              <Download className="w-3.5 h-3.5 text-slate-400" />
+              <Download className="w-3.5 h-3.5 text-[var(--os-ink-soft)]" />
               <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button
@@ -605,7 +618,7 @@ export const PatientsView: React.FC = () => {
 
         {/* Single Unified Toolbar: Queue Segmented Tabs + Search + Dropdown Filters */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-          <div className="flex gap-1 p-1 rounded-xl bg-white/5 border border-white/10 overflow-x-auto no-scrollbar shrink-0">
+          <div className="flex gap-1 p-1 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] overflow-x-auto no-scrollbar shrink-0">
             {[
               { id: 'all', label: `All (${patients.length})` },
               { id: 'today', label: `Today (${todayPatientIds.size})` },
@@ -618,8 +631,8 @@ export const PatientsView: React.FC = () => {
                 onClick={() => setQueueTab(qt.id as typeof queueTab)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition cursor-pointer ${
                   queueTab === qt.id
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40 shadow-xs'
-                    : 'text-slate-400 hover:text-white border border-transparent'
+                    ? 'bg-[var(--os-coral-soft)] text-[var(--os-coral)] border border-sky-400/40 shadow-xs'
+                    : 'text-[var(--os-ink-soft)] hover:text-[var(--os-ink)] border border-transparent'
                 }`}
               >
                 {qt.label}
@@ -629,13 +642,13 @@ export const PatientsView: React.FC = () => {
 
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 flex-1 lg:max-w-2xl">
             <div className="relative flex-1 min-w-[180px]">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[var(--os-ink-soft)] absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter table by name, CID, service no., unit..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)] focus:outline-none focus:border-[var(--os-ink)]"
               />
             </div>
 
@@ -644,7 +657,7 @@ export const PatientsView: React.FC = () => {
                 aria-label="Filter by category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value as typeof categoryFilter)}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-[11px] font-semibold text-slate-200 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-[11px] font-semibold text-[var(--os-ink)] cursor-pointer"
               >
                 <option value="ALL">All Categories</option>
                 <option value="Public">Public</option>
@@ -656,7 +669,7 @@ export const PatientsView: React.FC = () => {
                 aria-label="Filter by readiness"
                 value={readinessFilter}
                 onChange={(e) => setReadinessFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-[11px] font-semibold text-slate-200 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-[11px] font-semibold text-[var(--os-ink)] cursor-pointer"
               >
                 <option value="ALL">All Readiness</option>
                 <option value="Class 1">Class 1</option>
@@ -671,7 +684,7 @@ export const PatientsView: React.FC = () => {
                 className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border shrink-0 flex items-center gap-1 transition cursor-pointer ${
                   allergyOnly
                     ? 'bg-rose-500/20 text-rose-300 border-rose-400/45'
-                    : 'glass-card text-slate-300 border-white/15'
+                    : 'glass-card text-[var(--os-ink-2)] border-[var(--os-line)]'
                 }`}
               >
                 <AlertTriangle className="w-3 h-3 text-rose-400" />
@@ -686,8 +699,8 @@ export const PatientsView: React.FC = () => {
       <div className="flex-1 min-h-0 overflow-y-auto px-3 lg:px-4 py-2 no-scrollbar">
         {filtered.length === 0 ? (
           <div className="glass-card rounded-2xl p-8 text-center space-y-2">
-            <p className="text-sm font-bold text-white">No patients in this view</p>
-            <p className="text-xs text-slate-400">
+            <p className="text-sm font-bold text-[var(--os-ink)]">No patients in this view</p>
+            <p className="text-xs text-[var(--os-ink-soft)]">
               Try switching tabs (All / Today&apos;s / Upcoming) or clearing your search filter.
             </p>
           </div>
@@ -697,7 +710,7 @@ export const PatientsView: React.FC = () => {
             <div className="hidden md:block glass-card rounded-2xl overflow-hidden">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-[var(--os-line)] bg-[var(--os-card-2)] text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
                     <th className="py-2.5 px-3">Patient</th>
                     <th className="py-2.5 px-3">CID / Service No.</th>
                     <th className="py-2.5 px-3">Age / Sex / Blood</th>
@@ -720,7 +733,7 @@ export const PatientsView: React.FC = () => {
                           setActivePatient(p.id);
                           setDetailModalOpen(true);
                         }}
-                        className="hover:bg-white/8 transition cursor-pointer group"
+                        className="hover:bg-[var(--os-card-2)] transition cursor-pointer group"
                       >
                         <td className="py-2.5 px-3">
                           <div className="flex items-center gap-2.5">
@@ -728,7 +741,7 @@ export const PatientsView: React.FC = () => {
                               className={`w-8 h-8 rounded-xl flex items-center justify-center text-[10px] font-extrabold shrink-0 border ${
                                 (p.category ?? 'RBA Personnel') === 'Public'
                                   ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
-                                  : 'bg-sky-500/15 text-sky-300 border-sky-400/35'
+                                  : 'bg-[var(--os-coral-soft)] text-[var(--os-coral)] border-[var(--os-coral)]/30'
                               }`}
                             >
                               {p.name
@@ -738,7 +751,7 @@ export const PatientsView: React.FC = () => {
                                 .join('')}
                             </div>
                             <div className="min-w-0">
-                              <p className="font-bold text-white group-hover:text-sky-300 transition truncate">
+                              <p className="font-bold text-[var(--os-ink)] group-hover:text-[var(--os-coral)] transition truncate">
                                 {p.rank ? `${p.rank} ` : ''}
                                 {p.name}
                               </p>
@@ -746,7 +759,7 @@ export const PatientsView: React.FC = () => {
                                 className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
                                   (p.category ?? 'RBA Personnel') === 'Public'
                                     ? 'bg-emerald-500/20 text-emerald-300'
-                                    : 'bg-sky-500/15 text-sky-300'
+                                    : 'bg-[var(--os-coral-soft)] text-[var(--os-coral)]'
                                 }`}
                               >
                                 {p.category ?? 'RBA Personnel'}
@@ -754,25 +767,25 @@ export const PatientsView: React.FC = () => {
                             </div>
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[11px] text-slate-300">
+                        <td className="py-2.5 px-3 font-mono text-[11px] text-[var(--os-ink-2)]">
                           <div>{p.cid}</div>
-                          <div className="text-[10px] text-slate-400">{p.serviceNo}</div>
+                          <div className="text-[10px] text-[var(--os-ink-soft)]">{p.serviceNo}</div>
                         </td>
-                        <td className="py-2.5 px-3 text-slate-300">
+                        <td className="py-2.5 px-3 text-[var(--os-ink-2)]">
                           {p.age}y / {p.gender} • <strong className="text-rose-300">{p.bloodGroup}</strong>
                         </td>
                         <td className="py-2.5 px-3">
-                          <div className="text-slate-200 truncate max-w-[160px]">{p.unit}</div>
-                          <div className="text-[10px] font-mono text-sky-300">{p.phone}</div>
+                          <div className="text-[var(--os-ink)] truncate max-w-[160px]">{p.unit}</div>
+                          <div className="text-[10px] font-mono text-[var(--os-coral)]">{p.phone}</div>
                         </td>
                         <td className="py-2.5 px-3">
                           {nextAppt ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--os-coral-soft)] text-[var(--os-coral)] text-[10px] font-bold">
                               <CalendarDays className="w-3 h-3" />
                               {nextAppt.date === todayISO ? `Today ${nextAppt.time}` : `${nextAppt.date} ${nextAppt.time}`}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-slate-400">Last: {p.lastVisit}</span>
+                            <span className="text-[11px] text-[var(--os-ink-soft)]">Last: {p.lastVisit}</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3">
@@ -815,7 +828,7 @@ export const PatientsView: React.FC = () => {
                                 setEditModalOpen(true);
                                 setDetailModalOpen(true);
                               }}
-                              className="px-2.5 py-1 rounded-lg glass-card border border-white/15 text-[10px] font-bold text-amber-300 hover:border-amber-400/50 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg glass-card border border-[var(--os-line)] text-[10px] font-bold text-amber-300 hover:border-amber-400/50 cursor-pointer"
                             >
                               Edit
                             </button>
@@ -827,7 +840,7 @@ export const PatientsView: React.FC = () => {
                                 setEditModalOpen(false);
                                 setDetailModalOpen(true);
                               }}
-                              className="px-2.5 py-1 rounded-lg glass-card border border-white/15 text-[10px] font-bold text-slate-200 hover:border-sky-400/50 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg glass-card border border-[var(--os-line)] text-[10px] font-bold text-[var(--os-ink)] hover:border-[var(--os-line-2)] cursor-pointer"
                             >
                               Details
                             </button>
@@ -864,11 +877,11 @@ export const PatientsView: React.FC = () => {
                       setActivePatient(p.id);
                       setDetailModalOpen(true);
                     }}
-                    className="p-3 rounded-2xl glass-card border border-white/10 space-y-2 cursor-pointer active:scale-[0.99] transition"
+                    className="p-3 rounded-2xl glass-card border border-[var(--os-line)] space-y-2 cursor-pointer active:scale-[0.99] transition"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300 flex items-center justify-center text-xs font-extrabold shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-[var(--os-coral-soft)] border border-[var(--os-coral)]/30 text-[var(--os-coral)] flex items-center justify-center text-xs font-extrabold shrink-0">
                           {p.name
                             .split(' ')
                             .slice(0, 2)
@@ -876,11 +889,11 @@ export const PatientsView: React.FC = () => {
                             .join('')}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-white truncate">
+                          <p className="text-xs font-bold text-[var(--os-ink)] truncate">
                             {p.rank ? `${p.rank} ` : ''}
                             {p.name}
                           </p>
-                          <p className="text-[10px] font-mono text-slate-400 truncate">
+                          <p className="text-[10px] font-mono text-[var(--os-ink-soft)] truncate">
                             CID: {p.cid} • {p.phone}
                           </p>
                         </div>
@@ -893,9 +906,9 @@ export const PatientsView: React.FC = () => {
                         {p.readinessClass}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <div className="flex items-center justify-between text-[10px] text-[var(--os-ink-soft)]">
                       <span>{p.unit} • {p.age}y/{p.gender} • {p.bloodGroup}</span>
-                      <span className="text-sky-300 font-semibold">
+                      <span className="text-[var(--os-coral)] font-semibold">
                         {nextAppt ? `${nextAppt.date} ${nextAppt.time}` : `Last ${p.lastVisit}`}
                       </span>
                     </div>
@@ -931,9 +944,8 @@ export const PatientsView: React.FC = () => {
         }
       >
         {liveDetail && (
-          <div className="lg:grid lg:grid-cols-12 lg:gap-4 space-y-4 lg:space-y-0 items-start">
-            {/* Left Clinical Summary Rail */}
-            <div className="lg:col-span-4 space-y-3">
+          <div className="space-y-4">
+            <div className="space-y-3">
               <div className="p-3.5 rounded-2xl glass-card space-y-2.5">
                 <div className="flex items-center gap-2.5">
                   <div className="w-10 h-10 rounded-xl gemini-btn flex items-center justify-center text-xs font-extrabold shrink-0">
@@ -944,13 +956,13 @@ export const PatientsView: React.FC = () => {
                       .join('')}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-white truncate">
+                    <p className="text-xs font-bold text-[var(--os-ink)] truncate">
                       {liveDetail.age}y / {liveDetail.gender} •{' '}
                       <span className="text-rose-300">{liveDetail.bloodGroup}</span>
                     </p>
                     <a
                       href={`tel:${liveDetail.phone}`}
-                      className="inline-flex items-center gap-1 text-[11px] font-mono text-sky-300 hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--os-coral)] hover:underline"
                     >
                       <Phone className="w-3 h-3" />
                       {liveDetail.phone}
@@ -999,20 +1011,20 @@ export const PatientsView: React.FC = () => {
                       });
                       setEditModalOpen(false);
                     }}
-                    className="pt-2 border-t border-white/10 space-y-2 text-xs"
+                    className="pt-2 border-t border-[var(--os-line)] space-y-2 text-xs"
                   >
                     <div className="grid grid-cols-3 gap-1.5">
                       <input
                         value={editForm.rank}
                         onChange={(e) => setEditForm((f) => ({ ...f, rank: e.target.value }))}
                         placeholder="Rank"
-                        className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                        className="px-2 py-1.5 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                       />
                       <input
                         value={editForm.name}
                         onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
                         placeholder="Full Name"
-                        className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                        className="col-span-2 px-2 py-1.5 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1020,13 +1032,13 @@ export const PatientsView: React.FC = () => {
                         value={editForm.phone}
                         onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))}
                         placeholder="Phone (+975...)"
-                        className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                        className="px-2 py-1.5 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                       />
                       <input
                         value={editForm.cid}
                         onChange={(e) => setEditForm((f) => ({ ...f, cid: e.target.value }))}
                         placeholder="CID Number"
-                        className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                        className="px-2 py-1.5 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                       />
                     </div>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1034,20 +1046,20 @@ export const PatientsView: React.FC = () => {
                         value={editForm.unit}
                         onChange={(e) => setEditForm((f) => ({ ...f, unit: e.target.value }))}
                         placeholder="Unit / Address"
-                        className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                        className="col-span-2 px-2 py-1.5 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                       />
                       <input
                         value={editForm.bloodGroup}
                         onChange={(e) => setEditForm((f) => ({ ...f, bloodGroup: e.target.value }))}
                         placeholder="Blood"
-                        className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                        className="px-2 py-1.5 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                       />
                     </div>
                     <input
                       value={editForm.allergiesText}
                       onChange={(e) => setEditForm((f) => ({ ...f, allergiesText: e.target.value }))}
                       placeholder="Allergies (comma separated)"
-                      className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                      className="w-full px-2 py-1.5 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                     />
                     <button
                       type="submit"
@@ -1060,7 +1072,7 @@ export const PatientsView: React.FC = () => {
                 )}
 
                 {(liveDetail.allergies.length > 0 || liveDetail.systemicConditions.length > 0) && (
-                  <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">
+                  <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--os-line)]">
                     {liveDetail.allergies.map((a) => (
                       <span
                         key={a}
@@ -1103,15 +1115,15 @@ export const PatientsView: React.FC = () => {
                       setDetailModalOpen(false);
                       openQuickLog();
                     }}
-                    className="py-2 px-2 rounded-xl glass-card border border-white/15 text-[11px] font-semibold text-slate-200 hover:border-sky-400/45 flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-2 px-2 rounded-xl glass-card border border-[var(--os-line)] text-[11px] font-semibold text-[var(--os-ink)] hover:border-[var(--os-line-2)] flex items-center justify-center gap-1 cursor-pointer"
                   >
-                    <ClipboardPlus className="w-3.5 h-3.5 text-sky-300" />
+                    <ClipboardPlus className="w-3.5 h-3.5 text-[var(--os-coral)]" />
                     Log
                   </button>
                   <button
                     type="button"
                     onClick={() => setPrintOpen(true)}
-                    className="py-2 px-2 rounded-xl glass-card border border-white/15 text-[11px] font-semibold text-slate-200 hover:border-sky-400/45 flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-2 px-2 rounded-xl glass-card border border-[var(--os-line)] text-[11px] font-semibold text-[var(--os-ink)] hover:border-[var(--os-line-2)] flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5 text-amber-300" />
                     Print
@@ -1135,7 +1147,7 @@ export const PatientsView: React.FC = () => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-2 px-2 rounded-xl glass-card border border-white/15 text-[11px] font-semibold text-emerald-300 hover:border-emerald-400/45 flex items-center justify-center gap-1"
+                    className="py-2 px-2 rounded-xl glass-card border border-[var(--os-line)] text-[11px] font-semibold text-emerald-300 hover:border-emerald-400/45 flex items-center justify-center gap-1"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     WA
@@ -1145,7 +1157,7 @@ export const PatientsView: React.FC = () => {
             </div>
 
             {/* Right Tabbed Clinical Workspace */}
-            <div className="lg:col-span-8">{renderMasterFileBody()}</div>
+            <div>{renderMasterFileBody()}</div>
           </div>
         )}
       </BottomSheet>
@@ -1187,7 +1199,7 @@ export const PatientsView: React.FC = () => {
                 className={`py-2 rounded-xl text-[10px] font-bold border transition ${
                   category === cat
                     ? 'gemini-btn border-transparent'
-                    : 'bg-slate-900 text-slate-400 border-slate-700'
+                    : 'bg-[var(--os-panel)] text-[var(--os-ink-soft)] border-slate-700'
                 }`}
               >
                 {cat === 'Public' ? 'Public / Civilian' : cat}
@@ -1198,11 +1210,11 @@ export const PatientsView: React.FC = () => {
           {category !== 'Public' && (
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-[10px] font-semibold text-slate-400 mb-1">Rank</label>
+                <label className="block text-[10px] font-semibold text-[var(--os-ink-soft)] mb-1">Rank</label>
                 <select
                   value={rank}
                   onChange={(e) => setRank(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                  className="w-full px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                 >
                   {['Maj.', 'Capt.', 'Lt.', 'Sub.', 'Hav.', 'Nk.', 'Sep.', 'Family'].map((r) => (
                     <option key={r} value={r}>
@@ -1212,7 +1224,7 @@ export const PatientsView: React.FC = () => {
                 </select>
               </div>
               <div className="col-span-2">
-                <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[10px] font-semibold text-[var(--os-ink-soft)] mb-1">
                   RBA Service No.
                 </label>
                 <input
@@ -1221,7 +1233,7 @@ export const PatientsView: React.FC = () => {
                   placeholder="RBA-40912"
                   value={serviceNo}
                   onChange={(e) => setServiceNo(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
                 />
               </div>
             </div>
@@ -1234,7 +1246,7 @@ export const PatientsView: React.FC = () => {
               placeholder="Bhutan CID (11 digits)"
               value={cid}
               onChange={(e) => setCid(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             />
             <input
               type="text"
@@ -1242,7 +1254,7 @@ export const PatientsView: React.FC = () => {
               placeholder="Phone (+975 ...)"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             />
           </div>
 
@@ -1252,7 +1264,7 @@ export const PatientsView: React.FC = () => {
             placeholder="Full Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+            className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
           />
 
           <input
@@ -1260,7 +1272,7 @@ export const PatientsView: React.FC = () => {
             placeholder={category === 'Public' ? 'Address / Dzongkhag' : 'Unit / Wing'}
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+            className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
           />
 
           <div className="grid grid-cols-3 gap-2">
@@ -1269,12 +1281,12 @@ export const PatientsView: React.FC = () => {
               placeholder="Age"
               value={age}
               onChange={(e) => setAge(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             />
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value as 'M' | 'F')}
-              className="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             >
               <option value="M">Male</option>
               <option value="F">Female</option>
@@ -1282,7 +1294,7 @@ export const PatientsView: React.FC = () => {
             <select
               value={bloodGroup}
               onChange={(e) => setBloodGroup(e.target.value)}
-              className="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             >
               {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((bg) => (
                 <option key={bg} value={bg}>
@@ -1297,7 +1309,7 @@ export const PatientsView: React.FC = () => {
             placeholder="Allergies (comma separated, e.g. Penicillin, Latex)"
             value={allergiesText}
             onChange={(e) => setAllergiesText(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+            className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
           />
 
           <button

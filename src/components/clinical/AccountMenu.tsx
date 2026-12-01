@@ -98,13 +98,13 @@ export const AccountMenu: React.FC = () => {
         onClick={() => setMenuOpen((v) => !v)}
         aria-label="Profile, Settings & Logout"
         title="Profile, Settings & Logout"
-        className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl glass-card border border-white/15 hover:border-sky-400/45 text-xs font-bold text-slate-200 cursor-pointer transition"
+        className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl glass-card border border-[var(--os-line)] hover:border-[var(--os-line-2)] text-xs font-bold text-[var(--os-ink)] cursor-pointer transition"
       >
         <div className="w-6 h-6 rounded-lg gemini-btn flex items-center justify-center shrink-0 overflow-hidden">
           {profilePhoto ? (
             <img src={profilePhoto} alt={displayName} className="w-full h-full object-cover" />
           ) : (
-            <User className="w-3.5 h-3.5 text-white" />
+            <User className="w-3.5 h-3.5 text-[var(--os-ink)]" />
           )}
         </div>
         <span className="hidden xl:inline max-w-[110px] truncate">{effectiveName.split(' ')[0]}</span>
@@ -114,13 +114,13 @@ export const AccountMenu: React.FC = () => {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
           <div className="absolute right-0 top-full mt-1.5 w-60 z-50 modal-surface rounded-2xl p-2 shadow-2xl space-y-1">
-            <div className="px-2.5 py-2 border-b border-white/10">
-              <p className="text-xs font-extrabold text-white truncate">{effectiveName}</p>
-              <p className="text-[10px] text-sky-300 capitalize truncate">
+            <div className="px-2.5 py-2 border-b border-[var(--os-line)]">
+              <p className="text-xs font-extrabold text-[var(--os-ink)] truncate">{effectiveName}</p>
+              <p className="text-[10px] text-[var(--os-coral)] capitalize truncate">
                 {effectiveDesignation} • {session?.facility.name ?? 'RBA Dental Hospital'}
               </p>
               {customProfile.mobile.trim().length > 5 && (
-                <p className="text-[10px] font-mono text-slate-400 truncate">
+                <p className="text-[10px] font-mono text-[var(--os-ink-soft)] truncate">
                   {customProfile.mobile}
                 </p>
               )}
@@ -132,9 +132,9 @@ export const AccountMenu: React.FC = () => {
                 setMenuOpen(false);
                 setSettingsOpen(true);
               }}
-              className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer transition"
+              className="w-full px-2.5 py-2 rounded-xl hover:bg-[var(--os-card-2)] text-left text-xs font-semibold text-[var(--os-ink)] flex items-center gap-2 cursor-pointer transition"
             >
-              <User className="w-3.5 h-3.5 text-sky-300" />
+              <User className="w-3.5 h-3.5 text-[var(--os-coral)]" />
               My Profile
             </button>
 
@@ -144,7 +144,7 @@ export const AccountMenu: React.FC = () => {
                 setMenuOpen(false);
                 setSettingsOpen(true);
               }}
-              className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer transition"
+              className="w-full px-2.5 py-2 rounded-xl hover:bg-[var(--os-card-2)] text-left text-xs font-semibold text-[var(--os-ink)] flex items-center gap-2 cursor-pointer transition"
             >
               <Settings className="w-3.5 h-3.5 text-amber-300" />
               Settings &amp; Preferences
@@ -189,19 +189,19 @@ export const AccountMenu: React.FC = () => {
                 {profilePhoto ? (
                   <img src={profilePhoto} alt={displayName} className="w-full h-full object-cover" />
                 ) : (
-                  <User className="w-5 h-5 text-white" />
+                  <User className="w-5 h-5 text-[var(--os-ink)]" />
                 )}
                 <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                  <Camera className="w-4 h-4 text-white" />
+                  <Camera className="w-4 h-4 text-[var(--os-ink)]" />
                 </span>
               </button>
               <div className="min-w-0">
-                <p className="text-sm font-extrabold text-white truncate">{effectiveName}</p>
-                <p className="text-xs text-slate-400 capitalize truncate">
+                <p className="text-sm font-extrabold text-[var(--os-ink)] truncate">{effectiveName}</p>
+                <p className="text-xs text-[var(--os-ink-soft)] capitalize truncate">
                   {effectiveDesignation} • {session?.facility.name ?? 'RBA Hospital Thimphu'}
                 </p>
                 {customProfile.mobile.trim().length > 5 && (
-                  <p className="text-[11px] font-mono text-sky-300 flex items-center gap-1 mt-0.5">
+                  <p className="text-[11px] font-mono text-[var(--os-coral)] flex items-center gap-1 mt-0.5">
                     <Phone className="w-3 h-3" />
                     {customProfile.mobile}
                   </p>
@@ -210,7 +210,7 @@ export const AccountMenu: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="text-[11px] font-bold text-sky-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-bold text-[var(--os-coral)] hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Camera className="w-3 h-3" />
                     {profilePhoto ? 'Change Photo' : 'Upload Photo'}
@@ -238,7 +238,7 @@ export const AccountMenu: React.FC = () => {
 
           {editingProfile && (
             <form onSubmit={saveProfileDetails} className="p-3.5 rounded-2xl glass-card space-y-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--os-coral)]">
                 Edit Staff Profile &amp; Mobile
               </p>
               <input
@@ -246,7 +246,7 @@ export const AccountMenu: React.FC = () => {
                 value={customProfile.name}
                 onChange={(e) => setCustomProfile((p) => ({ ...p, name: e.target.value }))}
                 placeholder={`Full Name (${displayName})`}
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -254,14 +254,14 @@ export const AccountMenu: React.FC = () => {
                   value={customProfile.mobile}
                   onChange={(e) => setCustomProfile((p) => ({ ...p, mobile: e.target.value }))}
                   placeholder="Mobile (+975 17...)"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                 />
                 <input
                   type="text"
                   value={customProfile.designation}
                   onChange={(e) => setCustomProfile((p) => ({ ...p, designation: e.target.value }))}
                   placeholder={`Designation (${roleLabel})`}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                 />
               </div>
               <button
@@ -276,7 +276,7 @@ export const AccountMenu: React.FC = () => {
 
           {/* Appearance / Theme */}
           <div className="p-3.5 rounded-2xl glass-card space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
               Appearance / Theme
             </p>
             <div className="grid grid-cols-3 gap-2">
@@ -291,7 +291,7 @@ export const AccountMenu: React.FC = () => {
                     className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 capitalize cursor-pointer transition ${
                       active
                         ? 'gemini-btn border-transparent'
-                        : 'bg-white/5 border-white/15 text-slate-300'
+                        : 'bg-[var(--os-card-2)] border-[var(--os-line)] text-[var(--os-ink-2)]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -304,13 +304,13 @@ export const AccountMenu: React.FC = () => {
 
           {/* Clinical Preferences */}
           <div className="p-3.5 rounded-2xl glass-card space-y-2.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
               Clinical Preferences
             </p>
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-bold text-white">Tooth Numbering System</p>
-                <p className="text-[10px] text-slate-400">Switch between FDI (11–48) &amp; Universal (1–32)</p>
+                <p className="text-xs font-bold text-[var(--os-ink)]">Tooth Numbering System</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Switch between FDI (11–48) &amp; Universal (1–32)</p>
               </div>
               <button
                 type="button"
@@ -324,7 +324,7 @@ export const AccountMenu: React.FC = () => {
 
           {/* Quick Role Switch (Demo / Multi-Role) */}
           <div className="p-3.5 rounded-2xl glass-card space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
               Active Workstation Role
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -339,7 +339,7 @@ export const AccountMenu: React.FC = () => {
                   className={`py-1.5 px-2.5 rounded-xl text-[11px] font-bold border capitalize cursor-pointer transition ${
                     currentRole === r
                       ? 'gemini-btn border-transparent'
-                      : 'bg-white/5 border-white/15 text-slate-300'
+                      : 'bg-[var(--os-card-2)] border-[var(--os-line)] text-[var(--os-ink-2)]'
                   }`}
                 >
                   {r}

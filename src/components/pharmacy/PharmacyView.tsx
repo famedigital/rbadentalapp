@@ -229,15 +229,25 @@ export const PharmacyView: React.FC = () => {
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="shrink-0 glass-panel border-x-0 border-t-0 px-3 lg:px-4 pt-2 pb-2 space-y-2">
+      <div className="shrink-0 px-3 lg:px-4 pt-3 pb-2 space-y-2 border-b border-[var(--os-line)] bg-[color-mix(in_srgb,var(--os-paper-mint)_70%,white)]">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h1 className="text-sm lg:text-base font-extrabold gemini-text">
-              RBA Dental Pharmacy & Clinical Formulary
-            </h1>
-            <p className="text-[11px] text-slate-400">
-              WHO / ASHP Standards • CID & Phone Dispensing • FEFO Inventory
-            </p>
+            <div className="flex items-center gap-2">
+              <span
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-white text-[11px] font-extrabold shrink-0"
+                style={{ background: 'var(--os-pharmacy-green)' }}
+              >
+                Rx
+              </span>
+              <div>
+                <h1 className="text-base lg:text-lg font-extrabold text-[var(--os-ink)] tracking-tight">
+                  Pharmacy
+                </h1>
+                <p className="text-[11px] text-[var(--os-ink-soft)]">
+                  Register · FEFO stock · Dispense & stickers
+                </p>
+              </div>
+            </div>
           </div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             {[
@@ -258,10 +268,11 @@ export const PharmacyView: React.FC = () => {
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id as typeof tab)}
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 shrink-0 border transition ${
+                  style={active ? { background: 'var(--os-pharmacy-green)' } : undefined}
+                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 shrink-0 border transition ${
                     active
-                      ? 'gemini-btn border-transparent'
-                      : 'glass-card text-slate-400 border-white/10'
+                      ? 'border-transparent text-white'
+                      : 'bg-[var(--os-panel)] text-[var(--os-ink-soft)] border-[var(--os-line)]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -274,13 +285,13 @@ export const PharmacyView: React.FC = () => {
 
         {tab === 'dispense' && (
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--os-ink-soft)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={lookup}
               onChange={(e) => setLookup(e.target.value)}
               placeholder="Lookup Patient by Bhutan CID, Phone No., Service No., or Name..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/30"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)] focus:outline-none focus:ring-2 focus:ring-sky-400/30"
             />
           </div>
         )}
@@ -318,7 +329,7 @@ export const PharmacyView: React.FC = () => {
                     className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border shrink-0 cursor-pointer transition ${
                       rxFilter === f.id
                         ? 'gemini-btn border-transparent'
-                        : 'glass-card text-slate-300 border-white/10'
+                        : 'glass-card text-[var(--os-ink-2)] border-[var(--os-line)]'
                     }`}
                   >
                     {f.label}
@@ -326,7 +337,7 @@ export const PharmacyView: React.FC = () => {
                 ))}
               </div>
 
-              <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl glass-card text-[11px] text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl glass-card text-[11px] text-[var(--os-ink-2)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={fiveRights}
@@ -343,7 +354,7 @@ export const PharmacyView: React.FC = () => {
             <div className="hidden md:block glass-card rounded-2xl overflow-hidden">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-[var(--os-line)] bg-[var(--os-card-2)] text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
                     <th className="py-2.5 px-3">Date</th>
                     <th className="py-2.5 px-3">Patient &amp; CID</th>
                     <th className="py-2.5 px-3">Department</th>
@@ -357,7 +368,7 @@ export const PharmacyView: React.FC = () => {
                 <tbody className="divide-y divide-white/10 text-xs">
                   {allRxRows.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-slate-400">
+                      <td colSpan={8} className="py-8 text-center text-[var(--os-ink-soft)]">
                         No prescriptions match this filter.
                       </td>
                     </tr>
@@ -371,30 +382,30 @@ export const PharmacyView: React.FC = () => {
                             setSelectedPatientId(row.patient.id);
                             setSelectedRxKey(row.key);
                           }}
-                          className="hover:bg-white/8 transition cursor-pointer group"
+                          className="hover:bg-[var(--os-card-2)] transition cursor-pointer group"
                         >
-                          <td className="py-2.5 px-3 font-mono text-[11px] text-slate-300 whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono text-[11px] text-[var(--os-ink-2)] whitespace-nowrap">
                             {row.rx.date}
                           </td>
                           <td className="py-2.5 px-3">
-                            <p className="font-bold text-white group-hover:text-sky-300 transition">
+                            <p className="font-bold text-[var(--os-ink)] group-hover:text-[var(--os-coral)] transition">
                               {row.patient.rank ? `${row.patient.rank} ` : ''}
                               {row.patient.name}
                             </p>
-                            <p className="text-[10px] font-mono text-slate-400">
+                            <p className="text-[10px] font-mono text-[var(--os-ink-soft)]">
                               CID {row.patient.cid} • {row.patient.serviceNo}
                             </p>
                           </td>
                           <td className="py-2.5 px-3">
-                            <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-lg bg-[var(--os-coral-soft)] text-[var(--os-coral)] text-[10px] font-bold">
                               {row.department}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 text-[11px] text-slate-300">
+                          <td className="py-2.5 px-3 text-[11px] text-[var(--os-ink-2)]">
                             {row.rx.prescriber}
                           </td>
                           <td className="py-2.5 px-3">
-                            <p className="font-bold text-white">{row.rx.medication}</p>
+                            <p className="font-bold text-[var(--os-ink)]">{row.rx.medication}</p>
                             <p className="text-[10px] text-amber-300">
                               {row.rx.dosage} • {row.rx.frequency} • {row.rx.duration}
                             </p>
@@ -472,19 +483,19 @@ export const PharmacyView: React.FC = () => {
                     setSelectedPatientId(row.patient.id);
                     setSelectedRxKey(row.key);
                   }}
-                  className="p-3 rounded-2xl glass-card border border-white/10 space-y-2 cursor-pointer"
+                  className="p-3 rounded-2xl glass-card border border-[var(--os-line)] space-y-2 cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-bold text-white">{row.rx.medication}</p>
+                      <p className="text-xs font-bold text-[var(--os-ink)]">{row.rx.medication}</p>
                       <p className="text-[10px] text-amber-300">
                         {row.rx.dosage} • {row.rx.frequency} • {row.rx.duration}
                       </p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
+                      <p className="text-[10px] text-[var(--os-ink-soft)] mt-0.5">
                         {row.patient.name} • {row.department} • {row.rx.prescriber}
                       </p>
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400">{row.rx.date}</span>
+                    <span className="text-[10px] font-mono text-[var(--os-ink-soft)]">{row.rx.date}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -518,7 +529,7 @@ export const PharmacyView: React.FC = () => {
         {tab === 'inventory' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold text-slate-300">
+              <p className="text-xs font-bold text-[var(--os-ink-2)]">
                 FEFO Stock Control ({pharmacy.length} items)
               </p>
               <button
@@ -544,21 +555,21 @@ export const PharmacyView: React.FC = () => {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <p className="text-xs font-bold text-slate-100">{item.name}</p>
+                          <p className="text-xs font-bold text-[var(--os-ink)]">{item.name}</p>
                           {item.controlled && (
                             <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[8px] font-bold uppercase">
                               Controlled
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[10px] text-[var(--os-ink-soft)]">
                           {item.genericName} • {item.dosageForm}
                         </p>
-                        <p className="text-[10px] font-mono text-slate-400">
+                        <p className="text-[10px] font-mono text-[var(--os-ink-soft)]">
                           Batch {item.batchNo} • Exp {item.expiry} • {item.storage}
                         </p>
                       </div>
-                      <Package className="w-4 h-4 text-sky-300 shrink-0" />
+                      <Package className="w-4 h-4 text-[var(--os-coral)] shrink-0" />
                     </div>
                     <div className="flex items-center justify-between pt-1">
                       <div>
@@ -568,7 +579,7 @@ export const PharmacyView: React.FC = () => {
                           }`}
                         >
                           {item.stock}{' '}
-                          <span className="text-[10px] font-normal text-slate-400">
+                          <span className="text-[10px] font-normal text-[var(--os-ink-soft)]">
                             {item.unit}
                           </span>
                         </span>
@@ -582,14 +593,14 @@ export const PharmacyView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => adjustPharmacyStock(item.id, -10)}
-                          className="px-2.5 py-1 rounded-lg bg-white/8 text-xs font-bold text-slate-200 border border-white/10"
+                          className="px-2.5 py-1 rounded-lg bg-[var(--os-card-2)] text-xs font-bold text-[var(--os-ink)] border border-[var(--os-line)]"
                         >
                           -10
                         </button>
                         <button
                           type="button"
                           onClick={() => adjustPharmacyStock(item.id, 50)}
-                          className="px-2.5 py-1 rounded-lg bg-sky-500/20 text-xs font-bold text-sky-300 border border-sky-400/30"
+                          className="px-2.5 py-1 rounded-lg bg-[var(--os-coral-soft)] text-xs font-bold text-[var(--os-coral)] border border-[var(--os-coral)]/30"
                         >
                           +50
                         </button>
@@ -608,17 +619,17 @@ export const PharmacyView: React.FC = () => {
             {DENTAL_FORMULARY.map((f) => (
               <div key={f.drug} className="p-3.5 rounded-2xl glass-card space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-sky-300">{f.drug}</span>
+                  <span className="text-xs font-extrabold text-[var(--os-coral)]">{f.drug}</span>
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">
                     {f.pregnancy}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-200">
-                  <strong className="text-slate-400">Adult:</strong> {f.adultDose}
+                <p className="text-[11px] text-[var(--os-ink)]">
+                  <strong className="text-[var(--os-ink-soft)]">Adult:</strong> {f.adultDose}
                 </p>
-                <p className="text-[11px] text-slate-200">
-                  <strong className="text-slate-400">Pediatric:</strong> {f.pediatricDose} •{' '}
-                  <strong className="text-slate-400">Max:</strong> {f.maxDaily}
+                <p className="text-[11px] text-[var(--os-ink)]">
+                  <strong className="text-[var(--os-ink-soft)]">Pediatric:</strong> {f.pediatricDose} •{' '}
+                  <strong className="text-[var(--os-ink-soft)]">Max:</strong> {f.maxDaily}
                 </p>
                 <p className="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-1">
                   <strong>Interactions:</strong> {f.interactions}
@@ -633,7 +644,7 @@ export const PharmacyView: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
             {/* Left: Doctor Prescribed vs Pharmacy Dispensed Tally */}
             <div className="lg:col-span-7 space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-coral)]">
                 Doctor Prescribed vs Pharmacy Dispensed Tally ({dispenseAudit.length})
               </p>
               {dispenseAudit.map((entry) => (
@@ -646,11 +657,11 @@ export const PharmacyView: React.FC = () => {
                       <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[9px] font-bold">
                         {entry.dispatchNo}
                       </span>
-                      <span className="text-xs font-bold text-slate-100">
+                      <span className="text-xs font-bold text-[var(--os-ink)]">
                         {entry.medication} → {entry.patientName}
                       </span>
                     </div>
-                    <p className="text-[10px] font-mono text-slate-400 mt-0.5">
+                    <p className="text-[10px] font-mono text-[var(--os-ink-soft)] mt-0.5">
                       Reg: {entry.regNo} • CID: {entry.cid} • Batch: {entry.batchNo} • Exp:{' '}
                       {entry.expiry}
                     </p>
@@ -684,7 +695,7 @@ export const PharmacyView: React.FC = () => {
                       <Printer className="w-3 h-3" />
                       Sticker
                     </button>
-                    <span className="text-[10px] font-mono text-slate-500">{entry.timestamp}</span>
+                    <span className="text-[10px] font-mono text-[var(--os-ink-soft)]">{entry.timestamp}</span>
                   </div>
                 </div>
               ))}
@@ -711,17 +722,17 @@ export const PharmacyView: React.FC = () => {
                       >
                         {sl.type === 'IN' ? `+${sl.qty} IN` : `-${sl.qty} OUT`}
                       </span>
-                      <span className="text-xs font-bold text-slate-100 truncate">
+                      <span className="text-xs font-bold text-[var(--os-ink)] truncate">
                         {sl.medicineName}
                       </span>
                     </div>
-                    <p className="text-[10px] font-mono text-slate-400 mt-0.5">
+                    <p className="text-[10px] font-mono text-[var(--os-ink-soft)] mt-0.5">
                       Batch: {sl.batchNo} • Exp: {sl.expiry}
                       {sl.dispatchNo ? ` • ${sl.dispatchNo}` : ''}
                     </p>
-                    <p className="text-[9px] text-slate-500">By: {sl.actor}</p>
+                    <p className="text-[9px] text-[var(--os-ink-soft)]">By: {sl.actor}</p>
                   </div>
-                  <span className="text-[9px] font-mono text-slate-500 shrink-0">
+                  <span className="text-[9px] font-mono text-[var(--os-ink-soft)] shrink-0">
                     {sl.timestamp}
                   </span>
                 </div>
@@ -735,10 +746,10 @@ export const PharmacyView: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 className="text-sm font-extrabold text-white">
+                <h2 className="text-sm font-extrabold text-[var(--os-ink)]">
                   Hospital Pharmacy Audit &amp; Inventory Reports
                 </h2>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[var(--os-ink-soft)]">
                   Free-of-Cost Public &amp; RBA Dispensing • Stock IN/OUT Reconciliation • FEFO Expiry
                 </p>
               </div>
@@ -754,19 +765,19 @@ export const PharmacyView: React.FC = () => {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-3 rounded-2xl glass-card">
-                <p className="text-[10px] uppercase text-slate-400">Total Dispensed</p>
+                <p className="text-[10px] uppercase text-[var(--os-ink-soft)]">Total Dispensed</p>
                 <p className="text-xl font-extrabold text-emerald-300">{dispenseAudit.length}</p>
               </div>
               <div className="p-3 rounded-2xl glass-card">
-                <p className="text-[10px] uppercase text-slate-400">Stock IN (Units)</p>
-                <p className="text-xl font-extrabold text-sky-300">+{totalStockIn}</p>
+                <p className="text-[10px] uppercase text-[var(--os-ink-soft)]">Stock IN (Units)</p>
+                <p className="text-xl font-extrabold text-[var(--os-coral)]">+{totalStockIn}</p>
               </div>
               <div className="p-3 rounded-2xl glass-card">
-                <p className="text-[10px] uppercase text-slate-400">Stock OUT (Units)</p>
+                <p className="text-[10px] uppercase text-[var(--os-ink-soft)]">Stock OUT (Units)</p>
                 <p className="text-xl font-extrabold text-amber-300">-{totalStockOut}</p>
               </div>
               <div className="p-3 rounded-2xl glass-card">
-                <p className="text-[10px] uppercase text-slate-400">Low / Near Expiry</p>
+                <p className="text-[10px] uppercase text-[var(--os-ink-soft)]">Low / Near Expiry</p>
                 <p className="text-xl font-extrabold text-rose-400">
                   {lowStockCount} / {nearExpiryItems.length}
                 </p>
@@ -779,18 +790,18 @@ export const PharmacyView: React.FC = () => {
                   Low-Stock Reorder Register ({lowStockCount})
                 </p>
                 {lowStockCount === 0 ? (
-                  <p className="text-xs text-slate-400">All formulary items above reorder level.</p>
+                  <p className="text-xs text-[var(--os-ink-soft)]">All formulary items above reorder level.</p>
                 ) : (
                   pharmacy
                     .filter((i) => i.stock <= i.reorderLevel)
                     .map((i) => (
                       <div
                         key={i.id}
-                        className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-xs"
+                        className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex items-center justify-between text-xs"
                       >
                         <div>
-                          <p className="font-bold text-white">{i.name}</p>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="font-bold text-[var(--os-ink)]">{i.name}</p>
+                          <p className="text-[10px] text-[var(--os-ink-soft)]">
                             Batch: {i.batchNo} • Reorder ≤ {i.reorderLevel}
                           </p>
                         </div>
@@ -805,16 +816,16 @@ export const PharmacyView: React.FC = () => {
                   Near-Expiry FEFO Watch ({nearExpiryItems.length})
                 </p>
                 {nearExpiryItems.length === 0 ? (
-                  <p className="text-xs text-slate-400">No batches expiring before 2027-06.</p>
+                  <p className="text-xs text-[var(--os-ink-soft)]">No batches expiring before 2027-06.</p>
                 ) : (
                   nearExpiryItems.map((i) => (
                     <div
                       key={i.id}
-                      className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-xs"
+                      className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex items-center justify-between text-xs"
                     >
                       <div>
-                        <p className="font-bold text-white">{i.name}</p>
-                        <p className="text-[10px] text-slate-400">Batch: {i.batchNo}</p>
+                        <p className="font-bold text-[var(--os-ink)]">{i.name}</p>
+                        <p className="text-[10px] text-[var(--os-ink-soft)]">Batch: {i.batchNo}</p>
                       </div>
                       <span className="font-mono font-bold text-amber-300">EXP {i.expiry}</span>
                     </div>
@@ -840,20 +851,20 @@ export const PharmacyView: React.FC = () => {
             value={medName}
             onChange={(e) => setMedName(e.target.value)}
             placeholder="Medication Name (e.g. Paracetamol 500mg)"
-            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+            className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
           />
           <input
             type="text"
             value={medGeneric}
             onChange={(e) => setMedGeneric(e.target.value)}
             placeholder="Generic Name (e.g. Acetaminophen)"
-            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+            className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
           />
           <div className="grid grid-cols-2 gap-2">
             <select
               value={medCategory}
               onChange={(e) => setMedCategory(e.target.value as PharmacyItem['category'])}
-              className="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             >
               <option value="Antibiotic">Antibiotic</option>
               <option value="Analgesic">Analgesic</option>
@@ -866,7 +877,7 @@ export const PharmacyView: React.FC = () => {
               value={medStrength}
               onChange={(e) => setMedStrength(e.target.value)}
               placeholder="Strength"
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             />
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -875,21 +886,21 @@ export const PharmacyView: React.FC = () => {
               value={medStock}
               onChange={(e) => setMedStock(e.target.value)}
               placeholder="Qty"
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             />
             <input
               type="text"
               value={medBatch}
               onChange={(e) => setMedBatch(e.target.value)}
               placeholder="Batch #"
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             />
             <input
               type="text"
               value={medExpiry}
               onChange={(e) => setMedExpiry(e.target.value)}
               placeholder="YYYY-MM"
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
             />
           </div>
           <button
@@ -917,21 +928,22 @@ export const PharmacyView: React.FC = () => {
           <div className="space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Date</p>
-                <p className="font-mono font-bold text-white">{activeRxRow.rx.date}</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Date</p>
+                <p className="font-mono font-bold text-[var(--os-ink)]">{activeRxRow.rx.date}</p>
               </div>
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Department</p>
-                <p className="font-bold text-sky-300">{activeRxRow.department}</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Department</p>
+                <p className="font-bold text-[var(--os-coral)]">{activeRxRow.department}</p>
               </div>
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Prescribed By</p>
-                <p className="font-bold text-white">{activeRxRow.rx.prescriber}</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Prescribed By</p>
+                <p className="font-bold text-[var(--os-ink)]">{activeRxRow.rx.prescriber}</p>
               </div>
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">FEFO Batch / Exp</p>
-                <p className="font-mono font-bold text-emerald-300">
-                  {activeRxRow.matchedStock?.batchNo ?? 'RBA-26A'} • {activeRxRow.matchedStock?.expiry ?? '2027-12'}
+                <p className="text-[10px] text-[var(--os-ink-soft)]">FEFO Batch / Exp</p>
+                <p className="font-mono font-bold text-[var(--os-pharmacy-green)]">
+                  {activeRxRow.matchedStock?.batchNo ?? 'RBA-26A'} ·{' '}
+                  {activeRxRow.matchedStock?.expiry ?? '2027-12'}
                 </p>
               </div>
             </div>
@@ -939,18 +951,18 @@ export const PharmacyView: React.FC = () => {
             {getWarningsForPatient(activeRxRow.patient, activeRxRow.rx.medication).map((w) => (
               <div
                 key={w}
-                className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 font-bold flex items-center gap-2"
+                className="p-3 rounded-xl bg-[#fde8e6] border border-[var(--os-bad)]/40 text-xs text-[var(--os-bad)] font-extrabold flex items-start gap-2 leading-snug"
               >
-                <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                <ShieldAlert className="w-4 h-4 text-[var(--os-bad)] shrink-0 mt-0.5" />
                 {w}
               </div>
             ))}
 
-            <div className="p-3 rounded-2xl glass-card space-y-1 text-xs">
-              <p className="font-bold text-amber-300">
-                {activeRxRow.rx.dosage} • {activeRxRow.rx.frequency} • {activeRxRow.rx.duration}
+            <div className="p-3 rounded-2xl bg-[var(--os-tile-3)] border border-[var(--os-line)] space-y-1 text-xs">
+              <p className="font-bold text-[var(--os-warn)]">
+                {activeRxRow.rx.dosage} · {activeRxRow.rx.frequency} · {activeRxRow.rx.duration}
               </p>
-              <p className="text-slate-300">{activeRxRow.rx.instructions}</p>
+              <p className="text-[var(--os-ink-2)]">{activeRxRow.rx.instructions}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -983,7 +995,7 @@ export const PharmacyView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPrintOpen(true)}
-                className="px-3 py-2.5 rounded-xl glass-card border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-2.5 rounded-xl glass-card border border-[var(--os-line)] text-xs font-bold text-[var(--os-ink)] flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Print A4 Rx
@@ -995,7 +1007,7 @@ export const PharmacyView: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold text-xs flex items-center gap-1.5"
+                className="px-3 py-2.5 rounded-xl bg-[var(--os-tile-2)] border border-[var(--os-good)]/30 text-[var(--os-good)] font-bold text-xs flex items-center gap-1.5"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 WhatsApp Guide

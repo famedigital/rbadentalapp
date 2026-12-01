@@ -106,7 +106,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
   return (
     <div className="relative flex-1 max-w-md">
       <div className="relative">
-        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-3.5 h-3.5 text-[var(--os-ink-soft)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
           value={query}
@@ -115,8 +115,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
             setQuery(e.target.value);
             setOpen(true);
           }}
-          placeholder="Search patients, CID, medicines, reports..."
-          className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/8 border border-white/15 text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-sky-400"
+          placeholder="Search patients, visits, medicines…"
+          className="w-full pl-8 pr-7 py-1.5 rounded-full bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)] focus:outline-none focus:border-[var(--os-ink)] shadow-[var(--os-shadow)]"
         />
         {query && (
           <button
@@ -126,7 +126,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
               setOpen(false);
             }}
             aria-label="Clear search"
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--os-ink-soft)] hover:text-[var(--os-ink)]"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -136,14 +136,14 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
       {open && q.length > 0 && (
         <div className="absolute left-0 right-0 top-full mt-1.5 z-50 glass-card-glow rounded-2xl p-2 max-h-80 overflow-y-auto shadow-2xl space-y-2">
           {!hasAny && (
-            <p className="text-xs text-slate-400 text-center py-4">
+            <p className="text-xs text-[var(--os-ink-soft)] text-center py-4">
               No patients, medicines, or reports matching &ldquo;{query}&rdquo;
             </p>
           )}
 
           {results.patients.length > 0 && (
             <div className="space-y-1">
-              <p className="px-2 text-[9px] font-bold uppercase tracking-wider text-sky-300">
+              <p className="px-2 text-[9px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
                 Patients ({results.patients.length})
               </p>
               {results.patients.map((p) => (
@@ -155,21 +155,21 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
                     setModalPatientId(p.id);
                     setOpen(false);
                   }}
-                  className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
+                  className="w-full px-2.5 py-2 rounded-xl hover:bg-[var(--os-card-2)] text-left flex items-center justify-between gap-2 transition cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <User className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                    <User className="w-3.5 h-3.5 text-[var(--os-coral)] shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-white truncate">
+                      <p className="text-xs font-bold text-[var(--os-ink)] truncate">
                         {p.rank ? `${p.rank} ` : ''}
                         {p.name}
                       </p>
-                      <p className="text-[10px] text-slate-400 truncate">
+                      <p className="text-[10px] text-[var(--os-ink-soft)] truncate">
                         CID: {p.cid} • {p.phone}
                       </p>
                     </div>
                   </div>
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 shrink-0">
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--os-coral-soft)] text-[var(--os-coral)] shrink-0">
                     Patient 360
                   </span>
                 </button>
@@ -190,13 +190,13 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
                     setSelectedMed(m);
                     setOpen(false);
                   }}
-                  className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
+                  className="w-full px-2.5 py-2 rounded-xl hover:bg-[var(--os-card-2)] text-left flex items-center justify-between gap-2 transition cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <Pill className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-white truncate">{m.name}</p>
-                      <p className="text-[10px] text-slate-400 truncate">
+                      <p className="text-xs font-bold text-[var(--os-ink)] truncate">{m.name}</p>
+                      <p className="text-[10px] text-[var(--os-ink-soft)] truncate">
                         {m.genericName} • Batch {m.batchNo} • Stock: {m.stock}
                       </p>
                     </div>
@@ -223,13 +223,13 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
                     setModalPatientId(r.patientId);
                     setOpen(false);
                   }}
-                  className="w-full px-2.5 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition cursor-pointer"
+                  className="w-full px-2.5 py-2 rounded-xl hover:bg-[var(--os-card-2)] text-left flex items-center justify-between gap-2 transition cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-white truncate">{r.title}</p>
-                      <p className="text-[10px] text-slate-400 truncate">
+                      <p className="text-xs font-bold text-[var(--os-ink)] truncate">{r.title}</p>
+                      <p className="text-[10px] text-[var(--os-ink-soft)] truncate">
                         {r.patientName} • {r.subtitle}
                       </p>
                     </div>
@@ -267,22 +267,22 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
           <div className="space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Stock Available</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Stock Available</p>
                 <p className="text-base font-extrabold text-emerald-300">
                   {selectedMed.stock} {selectedMed.unit}
                 </p>
               </div>
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">FEFO Batch</p>
-                <p className="font-mono font-bold text-white">{selectedMed.batchNo}</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">FEFO Batch</p>
+                <p className="font-mono font-bold text-[var(--os-ink)]">{selectedMed.batchNo}</p>
               </div>
               <div className="p-2.5 rounded-xl glass-card">
-                <p className="text-[10px] text-slate-400">Expiry Date</p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">Expiry Date</p>
                 <p className="font-mono font-bold text-amber-300">{selectedMed.expiry}</p>
               </div>
             </div>
-            <div className="p-3 rounded-xl glass-card text-xs text-slate-300 flex items-center gap-2">
-              <Package className="w-4 h-4 text-sky-300 shrink-0" />
+            <div className="p-3 rounded-xl glass-card text-xs text-[var(--os-ink-2)] flex items-center gap-2">
+              <Package className="w-4 h-4 text-[var(--os-coral)] shrink-0" />
               <span>
                 Storage: {selectedMed.storage} • Reorder Level: ≤ {selectedMed.reorderLevel}
               </span>

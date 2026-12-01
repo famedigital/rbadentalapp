@@ -1,46 +1,50 @@
 # Hospital Management — documentation hub
 
 Product: **Hospital Management** for RBA / Bhutan multi-facility hospitals.  
-**Dental = pilot department only.**
+**Dental = pilot department only.**  
+**Clinical UI = `/suite` only** (parallel `/app` role trees removed).
 
 ## Doc map
 
 | Doc | What it covers |
 |-----|----------------|
-| [ACCEPTANCE_CRITERIA.md](./ACCEPTANCE_CRITERIA.md) | Full program acceptance checklist |
+| [ACCEPTANCE_CRITERIA.md](./ACCEPTANCE_CRITERIA.md) | Program acceptance checklist |
 | [SECURITY.md](./SECURITY.md) | RLS, secrets, Storage, audit, pen-test |
-| [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) | Expert human UI tokens |
+| [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) | UI tokens |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Tenancy, RBAC, routing, stores |
-| [TECH_STACK.md](./TECH_STACK.md) | Libraries and CI scripts |
+| [TECH_STACK.md](./TECH_STACK.md) | Libraries and CI |
 | [DATA_MODEL.md](./DATA_MODEL.md) | Org → facility → dept → patients |
-| [MODULES.md](./MODULES.md) | Role modules + pluggable depts |
-| [FLOWS.md](./FLOWS.md) | Clinical / pharmacy / transfer flows |
-| [modules/dental-pilot.md](./modules/dental-pilot.md) | Dental pilot (3D chart, care teams) |
+| [MODULES.md](./MODULES.md) | Suite modules |
+| [FLOWS.md](./FLOWS.md) | Clinical / pharmacy flows |
+| [modules/dental-pilot.md](./modules/dental-pilot.md) | Dental pilot |
 | [modules/pharmacy.md](./modules/pharmacy.md) | Pharmacy POS |
-| [ENTERPRISE_HOSPITAL_MANAGEMENT_PLAN.md](./ENTERPRISE_HOSPITAL_MANAGEMENT_PLAN.md) | Master plan |
+| [PREMIUM_UI_REDESIGN_PLAN.md](./PREMIUM_UI_REDESIGN_PLAN.md) | Light confident suite UI (plan — not started) |
 
 ## Mental model
 
 ```text
-Landing / Login (Auth 2A)
+Landing / Login
         ↓
-Role shell (doctor | nurse | pharmacy | patient | admin)
+/suite (RequireAuth) → MobileShell + role tabs
         ↓
-useSessionStore (UI + role context) + useHospitalStore (clinical, memory/demo)
+useSessionStore (auth/session UI) + useDentalStore (clinical demo)
         ↓
-Supabase SoT (prod) · RLS · private Storage
+Wave 3+: clinicalRepository → Supabase SoT + RLS
 ```
 
-## Source layout (target)
+## Source layout
 
 ```text
 src/
-  App.tsx                 # React Router role trees
-  pages/                  # landing, auth, doctor, nurse, pharmacy, patient, admin
-  components/hm/          # AppShell, IdentityStrip, RequireAuth
-  modules/dental/         # Dental pilot 3D chart
-  store/useHospitalStore  # Clinical demo SoT (no localStorage PHI)
-  store/useSessionStore   # Theme + session UI
-  lib/supabase.ts         # Publishable client only
-supabase/migrations/      # Tenancy + RLS + seed
+  App.tsx                 # /, /login, /suite
+  pages/LandingPage.tsx
+  pages/auth/LoginPage.tsx
+  pages/SuitePage.tsx     # Antigravity clinical shell
+  components/             # dashboard, dental3d, pharmacy, patients, …
+  components/hm/RequireAuth.tsx
+  store/useDentalStore.ts # Clinical in-memory (demo)
+  store/useSessionStore.ts
+  lib/supabase.ts
+  lib/suiteEntry.ts       # role → suite tab mapping
+supabase/migrations/      # Tenancy + RLS (Wave 2–3 wiring)
 ```

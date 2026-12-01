@@ -40,11 +40,11 @@ export const SuperAdminView: React.FC = () => {
       <div className="shrink-0 glass-panel border-x-0 border-t-0 px-4 lg:px-6 pt-3 pb-2.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="text-sm font-bold text-slate-100 flex items-center gap-1.5">
+            <h1 className="text-sm font-bold text-[var(--os-ink)] flex items-center gap-1.5">
               <Shield className="w-4 h-4 text-amber-400" />
               SuperAdmin Control Center
             </h1>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--os-ink-soft)]">
               Doctor & Nurse Performance • Department Control • Door QR Mgt
             </p>
           </div>
@@ -55,7 +55,7 @@ export const SuperAdminView: React.FC = () => {
               setToast('All hospital data reset to default');
               setTimeout(() => setToast(null), 2200);
             }}
-            className="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300 flex items-center gap-1 active:scale-95"
+            className="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[10px] font-semibold text-[var(--os-ink-2)] flex items-center gap-1 active:scale-95"
           >
             <RefreshCw className="w-3 h-3" />
             Reset All
@@ -69,7 +69,7 @@ export const SuperAdminView: React.FC = () => {
             className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border ${
               tab === 'performance'
                 ? 'bg-amber-500 text-slate-950 border-amber-400'
-                : 'bg-slate-900 text-slate-400 border-slate-800'
+                : 'bg-[var(--os-panel)] text-[var(--os-ink-soft)] border-slate-800'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -81,7 +81,7 @@ export const SuperAdminView: React.FC = () => {
             className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border ${
               tab === 'qrmgt'
                 ? 'bg-amber-500 text-slate-950 border-amber-400'
-                : 'bg-slate-900 text-slate-400 border-slate-800'
+                : 'bg-[var(--os-panel)] text-[var(--os-ink-soft)] border-slate-800'
             }`}
           >
             <QrCode className="w-3.5 h-3.5" />
@@ -102,21 +102,21 @@ export const SuperAdminView: React.FC = () => {
           <>
             {/* Hospital KPI Summary */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-              <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
-                <p className="text-[10px] text-slate-400 uppercase font-bold">Total Treated</p>
+              <div className="p-3 rounded-2xl bg-[var(--os-panel)]/90 border border-slate-800">
+                <p className="text-[10px] text-[var(--os-ink-soft)] uppercase font-bold">Total Treated</p>
                 <p className="text-xl font-extrabold text-amber-300 mt-0.5">{totalTreated}</p>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
-                <p className="text-[10px] text-slate-400 uppercase font-bold">Procedures Done</p>
+              <div className="p-3 rounded-2xl bg-[var(--os-panel)]/90 border border-slate-800">
+                <p className="text-[10px] text-[var(--os-ink-soft)] uppercase font-bold">Procedures Done</p>
                 <p className="text-xl font-extrabold text-emerald-300 mt-0.5">{totalProcedures}</p>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
-                <p className="text-[10px] text-slate-400 uppercase font-bold">Nurse Calls</p>
-                <p className="text-xl font-extrabold text-sky-300 mt-0.5">{totalCalls}</p>
+              <div className="p-3 rounded-2xl bg-[var(--os-panel)]/90 border border-slate-800">
+                <p className="text-[10px] text-[var(--os-ink-soft)] uppercase font-bold">Nurse Calls</p>
+                <p className="text-xl font-extrabold text-[var(--os-coral)] mt-0.5">{totalCalls}</p>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
-                <p className="text-[10px] text-slate-400 uppercase font-bold">Active Bookings</p>
-                <p className="text-xl font-extrabold text-white mt-0.5">{appointments.length}</p>
+              <div className="p-3 rounded-2xl bg-[var(--os-panel)]/90 border border-slate-800">
+                <p className="text-[10px] text-[var(--os-ink-soft)] uppercase font-bold">Active Bookings</p>
+                <p className="text-xl font-extrabold text-[var(--os-ink)] mt-0.5">{appointments.length}</p>
               </div>
             </div>
 
@@ -125,17 +125,17 @@ export const SuperAdminView: React.FC = () => {
               {staff.map((st) => (
                 <div
                   key={st.id}
-                  className="p-3 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-2.5"
+                  className="p-3 rounded-2xl bg-[var(--os-panel)]/85 border border-slate-800 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-slate-100">{st.name}</span>
+                        <span className="text-xs font-bold text-[var(--os-ink)]">{st.name}</span>
                         <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9px] font-bold uppercase">
                           {st.role}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">{st.specialty}</p>
+                      <p className="text-[10px] text-[var(--os-ink-soft)] mt-0.5">{st.specialty}</p>
                     </div>
                     <button
                       type="button"
@@ -143,7 +143,7 @@ export const SuperAdminView: React.FC = () => {
                       className={`px-2 py-1 rounded-lg text-[10px] font-bold border ${
                         st.onDuty
                           ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                          : 'bg-slate-800 text-slate-400 border-slate-700'
+                          : 'bg-slate-800 text-[var(--os-ink-soft)] border-slate-700'
                       }`}
                     >
                       {st.onDuty ? 'On Duty' : 'Off Duty'}
@@ -151,24 +151,24 @@ export const SuperAdminView: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-4 gap-1.5 text-center">
-                    <div className="p-1.5 rounded-lg bg-slate-950 border border-slate-800">
-                      <p className="text-xs font-bold text-white">{st.patientsTreated}</p>
-                      <p className="text-[9px] text-slate-500">Treated</p>
+                    <div className="p-1.5 rounded-lg bg-[var(--os-panel)] border border-slate-800">
+                      <p className="text-xs font-bold text-[var(--os-ink)]">{st.patientsTreated}</p>
+                      <p className="text-[9px] text-[var(--os-ink-soft)]">Treated</p>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-950 border border-slate-800">
+                    <div className="p-1.5 rounded-lg bg-[var(--os-panel)] border border-slate-800">
                       <p className="text-xs font-bold text-emerald-300">{st.proceduresLogged}</p>
-                      <p className="text-[9px] text-slate-500">Procs</p>
+                      <p className="text-[9px] text-[var(--os-ink-soft)]">Procs</p>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-950 border border-slate-800">
-                      <p className="text-xs font-bold text-sky-300">{st.callsScheduled}</p>
-                      <p className="text-[9px] text-slate-500">Calls</p>
+                    <div className="p-1.5 rounded-lg bg-[var(--os-panel)] border border-slate-800">
+                      <p className="text-xs font-bold text-[var(--os-coral)]">{st.callsScheduled}</p>
+                      <p className="text-[9px] text-[var(--os-ink-soft)]">Calls</p>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-950 border border-slate-800">
+                    <div className="p-1.5 rounded-lg bg-[var(--os-panel)] border border-slate-800">
                       <p className="text-xs font-bold text-amber-300 flex items-center justify-center gap-0.5">
                         <Award className="w-3 h-3" />
                         {st.rating}
                       </p>
-                      <p className="text-[9px] text-slate-500">Score</p>
+                      <p className="text-[9px] text-[var(--os-ink-soft)]">Score</p>
                     </div>
                   </div>
                 </div>
@@ -178,19 +178,19 @@ export const SuperAdminView: React.FC = () => {
         ) : (
           <div className="space-y-3">
             {/* Simulate Door QR Scan Bar */}
-            <div className="p-3 rounded-2xl bg-slate-900/90 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="p-3 rounded-2xl bg-[var(--os-panel)]/90 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-bold text-amber-300">
                   Door QR Check-In Kiosk / Print Center
                 </p>
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[10px] text-[var(--os-ink-soft)]">
                   Paste these QR codes at each clinic door. Patients scan to mark arrival at hospital.
                 </p>
               </div>
               <select
                 value={scanPatientId}
                 onChange={(e) => setScanPatientId(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100"
+                className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-slate-700 text-xs text-[var(--os-ink)]"
               >
                 {patients.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -205,14 +205,14 @@ export const SuperAdminView: React.FC = () => {
               {qrDoors.map((door) => (
                 <div
                   key={door.id}
-                  className="p-3.5 rounded-2xl bg-slate-900/85 border border-slate-800 flex flex-col items-center text-center space-y-2.5"
+                  className="p-3.5 rounded-2xl bg-[var(--os-panel)]/85 border border-slate-800 flex flex-col items-center text-center space-y-2.5"
                 >
                   <div className="p-2.5 rounded-2xl bg-white">
                     <QRCodeSVG value={door.code} size={112} level="M" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-100">{door.label}</p>
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-xs font-bold text-[var(--os-ink)]">{door.label}</p>
+                    <p className="text-[10px] text-[var(--os-ink-soft)]">
                       {door.department} • {door.chair}
                     </p>
                     <p className="text-[10px] font-mono text-amber-300 mt-0.5">

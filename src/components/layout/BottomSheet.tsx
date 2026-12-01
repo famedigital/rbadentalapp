@@ -8,10 +8,15 @@ interface BottomSheetProps {
   title: string;
   subtitle?: string;
   headerBadge?: React.ReactNode;
+  /** Wider patient/detail drawers (desktop ~640px). */
   wide?: boolean;
   children: React.ReactNode;
 }
 
+/**
+ * Right sidebar drawer (Pacely-style). Replaces centered modal chrome.
+ * Escape / backdrop click closes. Body scroll locked while open.
+ */
 export const BottomSheet: React.FC<BottomSheetProps> = ({
   open,
   onClose,
@@ -26,38 +31,47 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[80] flex items-end lg:items-center justify-center modal-backdrop lg:p-5"
-      onClick={onClose}
-    >
-      <div
-        className={`w-full ${wide ? 'max-w-md lg:max-w-5xl' : 'max-w-md lg:max-w-xl'} modal-surface rounded-t-3xl lg:rounded-3xl flex flex-col max-h-[90dvh] safe-pb animate-sheet-up overflow-hidden`}
+    <div className="fixed inset-0 z-[80] flex justify-end" role="presentation">
+      <button
+        type="button"
+        aria-label="Close panel"
+        className="absolute inset-0 modal-backdrop os-drawer-backdrop border-0 cursor-pointer"
+        onClick={onClose}
+      />
+
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={`relative z-[1] h-full w-full ${
+          wide
+            ? 'max-w-[min(100vw,48rem)] lg:max-w-[min(52vw,46rem)]'
+            : 'max-w-[min(100vw,26rem)] lg:max-w-[30rem]'
+        } modal-surface rounded-none border-y-0 border-r-0 border-l border-[var(--os-line-2)] flex flex-col safe-pb os-drawer-in overflow-hidden shadow-[var(--os-shadow-lg)]`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Line */}
-        <div className="h-1 w-full bg-gradient-to-r from-sky-400 via-indigo-500 to-emerald-400 shrink-0" />
-
-        {/* Drag handle (mobile) */}
-        <div className="flex justify-center pt-2 pb-0.5 lg:hidden">
-          <div className="w-10 h-1 rounded-full bg-slate-400/40" />
-        </div>
-
-        {/* Sticky Header */}
-        <div className="flex items-start justify-between gap-3 px-4 lg:px-5 pt-2.5 lg:pt-3.5 pb-3 border-b border-white/10">
+        <div className="flex items-start justify-between gap-3 px-3.5 lg:px-4 pt-3 pb-2.5 border-b border-[var(--os-line)]">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base lg:text-lg font-extrabold gemini-text truncate">{title}</h2>
+              <h2 className="text-[15px] lg:text-base font-extrabold text-[var(--os-ink)] truncate">
+                {title}
+              </h2>
               {headerBadge}
             </div>
             {subtitle && (
-              <p className="text-xs text-slate-400 mt-0.5 truncate">{subtitle}</p>
+              <p className="text-[11px] text-[var(--os-ink-soft)] mt-0.5 truncate">{subtitle}</p>
             )}
           </div>
           <button
@@ -65,16 +79,15 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
             onClick={onClose}
             aria-label="Close panel"
             title="Close (Esc)"
-            className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white active:scale-95 transition border border-white/10 flex items-center gap-1 text-[11px] font-bold cursor-pointer shrink-0"
+            className="px-2 py-1 rounded-lg bg-[var(--os-card-2)] hover:bg-[var(--os-card-3)] text-[var(--os-ink-soft)] hover:text-[var(--os-ink)] active:scale-95 transition border border-[var(--os-line)] flex items-center gap-1 text-[11px] font-bold cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Esc</span>
           </button>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="overflow-y-auto flex-1 px-4 lg:px-5 py-3.5 no-scrollbar">{children}</div>
-      </div>
+        <div className="overflow-y-auto flex-1 px-3.5 lg:px-4 py-2.5 no-scrollbar">{children}</div>
+      </aside>
     </div>,
     document.body
   );

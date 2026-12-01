@@ -49,6 +49,41 @@ const QUICK_RX = [
   },
 ];
 
+const fieldClass =
+  'w-full px-3 py-2.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)] outline-none focus:border-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)]';
+
+function StepCard({
+  n,
+  title,
+  accent,
+  icon,
+  children,
+}: {
+  n: number;
+  title: string;
+  accent: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="p-3 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)] space-y-2.5">
+      <div className="flex items-center gap-2">
+        <span
+          className="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-extrabold text-white shrink-0"
+          style={{ background: accent }}
+        >
+          {n}
+        </span>
+        <span className="text-[11px] font-extrabold uppercase tracking-wide text-[var(--os-ink)] flex items-center gap-1.5">
+          <span style={{ color: accent }}>{icon}</span>
+          {title}
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export const QuickClinicalLogSheet: React.FC<QuickClinicalLogSheetProps> = ({
   open,
   onClose,
@@ -177,8 +212,9 @@ export const QuickClinicalLogSheet: React.FC<QuickClinicalLogSheetProps> = ({
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="Quick Clinical Log (Findings • Symptoms • Tx • Rx • Photo)"
-      subtitle={`${patient.rank ? `${patient.rank} ` : ''}${patient.name} • CID ${patient.cid}`}
+      wide
+      title="Quick Clinical Log"
+      subtitle={`${patient.rank ? `${patient.rank} ` : ''}${patient.name} · CID ${patient.cid}`}
     >
       <input
         ref={fileRef}
@@ -189,17 +225,16 @@ export const QuickClinicalLogSheet: React.FC<QuickClinicalLogSheetProps> = ({
         className="hidden"
       />
 
-      <form onSubmit={handleSaveAll} className="space-y-3">
-        {/* Tooth Selector + 3D Status */}
+      <form onSubmit={handleSaveAll} className="space-y-3 pb-1">
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+            <label className="block text-[10px] font-bold uppercase tracking-wide text-[var(--os-ink-soft)] mb-1">
               Tooth (FDI) or General
             </label>
             <select
               value={toothFdi}
               onChange={(e) => setToothFdi(e.target.value)}
-              className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className={fieldClass}
             >
               <option value="">General / Whole Mouth</option>
               {TEETH_METADATA.map((t) => (
@@ -210,13 +245,13 @@ export const QuickClinicalLogSheet: React.FC<QuickClinicalLogSheetProps> = ({
             </select>
           </div>
           <div>
-            <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+            <label className="block text-[10px] font-bold uppercase tracking-wide text-[var(--os-ink-soft)] mb-1">
               Update 3D Tooth Status
             </label>
             <select
               value={statusAfter}
               onChange={(e) => setStatusAfter(e.target.value as ToothStatus | '')}
-              className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100"
+              className={fieldClass}
             >
               <option value="">Keep Current Status</option>
               <option value="caries">Caries</option>
@@ -231,75 +266,84 @@ export const QuickClinicalLogSheet: React.FC<QuickClinicalLogSheetProps> = ({
           </div>
         </div>
 
-        {/* 1. Symptoms & Pain Scale */}
-        <div className="p-2.5 rounded-2xl glass-card space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase text-rose-300 flex items-center gap-1">
-              <Activity className="w-3.5 h-3.5" /> 1. Symptoms & Pain ({painScale}/10)
-            </span>
-          </div>
+        <StepCard
+          n={1}
+          title={`Symptoms & Pain (${painScale}/10)`}
+          accent="var(--os-bad)"
+          icon={<Activity className="w-3.5 h-3.5" />}
+        >
           <input
             type="range"
             min={0}
             max={10}
             value={painScale}
             onChange={(e) => setPainScale(Number(e.target.value))}
-            className="w-full accent-rose-500"
+            className="w-full accent-[var(--os-coral)]"
           />
           <input
             type="text"
             value={symptom}
             onChange={(e) => setSymptom(e.target.value)}
-            placeholder="e.g. Cold sensitivity, throbbing pain, swelling..."
-            className="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+            placeholder="e.g. Cold sensitivity, throbbing pain, swelling…"
+            className={fieldClass}
           />
-        </div>
+        </StepCard>
 
-        {/* 2. Clinical Finding / Diagnosis */}
-        <div className="p-2.5 rounded-2xl glass-card space-y-1.5">
-          <span className="text-[10px] font-bold uppercase text-amber-300 flex items-center gap-1">
-            <ClipboardPlus className="w-3.5 h-3.5" /> 2. Finding / Diagnosis
-          </span>
+        <StepCard
+          n={2}
+          title="Finding / Diagnosis"
+          accent="var(--os-warn)"
+          icon={<ClipboardPlus className="w-3.5 h-3.5" />}
+        >
           <input
             type="text"
             value={finding}
             onChange={(e) => setFinding(e.target.value)}
-            placeholder="e.g. Deep dentinal caries (K02.1), Periapical abscess..."
-            className="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+            placeholder="e.g. Deep dentinal caries (K02.1), Periapical abscess…"
+            className={fieldClass}
           />
-        </div>
+        </StepCard>
 
-        {/* 3. Treatment Done (Tx) */}
-        <div className="p-2.5 rounded-2xl glass-card space-y-1.5">
-          <span className="text-[10px] font-bold uppercase text-emerald-300 flex items-center gap-1">
-            <Wrench className="w-3.5 h-3.5" /> 3. Treatment Done (Tx)
-          </span>
-          <div className="flex gap-1 overflow-x-auto no-scrollbar">
-            {RBA_CLINICAL_PROCEDURES.slice(0, 5).map((pr) => (
-              <button
-                key={pr}
-                type="button"
-                onClick={() => setTreatment(pr)}
-                className="px-2 py-1 rounded-lg bg-white/8 text-[10px] text-slate-200 shrink-0 border border-white/10"
-              >
-                + {pr}
-              </button>
-            ))}
+        <StepCard
+          n={3}
+          title="Treatment Done (Tx)"
+          accent="var(--os-good)"
+          icon={<Wrench className="w-3.5 h-3.5" />}
+        >
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+            {RBA_CLINICAL_PROCEDURES.slice(0, 5).map((pr) => {
+              const active = treatment === pr;
+              return (
+                <button
+                  key={pr}
+                  type="button"
+                  onClick={() => setTreatment(pr)}
+                  className={`px-2.5 py-1.5 rounded-full text-[10px] font-bold shrink-0 border transition cursor-pointer ${
+                    active
+                      ? 'bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] border-transparent'
+                      : 'bg-[var(--os-card-2)] text-[var(--os-ink)] border-[var(--os-line)] hover:border-[var(--os-line-2)]'
+                  }`}
+                >
+                  + {pr}
+                </button>
+              );
+            })}
           </div>
           <input
             type="text"
             value={treatment}
             onChange={(e) => setTreatment(e.target.value)}
-            placeholder="Procedure performed, material, anesthesia..."
-            className="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs text-slate-100"
+            placeholder="Procedure performed, material, anesthesia…"
+            className={fieldClass}
           />
-        </div>
+        </StepCard>
 
-        {/* 4. Prescribe Medicine (Rx) */}
-        <div className="p-2.5 rounded-2xl glass-card space-y-1.5">
-          <span className="text-[10px] font-bold uppercase text-sky-300 flex items-center gap-1">
-            <Pill className="w-3.5 h-3.5" /> 4. Prescribe Medicine (Rx)
-          </span>
+        <StepCard
+          n={4}
+          title="Prescribe Medicine (Rx)"
+          accent="var(--os-coral)"
+          icon={<Pill className="w-3.5 h-3.5" />}
+        >
           <div className="flex flex-wrap gap-1.5">
             {QUICK_RX.map((r) => {
               const active = selectedRx.includes(r.medication);
@@ -308,10 +352,10 @@ export const QuickClinicalLogSheet: React.FC<QuickClinicalLogSheetProps> = ({
                   key={r.medication}
                   type="button"
                   onClick={() => toggleRx(r.medication)}
-                  className={`px-2.5 py-1 rounded-xl text-[10px] font-bold border transition ${
+                  className={`px-2.5 py-1.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${
                     active
-                      ? 'gemini-btn border-transparent'
-                      : 'bg-white/5 text-slate-300 border-white/10'
+                      ? 'bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] border-transparent'
+                      : 'bg-[var(--os-card-2)] text-[var(--os-ink-2)] border-[var(--os-line)] hover:border-[var(--os-line-2)]'
                   }`}
                 >
                   {active ? '✓ ' : '+ '}
@@ -320,53 +364,60 @@ export const QuickClinicalLogSheet: React.FC<QuickClinicalLogSheetProps> = ({
               );
             })}
           </div>
-        </div>
+        </StepCard>
 
-        {/* 5. Click Photo (Before / After) */}
-        <div className="p-2.5 rounded-2xl glass-card flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Camera className="w-4 h-4 text-sky-300 shrink-0" />
-            <div>
-              <p className="text-[11px] font-bold text-slate-200">5. Click Clinical Photo</p>
-              <div className="flex gap-1 mt-0.5">
-                {(['Before', 'After'] as const).map((ph) => (
-                  <button
-                    key={ph}
-                    type="button"
-                    onClick={() => setPhotoPhase(ph)}
-                    className={`px-2 py-0.5 rounded text-[9px] font-bold ${
-                      photoPhase === ph
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-white/10 text-slate-400'
-                    }`}
-                  >
-                    {ph}
-                  </button>
-                ))}
-              </div>
+        <StepCard
+          n={5}
+          title="Clinical Photo"
+          accent="var(--os-coral)"
+          icon={<Camera className="w-3.5 h-3.5" />}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex gap-1">
+              {(['Before', 'After'] as const).map((ph) => (
+                <button
+                  key={ph}
+                  type="button"
+                  onClick={() => setPhotoPhase(ph)}
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer border transition ${
+                    photoPhase === ph
+                      ? 'bg-[var(--os-coral)] text-white border-transparent'
+                      : 'bg-[var(--os-card-2)] text-[var(--os-ink-soft)] border-[var(--os-line)]'
+                  }`}
+                >
+                  {ph}
+                </button>
+              ))}
             </div>
-          </div>
 
-          {photoPreview ? (
-            <img
-              src={photoPreview}
-              alt="Preview"
-              className="w-12 h-12 rounded-xl object-cover border border-emerald-400"
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-bold"
-            >
-              Take / Upload
-            </button>
-          )}
-        </div>
+            {photoPreview ? (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="cursor-pointer"
+                title="Replace photo"
+              >
+                <img
+                  src={photoPreview}
+                  alt="Preview"
+                  className="w-12 h-12 rounded-xl object-cover border border-[var(--os-line)]"
+                />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="px-3 py-2 rounded-full bg-[var(--os-coral-soft)] border border-[var(--os-coral)]/35 text-[var(--os-coral)] text-[11px] font-bold cursor-pointer"
+              >
+                Take / Upload
+              </button>
+            )}
+          </div>
+        </StepCard>
 
         <button
           type="submit"
-          className="w-full py-3 rounded-xl gemini-btn font-bold text-xs flex items-center justify-center gap-1.5 active:scale-98"
+          className="w-full py-3.5 rounded-full bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.99] transition cursor-pointer hover:brightness-110"
         >
           <CheckCircle2 className="w-4 h-4" />
           {savedMsg ? 'Saved to Patient File!' : 'Save All to Patient File'}

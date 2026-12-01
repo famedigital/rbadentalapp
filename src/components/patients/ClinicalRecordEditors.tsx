@@ -5,7 +5,10 @@ import { useDentalStore } from '../../store/useDentalStore';
 
 const LOG_KINDS: LogKind[] = ['symptom', 'diagnosis', 'treatment', 'note'];
 
-/** Editable 3D tooth chart log card used in Patient 360 modals. */
+const fieldClass =
+  'w-full px-2 py-1.5 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-[var(--os-ink)] outline-none focus:border-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)]';
+
+/** Editable 3D tooth chart log card used in Patient 360 drawers. */
 export const EditableToothLogCard: React.FC<{
   patientId: string;
   log: ToothLogEntry;
@@ -39,18 +42,18 @@ export const EditableToothLogCard: React.FC<{
   };
 
   return (
-    <div className="p-3 rounded-2xl glass-card space-y-1.5 border-l-2 border-l-sky-400">
+    <div className="p-3 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)] space-y-1.5 border-l-[3px] border-l-[var(--os-coral)]">
       <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
-        <span className="font-bold text-sky-300">
-          Tooth #{log.toothFdi} • {log.kind.toUpperCase()}
+        <span className="font-bold text-[var(--os-coral)]">
+          Tooth #{log.toothFdi} · {log.kind.toUpperCase()}
           {log.code ? ` (${log.code})` : ''}
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="text-slate-500">{log.timestamp}</span>
+          <span className="text-[var(--os-ink-soft)]">{log.timestamp}</span>
           <button
             type="button"
             onClick={() => (editing ? setEditing(false) : startEdit())}
-            className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-200 inline-flex items-center gap-1"
+            className="px-1.5 py-0.5 rounded-md bg-[var(--os-card-2)] hover:bg-[var(--os-card-3)] text-[var(--os-ink-2)] inline-flex items-center gap-1 border border-[var(--os-line)] cursor-pointer"
             title="Edit 3D chart log"
           >
             <Edit3 className="w-2.5 h-2.5" />
@@ -59,7 +62,7 @@ export const EditableToothLogCard: React.FC<{
           <button
             type="button"
             onClick={() => deleteToothLog(patientId, log.toothFdi, log.id)}
-            className="p-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"
+            className="p-1 rounded-md bg-[var(--os-coral-soft)] hover:brightness-95 text-[var(--os-bad)] cursor-pointer"
             title="Delete 3D chart log"
           >
             <Trash2 className="w-2.5 h-2.5" />
@@ -73,7 +76,7 @@ export const EditableToothLogCard: React.FC<{
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as LogKind)}
-              className="px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+              className={fieldClass}
             >
               {LOG_KINDS.map((k) => (
                 <option key={k} value={k}>
@@ -86,7 +89,7 @@ export const EditableToothLogCard: React.FC<{
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="ICD/ADA code (optional)"
-              className="px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+              className={fieldClass}
             />
           </div>
           <input
@@ -95,33 +98,33 @@ export const EditableToothLogCard: React.FC<{
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Finding or procedure title"
-            className="w-full px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+            className={fieldClass}
           />
           <textarea
             rows={2}
             value={details}
             onChange={(e) => setDetails(e.target.value)}
             placeholder="Clinical details..."
-            className="w-full px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+            className={fieldClass}
           />
           <button
             type="submit"
-            className="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold inline-flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-lg bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] font-bold inline-flex items-center gap-1 cursor-pointer"
           >
             <Check className="w-3 h-3" /> Save 3D Log
           </button>
         </form>
       ) : (
         <>
-          <p className="text-xs font-bold text-slate-100">{log.title}</p>
-          <p className="text-[11px] text-slate-300">{log.details}</p>
+          <p className="text-xs font-bold text-[var(--os-ink)]">{log.title}</p>
+          <p className="text-[11px] text-[var(--os-ink-2)] leading-relaxed">{log.details}</p>
         </>
       )}
     </div>
   );
 };
 
-/** Editable SOAP / Tx clinical note card used in Patient 360 modals. */
+/** Editable SOAP / Tx clinical note card used in Patient 360 drawers. */
 export const EditableSoapNoteCard: React.FC<{
   patientId: string;
   note: SoapNote;
@@ -154,17 +157,17 @@ export const EditableSoapNoteCard: React.FC<{
   };
 
   return (
-    <div className="p-3 rounded-2xl glass-card space-y-1.5 border-l-2 border-l-emerald-400 text-[11px]">
-      <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-emerald-300">
+    <div className="p-3 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)] space-y-1.5 border-l-[3px] border-l-[var(--os-good)] text-[11px]">
+      <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-[var(--os-good)]">
         <span className="flex items-center gap-1">
           <FileText className="w-3 h-3" /> SOAP / TX NOTE
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-slate-500">{note.date}</span>
+          <span className="font-mono text-[var(--os-ink-soft)]">{note.date}</span>
           <button
             type="button"
             onClick={() => (editing ? setEditing(false) : startEdit())}
-            className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-200 inline-flex items-center gap-1 font-mono"
+            className="px-1.5 py-0.5 rounded-md bg-[var(--os-card-2)] hover:bg-[var(--os-card-3)] text-[var(--os-ink-2)] inline-flex items-center gap-1 font-mono border border-[var(--os-line)] cursor-pointer"
             title="Edit Tx / SOAP note"
           >
             <Edit3 className="w-2.5 h-2.5" />
@@ -173,7 +176,7 @@ export const EditableSoapNoteCard: React.FC<{
           <button
             type="button"
             onClick={() => deleteSoapNote(patientId, note.id)}
-            className="p-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"
+            className="p-1 rounded-md bg-[var(--os-coral-soft)] text-[var(--os-bad)] cursor-pointer"
             title="Delete Tx / SOAP note"
           >
             <Trash2 className="w-2.5 h-2.5" />
@@ -188,51 +191,59 @@ export const EditableSoapNoteCard: React.FC<{
             value={subjective}
             onChange={(e) => setSubjective(e.target.value)}
             placeholder="S: Subjective"
-            className="w-full px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+            className={fieldClass}
           />
           <input
             type="text"
             value={objective}
             onChange={(e) => setObjective(e.target.value)}
             placeholder="O: Objective"
-            className="w-full px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+            className={fieldClass}
           />
           <input
             type="text"
             value={assessment}
             onChange={(e) => setAssessment(e.target.value)}
             placeholder="A: Assessment"
-            className="w-full px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+            className={fieldClass}
           />
           <input
             type="text"
             value={plan}
             onChange={(e) => setPlan(e.target.value)}
             placeholder="P: Treatment Plan"
-            className="w-full px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+            className={fieldClass}
           />
           <button
             type="submit"
-            className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold inline-flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-lg bg-[var(--os-good)] text-white font-bold inline-flex items-center gap-1 cursor-pointer"
           >
             <Check className="w-3 h-3" /> Save Tx Note
           </button>
         </form>
       ) : (
         <>
-          <p className="text-slate-200"><strong className="text-slate-400">S:</strong> {note.subjective}</p>
+          <p className="text-[var(--os-ink-2)]">
+            <strong className="text-[var(--os-ink-soft)]">S:</strong> {note.subjective}
+          </p>
           {note.objective && (
-            <p className="text-slate-200"><strong className="text-slate-400">O:</strong> {note.objective}</p>
+            <p className="text-[var(--os-ink-2)]">
+              <strong className="text-[var(--os-ink-soft)]">O:</strong> {note.objective}
+            </p>
           )}
-          <p className="text-slate-200"><strong className="text-slate-400">A:</strong> {note.assessment}</p>
-          <p className="text-slate-200"><strong className="text-slate-400">P:</strong> {note.plan}</p>
+          <p className="text-[var(--os-ink-2)]">
+            <strong className="text-[var(--os-ink-soft)]">A:</strong> {note.assessment}
+          </p>
+          <p className="text-[var(--os-ink-2)]">
+            <strong className="text-[var(--os-ink-soft)]">P:</strong> {note.plan}
+          </p>
         </>
       )}
     </div>
   );
 };
 
-/** Editable Prescription (Rx) card used in Patient 360 modals. */
+/** Editable Prescription (Rx) card used in Patient 360 drawers. */
 export const EditablePrescriptionCard: React.FC<{
   patientId: string;
   rx: Prescription;
@@ -269,19 +280,21 @@ export const EditablePrescriptionCard: React.FC<{
   };
 
   return (
-    <div className="p-3.5 rounded-2xl glass-card space-y-2 text-xs">
+    <div className="p-3.5 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)] space-y-2 text-xs">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2">
-            <Pill className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="font-bold text-white truncate">{rx.medication}</span>
+            <Pill className="w-3.5 h-3.5 text-[var(--os-pharmacy-green)] shrink-0" />
+            <span className="font-bold text-[var(--os-ink)] truncate">{rx.medication}</span>
           </div>
           {!editing && (
             <>
-              <p className="text-[11px] text-slate-300">
-                {rx.dosage} • {rx.frequency} • {rx.duration}
+              <p className="text-[11px] text-[var(--os-ink-2)]">
+                {rx.dosage} · {rx.frequency} · {rx.duration}
               </p>
-              {rx.instructions && <p className="text-[10px] text-slate-400">{rx.instructions}</p>}
+              {rx.instructions && (
+                <p className="text-[10px] text-[var(--os-ink-soft)]">{rx.instructions}</p>
+              )}
             </>
           )}
         </div>
@@ -290,8 +303,8 @@ export const EditablePrescriptionCard: React.FC<{
             <span
               className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-bold border ${
                 rx.dispensed
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-                  : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+                  ? 'bg-[var(--os-tile-2)] text-[var(--os-good)] border-[var(--os-good)]/30'
+                  : 'bg-[var(--os-tile-3)] text-[var(--os-warn)] border-[var(--os-warn)]/30'
               }`}
             >
               {rx.dispensed ? 'Dispensed' : 'Pending'}
@@ -299,7 +312,7 @@ export const EditablePrescriptionCard: React.FC<{
             <button
               type="button"
               onClick={() => (editing ? setEditing(false) : startEdit())}
-              className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-slate-200 inline-flex items-center gap-1"
+              className="px-1.5 py-0.5 rounded-md bg-[var(--os-card-2)] border border-[var(--os-line)] text-[10px] text-[var(--os-ink-2)] inline-flex items-center gap-1 cursor-pointer"
               title="Edit Rx"
             >
               <Edit3 className="w-2.5 h-2.5" />
@@ -308,13 +321,13 @@ export const EditablePrescriptionCard: React.FC<{
             <button
               type="button"
               onClick={() => deletePrescription(patientId, rx.id)}
-              className="p-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"
+              className="p-1 rounded-md bg-[var(--os-coral-soft)] text-[var(--os-bad)] cursor-pointer"
               title="Delete Rx"
             >
               <Trash2 className="w-2.5 h-2.5" />
             </button>
           </div>
-          <p className="text-[10px] font-mono text-slate-500">{rx.date}</p>
+          <p className="text-[10px] font-mono text-[var(--os-ink-soft)]">{rx.date}</p>
         </div>
       </div>
 
@@ -326,7 +339,7 @@ export const EditablePrescriptionCard: React.FC<{
             value={medication}
             onChange={(e) => setMedication(e.target.value)}
             placeholder="Medication name"
-            className="w-full px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+            className={fieldClass}
           />
           <div className="grid grid-cols-3 gap-1.5">
             <input
@@ -334,21 +347,21 @@ export const EditablePrescriptionCard: React.FC<{
               value={dosage}
               onChange={(e) => setDosage(e.target.value)}
               placeholder="Dosage"
-              className="px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+              className={fieldClass}
             />
             <input
               type="text"
               value={frequency}
               onChange={(e) => setFrequency(e.target.value)}
               placeholder="Frequency"
-              className="px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+              className={fieldClass}
             />
             <input
               type="text"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
               placeholder="Duration"
-              className="px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+              className={fieldClass}
             />
           </div>
           <input
@@ -356,11 +369,11 @@ export const EditablePrescriptionCard: React.FC<{
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             placeholder="Instructions (e.g. After meals)"
-            className="w-full px-2 py-1 rounded-lg bg-slate-950/70 border border-white/10 text-white outline-none"
+            className={fieldClass}
           />
           <button
             type="submit"
-            className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold inline-flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-lg bg-[var(--os-pharmacy-green)] text-white font-bold inline-flex items-center gap-1 cursor-pointer"
           >
             <Check className="w-3 h-3" /> Save Rx
           </button>
