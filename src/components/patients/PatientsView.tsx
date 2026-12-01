@@ -4,13 +4,13 @@ import {
   Box,
   CalendarDays,
   Camera,
+  Check,
   ClipboardPlus,
   Download,
-  FileText,
+  Edit3,
   HeartPulse,
   MessageCircle,
   Phone,
-  Pill,
   Printer,
   Search,
   ShieldCheck,
@@ -23,6 +23,11 @@ import { buildWhatsAppUrl, formatPatientWhatsAppReport } from '../../data/clinic
 import type { Patient, PatientCategory, ReadinessClass } from '../../types/dental';
 import { BottomSheet } from '../layout/BottomSheet';
 import { PrintCenterSheet } from '../print/PrintCenterSheet';
+import {
+  EditablePrescriptionCard,
+  EditableSoapNoteCard,
+  EditableToothLogCard,
+} from './ClinicalRecordEditors';
 
 const READINESS_BADGE: Record<ReadinessClass, string> = {
   'Class 1': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
@@ -38,6 +43,7 @@ export const PatientsView: React.FC = () => {
   const setActivePatient = useDentalStore((s) => s.setActivePatient);
   const openPatientIn3D = useDentalStore((s) => s.openPatientIn3D);
   const addPatient = useDentalStore((s) => s.addPatient);
+  const updatePatient = useDentalStore((s) => s.updatePatient);
   const updateReadinessClass = useDentalStore((s) => s.updateReadinessClass);
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
 
@@ -48,6 +54,18 @@ export const PatientsView: React.FC = () => {
   const [allergyOnly, setAllergyOnly] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    rank: '',
+    cid: '',
+    serviceNo: '',
+    phone: '',
+    unit: '',
+    age: '26',
+    bloodGroup: 'O+',
+    allergiesText: '',
+  });
   const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'media'>('overview');
   const [zoomedSnapshot, setZoomedSnapshot] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -404,31 +422,11 @@ export const PatientsView: React.FC = () => {
             ))}
 
             {allToothLogs.map((log) => (
-              <div key={log.id} className="p-3 rounded-2xl glass-card space-y-1 border-l-2 border-l-sky-400">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-sky-300">
-                    Tooth #{log.toothFdi} • {log.kind.toUpperCase()}
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-500">{log.timestamp}</span>
-                </div>
-                <p className="text-xs font-bold text-slate-100">{log.title}</p>
-                <p className="text-[11px] text-slate-300">{log.details}</p>
-              </div>
+              <EditableToothLogCard key={log.id} patientId={liveDetail.id} log={log} />
             ))}
 
             {liveDetail.soapNotes.map((s) => (
-              <div key={s.id} className="p-3 rounded-2xl glass-card space-y-1 border-l-2 border-l-emerald-400">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-emerald-300 flex items-center gap-1">
-                    <FileText className="w-3 h-3" /> SOAP NOTE
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-500">{s.date}</span>
-                </div>
-                <p className="text-[11px] text-slate-200"><strong className="text-slate-400">S:</strong> {s.subjective}</p>
-                <p className="text-[11px] text-slate-200"><strong className="text-slate-400">O:</strong> {s.objective}</p>
-                <p className="text-[11px] text-slate-200"><strong className="text-slate-400">A:</strong> {s.assessment}</p>
-                <p className="text-[11px] text-slate-200"><strong className="text-slate-400">P:</strong> {s.plan}</p>
-              </div>
+              <EditableSoapNoteCard key={s.id} patientId={liveDetail.id} note={s} />
             ))}
           </div>
         )}
@@ -440,30 +438,7 @@ export const PatientsView: React.FC = () => {
               <p className="text-xs text-slate-400 text-center py-8">No prescriptions on file.</p>
             )}
             {liveDetail.prescriptions.map((rx) => (
-              <div key={rx.id} className="p-3.5 rounded-2xl glass-card flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Pill className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span className="text-xs font-bold text-white">{rx.medication}</span>
-                  </div>
-                  <p className="text-[11px] text-slate-300">
-                    {rx.dosage} • {rx.frequency} • {rx.duration}
-                  </p>
-                  <p className="text-[10px] text-slate-400">{rx.instructions}</p>
-                </div>
-                <div className="text-right shrink-0 space-y-1">
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-bold border ${
-                      rx.dispensed
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-                        : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
-                    }`}
-                  >
-                    {rx.dispensed ? 'Dispensed' : 'Pending'}
-                  </span>
-                  <p className="text-[10px] font-mono text-slate-500">{rx.date}</p>
-                </div>
-              </div>
+              <EditablePrescriptionCard key={rx.id} patientId={liveDetail.id} rx={rx} />
             ))}
           </div>
         )}
@@ -826,6 +801,30 @@ export const PatientsView: React.FC = () => {
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setActivePatient(p.id);
+                                setEditForm({
+                                  name: p.name,
+                                  rank: p.rank,
+                                  cid: p.cid,
+                                  serviceNo: p.serviceNo,
+                                  phone: p.phone,
+                                  unit: p.unit,
+                                  age: String(p.age),
+                                  bloodGroup: p.bloodGroup,
+                                  allergiesText: p.allergies.join(', '),
+                                });
+                                setEditModalOpen(true);
+                                setDetailModalOpen(true);
+                              }}
+                              className="px-2.5 py-1 rounded-lg glass-card border border-white/15 text-[10px] font-bold text-amber-300 hover:border-amber-400/50 cursor-pointer"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActivePatient(p.id);
+                                setEditModalOpen(false);
                                 setDetailModalOpen(true);
                               }}
                               className="px-2.5 py-1 rounded-lg glass-card border border-white/15 text-[10px] font-bold text-slate-200 hover:border-sky-400/50 cursor-pointer"
@@ -956,8 +955,109 @@ export const PatientsView: React.FC = () => {
                       <Phone className="w-3 h-3" />
                       {liveDetail.phone}
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditForm({
+                          name: liveDetail.name,
+                          rank: liveDetail.rank,
+                          cid: liveDetail.cid,
+                          serviceNo: liveDetail.serviceNo,
+                          phone: liveDetail.phone,
+                          unit: liveDetail.unit,
+                          age: String(liveDetail.age),
+                          bloodGroup: liveDetail.bloodGroup,
+                          allergiesText: liveDetail.allergies.join(', '),
+                        });
+                        setEditModalOpen((v) => !v);
+                      }}
+                      className="block mt-1 text-[11px] font-bold text-amber-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Edit3 className="w-3 h-3" />
+                      {editModalOpen ? 'Cancel Edit' : 'Edit Info / Phone'}
+                    </button>
                   </div>
                 </div>
+
+                {editModalOpen && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      updatePatient(liveDetail.id, {
+                        name: editForm.name.trim() || liveDetail.name,
+                        rank: editForm.rank.trim(),
+                        cid: editForm.cid.trim() || liveDetail.cid,
+                        serviceNo: editForm.serviceNo.trim() || liveDetail.serviceNo,
+                        phone: editForm.phone.trim() || liveDetail.phone,
+                        unit: editForm.unit.trim() || liveDetail.unit,
+                        age: Number(editForm.age) || liveDetail.age,
+                        bloodGroup: editForm.bloodGroup.trim() || liveDetail.bloodGroup,
+                        allergies: editForm.allergiesText
+                          .split(',')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      });
+                      setEditModalOpen(false);
+                    }}
+                    className="pt-2 border-t border-white/10 space-y-2 text-xs"
+                  >
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <input
+                        value={editForm.rank}
+                        onChange={(e) => setEditForm((f) => ({ ...f, rank: e.target.value }))}
+                        placeholder="Rank"
+                        className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                      />
+                      <input
+                        value={editForm.name}
+                        onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
+                        placeholder="Full Name"
+                        className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input
+                        value={editForm.phone}
+                        onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))}
+                        placeholder="Phone (+975...)"
+                        className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                      />
+                      <input
+                        value={editForm.cid}
+                        onChange={(e) => setEditForm((f) => ({ ...f, cid: e.target.value }))}
+                        placeholder="CID Number"
+                        className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                      />
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <input
+                        value={editForm.unit}
+                        onChange={(e) => setEditForm((f) => ({ ...f, unit: e.target.value }))}
+                        placeholder="Unit / Address"
+                        className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                      />
+                      <input
+                        value={editForm.bloodGroup}
+                        onChange={(e) => setEditForm((f) => ({ ...f, bloodGroup: e.target.value }))}
+                        placeholder="Blood"
+                        className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                      />
+                    </div>
+                    <input
+                      value={editForm.allergiesText}
+                      onChange={(e) => setEditForm((f) => ({ ...f, allergiesText: e.target.value }))}
+                      placeholder="Allergies (comma separated)"
+                      className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full py-2 rounded-xl gemini-btn text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      Save Patient Info
+                    </button>
+                  </form>
+                )}
 
                 {(liveDetail.allergies.length > 0 || liveDetail.systemicConditions.length > 0) && (
                   <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">

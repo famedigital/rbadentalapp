@@ -6,11 +6,9 @@ import {
   Check,
   ClipboardPlus,
   Edit3,
-  FileText,
   HeartPulse,
   MessageCircle,
   Phone,
-  Pill,
   Printer,
   ShieldCheck,
 } from 'lucide-react';
@@ -19,6 +17,11 @@ import { buildWhatsAppUrl, formatPatientWhatsAppReport } from '../../data/clinic
 import type { ReadinessClass } from '../../types/dental';
 import { BottomSheet } from '../layout/BottomSheet';
 import { PrintCenterSheet } from '../print/PrintCenterSheet';
+import {
+  EditablePrescriptionCard,
+  EditableSoapNoteCard,
+  EditableToothLogCard,
+} from './ClinicalRecordEditors';
 
 const READINESS_BADGE: Record<ReadinessClass, string> = {
   'Class 1': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
@@ -490,25 +493,10 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
             {detailTab === 'logs' && (
               <div className="space-y-2">
                 {allToothLogs.map((log) => (
-                  <div key={log.id} className="p-3 rounded-2xl glass-card space-y-1 border-l-2 border-l-sky-400">
-                    <div className="flex items-center justify-between text-[10px] font-mono">
-                      <span className="font-bold text-sky-300">Tooth #{log.toothFdi} • {log.kind.toUpperCase()}</span>
-                      <span className="text-slate-500">{log.timestamp}</span>
-                    </div>
-                    <p className="text-xs font-bold text-white">{log.title}</p>
-                    <p className="text-[11px] text-slate-300">{log.details}</p>
-                  </div>
+                  <EditableToothLogCard key={log.id} patientId={patient.id} log={log} />
                 ))}
                 {patient.soapNotes.map((s) => (
-                  <div key={s.id} className="p-3 rounded-2xl glass-card space-y-1 border-l-2 border-l-emerald-400 text-[11px]">
-                    <div className="flex items-center justify-between text-[10px] font-bold text-emerald-300">
-                      <span className="flex items-center gap-1"><FileText className="w-3 h-3" /> SOAP NOTE</span>
-                      <span className="font-mono text-slate-500">{s.date}</span>
-                    </div>
-                    <p className="text-slate-200"><strong>S:</strong> {s.subjective}</p>
-                    <p className="text-slate-200"><strong>A:</strong> {s.assessment}</p>
-                    <p className="text-slate-200"><strong>P:</strong> {s.plan}</p>
-                  </div>
+                  <EditableSoapNoteCard key={s.id} patientId={patient.id} note={s} />
                 ))}
               </div>
             )}
@@ -516,16 +504,7 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
             {detailTab === 'rx' && (
               <div className="space-y-2">
                 {patient.prescriptions.map((rx) => (
-                  <div key={rx.id} className="p-3 rounded-2xl glass-card flex items-start justify-between gap-2 text-xs">
-                    <div>
-                      <p className="font-bold text-white flex items-center gap-1.5">
-                        <Pill className="w-3.5 h-3.5 text-emerald-400" />
-                        {rx.medication}
-                      </p>
-                      <p className="text-[11px] text-slate-300">{rx.dosage} • {rx.frequency} • {rx.duration}</p>
-                    </div>
-                    <span className="text-[10px] font-mono text-slate-400">{rx.date}</span>
-                  </div>
+                  <EditablePrescriptionCard key={rx.id} patientId={patient.id} rx={rx} />
                 ))}
               </div>
             )}

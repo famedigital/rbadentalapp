@@ -111,6 +111,29 @@ interface DentalState {
     fdi: number,
     entry: Omit<ToothLogEntry, 'id' | 'timestamp' | 'toothFdi'>
   ) => void;
+  updateToothLog: (
+    patientId: string,
+    fdi: number,
+    logId: string,
+    patch: Partial<
+      Pick<
+        ToothLogEntry,
+        | 'kind'
+        | 'title'
+        | 'details'
+        | 'code'
+        | 'surfaces'
+        | 'vitality'
+        | 'anesthesia'
+        | 'isolation'
+        | 'material'
+        | 'postOp'
+        | 'clinician'
+        | 'statusAfter'
+      >
+    >
+  ) => void;
+  deleteToothLog: (patientId: string, fdi: number, logId: string) => void;
   addToothPhoto: (
     patientId: string,
     fdi: number,
@@ -162,8 +185,22 @@ interface DentalState {
     >
   ) => void;
   addSoapNote: (patientId: string, note: Omit<SoapNote, 'id' | 'patientId' | 'date'>) => void;
+  updateSoapNote: (
+    patientId: string,
+    noteId: string,
+    patch: Partial<Pick<SoapNote, 'subjective' | 'objective' | 'assessment' | 'plan' | 'clinician'>>
+  ) => void;
+  deleteSoapNote: (patientId: string, noteId: string) => void;
   addPerioRecord: (patientId: string, record: Omit<PerioRecord, 'id' | 'patientId' | 'date'>) => void;
   addPrescription: (patientId: string, rx: Omit<Prescription, 'id' | 'patientId' | 'date'>) => void;
+  updatePrescription: (
+    patientId: string,
+    rxId: string,
+    patch: Partial<
+      Pick<Prescription, 'medication' | 'dosage' | 'frequency' | 'duration' | 'instructions' | 'prescriber'>
+    >
+  ) => void;
+  deletePrescription: (patientId: string, rxId: string) => void;
   addRadiograph: (patientId: string, rad: Omit<RadiographRecord, 'id' | 'patientId' | 'date'>) => void;
   addSpecialtyRecord: (
     patientId: string,
@@ -371,6 +408,46 @@ export const useDentalStore = create<DentalState>()((set) => ({
           }),
         })),
 
+      updateToothLog: (patientId, fdi, logId, patch) =>
+        set((s) => ({
+          patients: s.patients.map((p) => {
+            if (p.id !== patientId) return p;
+            const prev = p.teeth[fdi];
+            if (!prev) return p;
+            return {
+              ...p,
+              teeth: {
+                ...p.teeth,
+                [fdi]: {
+                  ...prev,
+                  status: patch.statusAfter ?? prev.status,
+                  surfaces: patch.surfaces ?? prev.surfaces,
+                  logs: prev.logs.map((l) => (l.id === logId ? { ...l, ...patch } : l)),
+                },
+              },
+            };
+          }),
+        })),
+
+      deleteToothLog: (patientId, fdi, logId) =>
+        set((s) => ({
+          patients: s.patients.map((p) => {
+            if (p.id !== patientId) return p;
+            const prev = p.teeth[fdi];
+            if (!prev) return p;
+            return {
+              ...p,
+              teeth: {
+                ...p.teeth,
+                [fdi]: {
+                  ...prev,
+                  logs: prev.logs.filter((l) => l.id !== logId),
+                },
+              },
+            };
+          }),
+        })),
+
       addToothPhoto: (patientId, fdi, photo) =>
         set((s) => ({
           patients: s.patients.map((p) => {
@@ -518,6 +595,30 @@ export const useDentalStore = create<DentalState>()((set) => ({
           ),
         })),
 
+      updateSoapNote: (patientId, noteId, patch) =>
+        set((s) => ({
+          patients: s.patients.map((p) =>
+            p.id === patientId
+              ? {
+                  ...p,
+                  soapNotes: p.soapNotes.map((n) => (n.id === noteId ? { ...n, ...patch } : n)),
+                }
+              : p
+          ),
+        })),
+
+      deleteSoapNote: (patientId, noteId) =>
+        set((s) => ({
+          patients: s.patients.map((p) =>
+            p.id === patientId
+              ? {
+                  ...p,
+                  soapNotes: p.soapNotes.filter((n) => n.id !== noteId),
+                }
+              : p
+          ),
+        })),
+
       addPerioRecord: (patientId, record) =>
         set((s) => ({
           patients: s.patients.map((p) =>
@@ -543,6 +644,32 @@ export const useDentalStore = create<DentalState>()((set) => ({
                     { ...rx, id: makeId('rx'), patientId, date: getTodayISO() },
                     ...p.prescriptions,
                   ],
+                }
+              : p
+          ),
+        })),
+
+      updatePrescription: (patientId, rxId, patch) =>
+        set((s) => ({
+          patients: s.patients.map((p) =>
+            p.id === patientId
+              ? {
+                  ...p,
+                  prescriptions: p.prescriptions.map((r) =>
+                    r.id === rxId ? { ...r, ...patch } : r
+                  ),
+                }
+              : p
+          ),
+        })),
+
+      deletePrescription: (patientId, rxId) =>
+        set((s) => ({
+          patients: s.patients.map((p) =>
+            p.id === patientId
+              ? {
+                  ...p,
+                  prescriptions: p.prescriptions.filter((r) => r.id !== rxId),
                 }
               : p
           ),

@@ -2,8 +2,10 @@ import React, { useRef, useState } from 'react';
 import {
   Activity,
   Camera,
+  Check,
   CheckCircle2,
   ClipboardList,
+  Edit3,
   History,
   Stethoscope,
   Trash2,
@@ -92,12 +94,18 @@ export const ToothInspectorSheet: React.FC = () => {
   const numberingSystem = useDentalStore((s) => s.numberingSystem);
   const updateToothStatus = useDentalStore((s) => s.updateToothStatus);
   const addToothLog = useDentalStore((s) => s.addToothLog);
+  const updateToothLog = useDentalStore((s) => s.updateToothLog);
+  const deleteToothLog = useDentalStore((s) => s.deleteToothLog);
   const addToothPhoto = useDentalStore((s) => s.addToothPhoto);
   const deleteToothPhoto = useDentalStore((s) => s.deleteToothPhoto);
 
   const [tab, setTab] = useState<'history' | 'photos' | 'symptom' | 'diagnosis' | 'treatment'>(
     'history'
   );
+  const [editingLogId, setEditingLogId] = useState<string | null>(null);
+  const [editLogTitle, setEditLogTitle] = useState('');
+  const [editLogDetails, setEditLogDetails] = useState('');
+  const [editLogCode, setEditLogCode] = useState('');
   const [painScale, setPainScale] = useState(3);
   const [title, setTitle] = useState('');
   const [details, setDetails] = useState('');
@@ -403,10 +411,87 @@ export const ToothInspectorSheet: React.FC = () => {
                     >
                       {log.kind}
                     </span>
-                    <span className="text-[10px] font-mono text-slate-400">{log.timestamp}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-mono text-slate-400">{log.timestamp}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (editingLogId === log.id) {
+                            setEditingLogId(null);
+                          } else {
+                            setEditingLogId(log.id);
+                            setEditLogTitle(log.title);
+                            setEditLogDetails(log.details);
+                            setEditLogCode(log.code ?? '');
+                          }
+                        }}
+                        className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 inline-flex items-center gap-1"
+                        title="Edit 3D tooth log"
+                      >
+                        <Edit3 className="w-2.5 h-2.5" />
+                        <span>{editingLogId === log.id ? 'Cancel' : 'Edit'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteToothLog(patient.id, selectedToothFdi, log.id)}
+                        className="p-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"
+                        title="Delete 3D tooth log"
+                      >
+                        <Trash2 className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
                   </div>
-                  <p className="text-xs font-bold text-slate-100">{log.title}</p>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">{log.details}</p>
+                  {editingLogId === log.id ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!editLogTitle.trim()) return;
+                        updateToothLog(patient.id, selectedToothFdi, log.id, {
+                          title: editLogTitle.trim(),
+                          details: editLogDetails.trim(),
+                          code: editLogCode.trim() || undefined,
+                        });
+                        setEditingLogId(null);
+                      }}
+                      className="space-y-1.5 pt-1"
+                    >
+                      <input
+                        type="text"
+                        required
+                        value={editLogTitle}
+                        onChange={(e) => setEditLogTitle(e.target.value)}
+                        placeholder="Title"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100"
+                      />
+                      <textarea
+                        rows={2}
+                        value={editLogDetails}
+                        onChange={(e) => setEditLogDetails(e.target.value)}
+                        placeholder="Details"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-slate-100"
+                      />
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={editLogCode}
+                          onChange={(e) => setEditLogCode(e.target.value)}
+                          placeholder="ICD/ADA code"
+                          className="flex-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-slate-100"
+                        />
+                        <button
+                          type="submit"
+                          className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold inline-flex items-center gap-1"
+                        >
+                          <Check className="w-3 h-3" /> Save
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <p className="text-xs font-bold text-slate-100">{log.title}</p>
+                      <p className="text-[11px] text-slate-300 leading-relaxed">{log.details}</p>
+                    </>
+                  )}
 
                   {/* Standard Clinical Metadata Pills */}
                   <div className="flex flex-wrap gap-1 pt-0.5">
