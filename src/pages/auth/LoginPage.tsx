@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { LOGIN_PRESETS } from '../../data/demoHospital';
 import { isDemoMode } from '../../lib/supabase';
 import { useSessionStore } from '../../store/useSessionStore';
@@ -8,7 +8,15 @@ import type { DeviceMode } from '../../types/hospital';
 export function LoginPage() {
   const { role, deptSlug } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromPath = (location.state as { from?: string } | null)?.from;
+
   const signInDemo = useSessionStore((s) => s.signInDemo);
+  const signInWithSupabase = useSessionStore((s) => s.signInWithSupabase);
+  const signInWithGoogle = useSessionStore((s) => s.signInWithGoogle);
+  const authLoading = useSessionStore((s) => s.authLoading);
+  const authError = useSessionStore((s) => s.authError);
+
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('desk');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,6 +42,10 @@ export function LoginPage() {
 
   const enter = (presetId: string) => {
     signInDemo(presetId, deviceMode);
+    if (fromPath && fromPath !== '/login') {
+      navigate(fromPath, { replace: true });
+      return;
+    }
     const preset = LOGIN_PRESETS.find((p) => p.id === presetId)!;
     if (preset.role === 'platform_superadmin') {
       navigate('/platform/superadmin/dashboard');
@@ -42,6 +54,27 @@ export function LoginPage() {
     const dept = preset.dept ?? 'endo';
     const base = `/app/rba-medical/thimphu/${preset.role}`;
     navigate(preset.role === 'doctor' || preset.role === 'nurse' ? `${base}/${dept}/dashboard` : `${base}/dashboard`);
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isDemoMode) {
+      const ctx = await signInWithSupabase(email.trim(), password, deviceMode);
+      if (!ctx) return;
+      if (fromPath && fromPath !== '/login') {
+        navigate(fromPath, { replace: true });
+        return;
+      }
+      if (ctx.role === 'platform_superadmin') {
+        navigate('/platform/superadmin/dashboard');
+        return;
+      }
+      const dept = ctx.departmentKey ?? 'endo';
+      const base = `/app/${ctx.organization.slug}/${ctx.facility.slug}/${ctx.role}`;
+      navigate(ctx.role === 'doctor' || ctx.role === 'nurse' ? `${base}/${dept}/dashboard` : `${base}/dashboard`);
+      return;
+    }
+    enter(presets[0]?.id ?? 'doctor-endo');
   };
 
   return (
@@ -135,19 +168,27 @@ export function LoginPage() {
         {/* Standard Email / Google Auth */}
         <form
           className="glass-card rounded-2xl p-4 space-y-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            enter(presets[0]?.id ?? 'doctor-endo');
-          }}
+          onSubmit={handleFormSubmit}
         >
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-            Staff Email / SSO
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+              {isDemoMode ? 'Staff Email / Demo Sign-In' : 'Supabase Hospital Auth'}
+            </p>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">
+              {isDemoMode ? 'Demo Mode' : 'Supabase Live'}
+            </span>
+          </div>
+          {authError && (
+            <p className="text-xs rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-300 px-3 py-2 font-semibold">
+              {authError}
+            </p>
+          )}
           <div className="grid sm:grid-cols-2 gap-2.5">
             <input
               className="w-full rounded-xl bg-slate-900/80 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
               placeholder="Email"
               autoComplete="username"
+              required={!isDemoMode}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -156,18 +197,30 @@ export function LoginPage() {
               placeholder="Password"
               type="password"
               autoComplete="current-password"
+              required={!isDemoMode}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="submit" className="gemini-btn rounded-xl px-4 py-2.5 text-xs font-bold flex-1 cursor-pointer">
-              Continue
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="gemini-btn rounded-xl px-4 py-2.5 text-xs font-bold flex-1 cursor-pointer disabled:opacity-50"
+            >
+              {authLoading ? 'Signing in…' : 'Continue'}
             </button>
             <button
               type="button"
-              onClick={() => enter(presets[0]?.id ?? 'doctor-endo')}
-              className="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-xs font-bold text-slate-200 cursor-pointer transition"
+              disabled={authLoading}
+              onClick={() => {
+                if (!isDemoMode) {
+                  void signInWithGoogle();
+                } else {
+                  enter(presets[0]?.id ?? 'doctor-endo');
+                }
+              }}
+              className="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-xs font-bold text-slate-200 cursor-pointer transition disabled:opacity-50"
             >
               Continue with Google
             </button>

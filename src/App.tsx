@@ -6,6 +6,8 @@ import { RequireAuth } from './components/hm/RequireAuth';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { useDentalStore } from './store/useDentalStore';
+import { useSessionStore } from './store/useSessionStore';
+import { isDemoMode, supabase } from './lib/supabase';
 
 const SuitePage = lazy(() =>
   import('./pages/SuitePage').then((m) => ({ default: m.SuitePage }))
@@ -159,15 +161,17 @@ function RoleRoutes() {
       <Route
         path="/suite"
         element={
-          <Suspense
-            fallback={
-              <div className="min-h-screen grid place-items-center bg-[#060913] text-white/70 text-sm">
-                Loading Dental Suite…
-              </div>
-            }
-          >
-            <SuitePage />
-          </Suspense>
+          <RequireAuth>
+            <Suspense
+              fallback={
+                <div className="min-h-screen grid place-items-center bg-[#060913] text-white/70 text-sm">
+                  Loading Dental Suite…
+                </div>
+              }
+            >
+              <SuitePage />
+            </Suspense>
+          </RequireAuth>
         }
       />
       <Route path="/" element={<LandingPage />} />
@@ -181,6 +185,22 @@ function RoleRoutes() {
 
 export function App() {
   const themeMode = useDentalStore((s) => s.themeMode);
+  const hydrateFromSupabaseUser = useSessionStore((s) => s.hydrateFromSupabaseUser);
+
+  useEffect(() => {
+    if (!supabase || isDemoMode) return;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        hydrateFromSupabaseUser(data.session.user);
+      }
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, sbSession) => {
+      hydrateFromSupabaseUser(sbSession?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, [hydrateFromSupabaseUser]);
 
   useEffect(() => {
     const root = document.documentElement;

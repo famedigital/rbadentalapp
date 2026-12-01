@@ -6,12 +6,14 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Edit3,
   Mail,
   MessageCircle,
   PhoneCall,
   Plus,
   QrCode,
   Send,
+  Trash2,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -96,6 +98,8 @@ export const ScheduleView: React.FC = () => {
   const selectedDate = useDentalStore((s) => s.selectedDate);
   const setSelectedDate = useDentalStore((s) => s.setSelectedDate);
   const updateAppointmentStatus = useDentalStore((s) => s.updateAppointmentStatus);
+  const updateAppointment = useDentalStore((s) => s.updateAppointment);
+  const deleteAppointment = useDentalStore((s) => s.deleteAppointment);
   const addAppointment = useDentalStore((s) => s.addAppointment);
   const logNurseCall = useDentalStore((s) => s.logNurseCall);
   const openPatientIn3D = useDentalStore((s) => s.openPatientIn3D);
@@ -105,6 +109,15 @@ export const ScheduleView: React.FC = () => {
   const [staffFilter, setStaffFilter] = useState<string>('ALL');
   const [bookOpen, setBookOpen] = useState(false);
   const [activeAptId, setActiveAptId] = useState<string | null>(null);
+  const [editAptOpen, setEditAptOpen] = useState(false);
+  const [editAptForm, setEditAptForm] = useState({
+    patientId: '',
+    date: '',
+    time: '09:00',
+    chair: 'Chair 1 (Main)' as 'Chair 1 (Main)' | 'Chair 2 (Surgery)' | 'Chair 3 (Triage)',
+    officer: RBA_OFFICERS[0],
+    procedure: RBA_CLINICAL_PROCEDURES[0],
+  });
 
   // New Booking Form State
   const [patientId, setPatientId] = useState(patients[0]?.id ?? '');
@@ -808,6 +821,128 @@ export const ScheduleView: React.FC = () => {
                 WhatsApp Reminder
               </a>
             </div>
+
+            {/* Shift / Edit / Replace / Cancel Appointment Controls */}
+            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditAptForm({
+                    patientId: activeApt.patientId,
+                    date: activeApt.date,
+                    time: activeApt.time,
+                    chair: activeApt.chair,
+                    officer: activeApt.officer,
+                    procedure: activeApt.procedure,
+                  });
+                  setEditAptOpen((v) => !v);
+                }}
+                className="py-2.5 rounded-xl glass-card border border-white/15 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                {editAptOpen ? 'Close Shift / Edit' : 'Shift / Replace / Edit'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteAppointment(activeApt.id);
+                  setEditAptOpen(false);
+                  setActiveAptId(null);
+                }}
+                className="py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Cancel &amp; Remove
+              </button>
+            </div>
+
+            {editAptOpen && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  updateAppointment(activeApt.id, {
+                    patientId: editAptForm.patientId,
+                    date: editAptForm.date,
+                    time: editAptForm.time,
+                    chair: editAptForm.chair,
+                    officer: editAptForm.officer,
+                    procedure: editAptForm.procedure,
+                  });
+                  setEditAptOpen(false);
+                }}
+                className="p-3 rounded-2xl glass-card space-y-2 text-xs"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                  Shift Time / Replace Patient / Edit Chair
+                </p>
+                <select
+                  value={editAptForm.patientId}
+                  onChange={(e) => setEditAptForm((f) => ({ ...f, patientId: e.target.value }))}
+                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                >
+                  {patients.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.rank ? `${p.rank} ` : ''}{p.name} ({p.serviceNo})
+                    </option>
+                  ))}
+                </select>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="date"
+                    value={editAptForm.date}
+                    onChange={(e) => setEditAptForm((f) => ({ ...f, date: e.target.value }))}
+                    className="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                  />
+                  <select
+                    value={editAptForm.time}
+                    onChange={(e) => setEditAptForm((f) => ({ ...f, time: e.target.value }))}
+                    className="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                  >
+                    {HOURS.map((h) => (
+                      <option key={h} value={h}>{h}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={editAptForm.chair}
+                    onChange={(e) =>
+                      setEditAptForm((f) => ({ ...f, chair: e.target.value as typeof f.chair }))
+                    }
+                    className="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                  >
+                    {CHAIRS.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={editAptForm.officer}
+                    onChange={(e) => setEditAptForm((f) => ({ ...f, officer: e.target.value }))}
+                    className="px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                  >
+                    {RBA_OFFICERS.map((o) => (
+                      <option key={o} value={o}>{o}</option>
+                    ))}
+                  </select>
+                </div>
+                <select
+                  value={editAptForm.procedure}
+                  onChange={(e) => setEditAptForm((f) => ({ ...f, procedure: e.target.value }))}
+                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                >
+                  {RBA_CLINICAL_PROCEDURES.map((pr) => (
+                    <option key={pr} value={pr}>{pr}</option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl gemini-btn text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Save Shifted / Updated Schedule
+                </button>
+              </form>
+            )}
           </div>
         )}
       </BottomSheet>

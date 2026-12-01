@@ -338,8 +338,8 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
         {/* Main Content Area */}
         <main className="flex-1 min-h-0 overflow-hidden relative">{children}</main>
 
-        {/* Mobile Floating Glass Dock Navigation */}
-        <nav className="lg:hidden shrink-0 px-2.5 pb-2 pt-1 safe-pb z-20">
+        {/* Mobile Floating Glass Dock Navigation (Touch-Friendly 48px+ Targets) */}
+        <nav className="lg:hidden shrink-0 px-2 pb-2 pt-1 safe-pb z-20">
           <div
             className="glass-panel rounded-2xl p-1 grid gap-1"
             style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, minmax(0, 1fr))` }}
@@ -352,21 +352,21 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-all duration-200 active:scale-95 ${
+                  className={`relative flex flex-col items-center justify-center min-h-[50px] py-1.5 rounded-xl transition-all duration-200 active:scale-95 ${
                     isActive
                       ? 'gemini-btn text-white shadow-md'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   <div className="relative">
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     {tab.id === 'schedule' && activeQueueCount > 0 && (
-                      <span className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-amber-400 text-[9px] font-extrabold text-slate-950 flex items-center justify-center">
+                      <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-400 text-[9px] font-extrabold text-slate-950 flex items-center justify-center">
                         {activeQueueCount}
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] font-semibold mt-0.5 truncate max-w-full px-0.5">
+                  <span className="text-[11px] font-bold mt-0.5 truncate max-w-full px-0.5">
                     {tab.label}
                   </span>
                 </button>

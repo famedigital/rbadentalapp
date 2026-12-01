@@ -67,6 +67,7 @@ export const ChartView: React.FC = () => {
   // Desktop 3D Studio Right-Pane Tabs (Findings / Real Photos / Guided Implant 3D / CBCT / Patient Edu)
   const [studioTab, setStudioTab] = useState<'findings' | 'photos' | 'implant' | 'cbct' | 'edu'>('findings');
   const [mobilePhotosOpen, setMobilePhotosOpen] = useState(false);
+  const [mobileStripOpen, setMobileStripOpen] = useState(false);
   const [implantSite, setImplantSite] = useState<number>(36);
   const [implantDiameter, setImplantDiameter] = useState<'Ø3.5 mm' | 'Ø4.1 mm' | 'Ø4.8 mm'>('Ø4.1 mm');
   const [implantLength, setImplantLength] = useState<'8.5 mm' | '10.0 mm' | '11.5 mm' | '13.0 mm'>('11.5 mm');
@@ -303,23 +304,36 @@ export const ChartView: React.FC = () => {
       <div className="flex-1 min-h-0 relative">
         <DentalArchCanvas captureFnRef={captureFnRef} />
 
-        {/* Subtle 3D Hint */}
-        <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between pointer-events-none">
-          <span className="px-2 py-0.5 rounded-md bg-slate-900/75 backdrop-blur-xs border border-slate-800 text-[9px] text-slate-400 flex items-center gap-1">
+        {/* Subtle 3D Hint + Mobile Teeth Strip Toggle */}
+        <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+          <span className="px-2 py-1 rounded-lg bg-slate-900/80 backdrop-blur-xs border border-slate-800 text-[10px] text-slate-300 flex items-center gap-1">
             <Eye className="w-3 h-3 text-amber-400" />
-            {isMarkingMode
-              ? 'Tap any tooth or gum to place/remove 3D marker'
-              : 'Drag to orbit • Pinch to zoom • Tap tooth'}
+            <span className="hidden sm:inline">
+              {isMarkingMode
+                ? 'Tap any tooth or gum to place/remove 3D marker'
+                : 'Drag to orbit • Pinch to zoom • Tap tooth'}
+            </span>
+            <span className="sm:hidden">Drag / Tap Tooth</span>
           </span>
-          <span className="px-2 py-0.5 rounded-md bg-slate-900/75 backdrop-blur-xs border border-slate-800 text-[9px] text-slate-300 font-semibold flex items-center gap-1">
-            <Layers className="w-3 h-3 text-emerald-400" />
-            {treatedCount} Findings{markers.length > 0 ? ` • ${markers.length} Marks` : ''}
-          </span>
+          <div className="flex items-center gap-1.5 pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => setMobileStripOpen((v) => !v)}
+              className="lg:hidden px-2.5 py-1.5 rounded-xl gemini-btn text-[11px] font-bold flex items-center gap-1 shadow-md cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              {mobileStripOpen ? 'Hide Teeth' : `Teeth (32)`}
+            </button>
+            <span className="hidden lg:flex px-2 py-0.5 rounded-md bg-slate-900/75 backdrop-blur-xs border border-slate-800 text-[9px] text-slate-300 font-semibold items-center gap-1">
+              <Layers className="w-3 h-3 text-emerald-400" />
+              {treatedCount} Findings{markers.length > 0 ? ` • ${markers.length} Marks` : ''}
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* Quick-Tap Odontogram Strip (100% Mobile Precision) */}
-      <div className="shrink-0 glass-panel border-x-0 border-b-0 px-2.5 py-2 space-y-1.5">
+      {/* Quick-Tap Odontogram Strip (Desktop Always Open, Mobile 1-Tap Expandable) */}
+      <div className={`${mobileStripOpen ? 'block' : 'hidden lg:block'} shrink-0 glass-panel border-x-0 border-b-0 px-2.5 py-2 space-y-1.5`}>
         {/* Upper Arch Strip */}
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
           <span className="text-[9px] font-bold text-slate-500 w-7 shrink-0">UPR</span>

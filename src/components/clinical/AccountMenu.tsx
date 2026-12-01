@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, LogOut, Monitor, Moon, Settings, Sun, User } from 'lucide-react';
+import { Camera, Check, Edit3, LogOut, Monitor, Moon, Phone, Settings, Sun, User } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
 import { useSessionStore } from '../../store/useSessionStore';
 import { BottomSheet } from '../layout/BottomSheet';
@@ -28,6 +28,20 @@ export const AccountMenu: React.FC = () => {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [customProfile, setCustomProfile] = useState<{
+    name: string;
+    mobile: string;
+    designation: string;
+  }>(() => {
+    try {
+      const raw = localStorage.getItem('rba_staff_profile');
+      if (raw) return JSON.parse(raw) as { name: string; mobile: string; designation: string };
+    } catch {
+      // ignore parse errors
+    }
+    return { name: '', mobile: '+975 17 ', designation: '' };
+  });
   const [profilePhoto, setProfilePhoto] = useState<string | null>(() => {
     try {
       return localStorage.getItem('rba_staff_profile_photo');
@@ -36,6 +50,16 @@ export const AccountMenu: React.FC = () => {
     }
   });
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const saveProfileDetails = (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      localStorage.setItem('rba_staff_profile', JSON.stringify(customProfile));
+    } catch {
+      // ignore quota errors
+    }
+    setEditingProfile(false);
+  };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -58,6 +82,8 @@ export const AccountMenu: React.FC = () => {
   const roleLabel = session?.role
     ? session.role.replace('_', ' ')
     : ROLE_LABELS[currentRole] ?? currentRole;
+  const effectiveName = customProfile.name.trim() || displayName;
+  const effectiveDesignation = customProfile.designation.trim() || roleLabel;
 
   const handleLogout = () => {
     setMenuOpen(false);
@@ -81,7 +107,7 @@ export const AccountMenu: React.FC = () => {
             <User className="w-3.5 h-3.5 text-white" />
           )}
         </div>
-        <span className="hidden xl:inline max-w-[110px] truncate">{displayName.split(' ')[0]}</span>
+        <span className="hidden xl:inline max-w-[110px] truncate">{effectiveName.split(' ')[0]}</span>
       </button>
 
       {menuOpen && (
@@ -89,10 +115,15 @@ export const AccountMenu: React.FC = () => {
           <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
           <div className="absolute right-0 top-full mt-1.5 w-60 z-50 modal-surface rounded-2xl p-2 shadow-2xl space-y-1">
             <div className="px-2.5 py-2 border-b border-white/10">
-              <p className="text-xs font-extrabold text-white truncate">{displayName}</p>
+              <p className="text-xs font-extrabold text-white truncate">{effectiveName}</p>
               <p className="text-[10px] text-sky-300 capitalize truncate">
-                {roleLabel} • {session?.facility.name ?? 'RBA Dental Hospital'}
+                {effectiveDesignation} • {session?.facility.name ?? 'RBA Dental Hospital'}
               </p>
+              {customProfile.mobile.trim().length > 5 && (
+                <p className="text-[10px] font-mono text-slate-400 truncate">
+                  {customProfile.mobile}
+                </p>
+              )}
             </div>
 
             <button
@@ -165,18 +196,34 @@ export const AccountMenu: React.FC = () => {
                 </span>
               </button>
               <div className="min-w-0">
-                <p className="text-sm font-extrabold text-white truncate">{displayName}</p>
+                <p className="text-sm font-extrabold text-white truncate">{effectiveName}</p>
                 <p className="text-xs text-slate-400 capitalize truncate">
-                  {roleLabel} • {session?.facility.name ?? 'RBA Hospital Thimphu'}
+                  {effectiveDesignation} • {session?.facility.name ?? 'RBA Hospital Thimphu'}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="mt-1 text-[11px] font-bold text-sky-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Camera className="w-3 h-3" />
-                  {profilePhoto ? 'Change Profile Photo' : 'Upload Profile Photo'}
-                </button>
+                {customProfile.mobile.trim().length > 5 && (
+                  <p className="text-[11px] font-mono text-sky-300 flex items-center gap-1 mt-0.5">
+                    <Phone className="w-3 h-3" />
+                    {customProfile.mobile}
+                  </p>
+                )}
+                <div className="flex items-center gap-3 mt-1">
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    className="text-[11px] font-bold text-sky-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Camera className="w-3 h-3" />
+                    {profilePhoto ? 'Change Photo' : 'Upload Photo'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingProfile((v) => !v)}
+                    className="text-[11px] font-bold text-amber-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Edit3 className="w-3 h-3" />
+                    {editingProfile ? 'Cancel Edit' : 'Edit Profile'}
+                  </button>
+                </div>
               </div>
             </div>
             <button
@@ -188,6 +235,44 @@ export const AccountMenu: React.FC = () => {
               Log Out
             </button>
           </div>
+
+          {editingProfile && (
+            <form onSubmit={saveProfileDetails} className="p-3.5 rounded-2xl glass-card space-y-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                Edit Staff Profile &amp; Mobile
+              </p>
+              <input
+                type="text"
+                value={customProfile.name}
+                onChange={(e) => setCustomProfile((p) => ({ ...p, name: e.target.value }))}
+                placeholder={`Full Name (${displayName})`}
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="tel"
+                  value={customProfile.mobile}
+                  onChange={(e) => setCustomProfile((p) => ({ ...p, mobile: e.target.value }))}
+                  placeholder="Mobile (+975 17...)"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  value={customProfile.designation}
+                  onChange={(e) => setCustomProfile((p) => ({ ...p, designation: e.target.value }))}
+                  placeholder={`Designation (${roleLabel})`}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2 rounded-xl gemini-btn text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Save Profile Changes
+              </button>
+            </form>
+          )}
 
           {/* Appearance / Theme */}
           <div className="p-3.5 rounded-2xl glass-card space-y-2">

@@ -237,8 +237,8 @@ export const OrthoAnatomy3D: React.FC<OrthoAnatomy3DProps> = ({ ortho }) => {
         </div>
       </div>
 
-      {/* 3D ABO Orthodontic Study Model Canvas */}
-      <div className="h-80 lg:flex-1 lg:min-h-[380px] w-full rounded-2xl overflow-hidden border border-white/10 bg-[#050814] relative">
+      {/* 3D ABO Orthodontic Study Model Canvas — Full Mobile Height */}
+      <div className="h-[52dvh] min-h-[340px] lg:h-auto lg:flex-1 lg:min-h-[380px] w-full rounded-2xl overflow-hidden border border-white/10 bg-[#050814] relative">
         {/* Top-Left Live ABO-OGS HUD */}
         <div className="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-2 pointer-events-none">
           <div className="px-2.5 py-1 rounded-xl bg-slate-950/80 border border-white/10 backdrop-blur-md flex items-center gap-2">

@@ -141,6 +141,26 @@ interface DentalState {
     >
   ) => string;
   updateReadinessClass: (patientId: string, readinessClass: ReadinessClass) => void;
+  updatePatient: (
+    patientId: string,
+    patch: Partial<
+      Pick<
+        Patient,
+        | 'name'
+        | 'rank'
+        | 'cid'
+        | 'serviceNo'
+        | 'phone'
+        | 'unit'
+        | 'age'
+        | 'gender'
+        | 'bloodGroup'
+        | 'category'
+        | 'allergies'
+        | 'systemicConditions'
+      >
+    >
+  ) => void;
   addSoapNote: (patientId: string, note: Omit<SoapNote, 'id' | 'patientId' | 'date'>) => void;
   addPerioRecord: (patientId: string, record: Omit<PerioRecord, 'id' | 'patientId' | 'date'>) => void;
   addPrescription: (patientId: string, rx: Omit<Prescription, 'id' | 'patientId' | 'date'>) => void;
@@ -152,6 +172,7 @@ interface DentalState {
 
   // Actions — Booking Schedule
   addAppointment: (apt: Omit<Appointment, 'id'>) => void;
+  updateAppointment: (appointmentId: string, patch: Partial<Omit<Appointment, 'id'>>) => void;
   updateAppointmentStatus: (appointmentId: string, status: AppointmentStatus) => void;
   deleteAppointment: (appointmentId: string) => void;
   logNurseCall: (appointmentId: string, note: string) => void;
@@ -476,6 +497,11 @@ export const useDentalStore = create<DentalState>()((set) => ({
           patients: s.patients.map((p) => (p.id === patientId ? { ...p, readinessClass } : p)),
         })),
 
+      updatePatient: (patientId, patch) =>
+        set((s) => ({
+          patients: s.patients.map((p) => (p.id === patientId ? { ...p, ...patch } : p)),
+        })),
+
       addSoapNote: (patientId, note) =>
         set((s) => ({
           patients: s.patients.map((p) =>
@@ -556,6 +582,13 @@ export const useDentalStore = create<DentalState>()((set) => ({
       addAppointment: (apt) =>
         set((s) => ({
           appointments: [{ ...apt, id: makeId('apt') }, ...s.appointments],
+        })),
+
+      updateAppointment: (appointmentId, patch) =>
+        set((s) => ({
+          appointments: s.appointments.map((a) =>
+            a.id === appointmentId ? { ...a, ...patch } : a
+          ),
         })),
 
       updateAppointmentStatus: (appointmentId, status) =>

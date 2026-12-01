@@ -3,7 +3,9 @@ import {
   AlertTriangle,
   Box,
   Camera,
+  Check,
   ClipboardPlus,
+  Edit3,
   FileText,
   HeartPulse,
   MessageCircle,
@@ -47,9 +49,22 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
   const openPatientIn3D = useDentalStore((s) => s.openPatientIn3D);
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
   const addClinicalPhoto = useDentalStore((s) => s.addClinicalPhoto);
+  const updatePatient = useDentalStore((s) => s.updatePatient);
 
   const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'media'>('overview');
   const [printOpen, setPrintOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    rank: '',
+    cid: '',
+    serviceNo: '',
+    phone: '',
+    unit: '',
+    age: '26',
+    bloodGroup: 'O+',
+    allergiesText: '',
+  });
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const patient = useMemo(() => {
@@ -169,15 +184,118 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
                     <Phone className="w-3 h-3" />
                     {patient.phone}
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => photoInputRef.current?.click()}
-                    className="block text-[10px] font-bold text-sky-300 hover:underline mt-0.5 cursor-pointer"
-                  >
-                    + Upload Photo
-                  </button>
+                  <div className="flex items-center gap-3 mt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      className="text-[10px] font-bold text-sky-300 hover:underline cursor-pointer"
+                    >
+                      + Upload Photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditForm({
+                          name: patient.name,
+                          rank: patient.rank,
+                          cid: patient.cid,
+                          serviceNo: patient.serviceNo,
+                          phone: patient.phone,
+                          unit: patient.unit,
+                          age: String(patient.age),
+                          bloodGroup: patient.bloodGroup,
+                          allergiesText: patient.allergies.join(', '),
+                        });
+                        setEditOpen((v) => !v);
+                      }}
+                      className="text-[10px] font-bold text-amber-300 hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <Edit3 className="w-3 h-3" />
+                      {editOpen ? 'Cancel Edit' : 'Edit Info / Phone'}
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              {editOpen && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    updatePatient(patient.id, {
+                      name: editForm.name.trim() || patient.name,
+                      rank: editForm.rank.trim(),
+                      cid: editForm.cid.trim() || patient.cid,
+                      serviceNo: editForm.serviceNo.trim() || patient.serviceNo,
+                      phone: editForm.phone.trim() || patient.phone,
+                      unit: editForm.unit.trim() || patient.unit,
+                      age: Number(editForm.age) || patient.age,
+                      bloodGroup: editForm.bloodGroup.trim() || patient.bloodGroup,
+                      allergies: editForm.allergiesText
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    });
+                    setEditOpen(false);
+                  }}
+                  className="pt-2 border-t border-white/10 space-y-2 text-xs"
+                >
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <input
+                      value={editForm.rank}
+                      onChange={(e) => setEditForm((f) => ({ ...f, rank: e.target.value }))}
+                      placeholder="Rank"
+                      className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                    />
+                    <input
+                      value={editForm.name}
+                      onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
+                      placeholder="Full Name"
+                      className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input
+                      value={editForm.phone}
+                      onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))}
+                      placeholder="Phone (+975...)"
+                      className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                    />
+                    <input
+                      value={editForm.cid}
+                      onChange={(e) => setEditForm((f) => ({ ...f, cid: e.target.value }))}
+                      placeholder="CID Number"
+                      className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <input
+                      value={editForm.unit}
+                      onChange={(e) => setEditForm((f) => ({ ...f, unit: e.target.value }))}
+                      placeholder="Unit / Address"
+                      className="col-span-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                    />
+                    <input
+                      value={editForm.bloodGroup}
+                      onChange={(e) => setEditForm((f) => ({ ...f, bloodGroup: e.target.value }))}
+                      placeholder="Blood"
+                      className="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                    />
+                  </div>
+                  <input
+                    value={editForm.allergiesText}
+                    onChange={(e) => setEditForm((f) => ({ ...f, allergiesText: e.target.value }))}
+                    placeholder="Allergies (comma separated)"
+                    className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full py-2 rounded-xl gemini-btn text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    Save Patient Info
+                  </button>
+                </form>
+              )}
 
               {(patient.allergies.length > 0 || patient.systemicConditions.length > 0) && (
                 <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">
