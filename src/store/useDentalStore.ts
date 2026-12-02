@@ -70,6 +70,7 @@ interface DentalState {
   activeMarkerLabel: string;
   activeClinicTool: 'departments' | 'ortho' | 'overview' | 'soap' | 'perio' | 'rx' | 'xray';
   selectedDepartment: DentalDepartment;
+  dashboardMode: 'fast' | 'today' | 'specialty' | 'outcomes';
   photoSheetOpen: boolean;
   quickLogOpen: boolean;
 
@@ -94,6 +95,7 @@ interface DentalState {
   setActiveSpecialist: (officerName: string) => void;
   switchRole: (role: UserRole) => void;
   setActiveTab: (tab: AppTab) => void;
+  setDashboardMode: (mode: 'fast' | 'today' | 'specialty' | 'outcomes') => void;
   setActivePatient: (patientId: string) => void;
   selectTooth: (fdi: number | null) => void;
   setViewMode: (mode: DentalViewMode) => void;
@@ -323,6 +325,7 @@ export const useDentalStore = create<DentalState>()((set) => ({
       activeMarkerLabel: 'Lesion / Area',
       activeClinicTool: 'departments',
       selectedDepartment: 'Endodontics',
+      dashboardMode: 'fast',
       photoSheetOpen: false,
       quickLogOpen: false,
 
@@ -542,6 +545,7 @@ export const useDentalStore = create<DentalState>()((set) => ({
               : 'dashboard',
         }),
       setActiveTab: (tab) => set({ activeTab: tab }),
+      setDashboardMode: (mode) => set({ dashboardMode: mode, activeTab: 'dashboard' }),
       setActivePatient: (patientId) => set({ activePatientId: patientId, selectedToothFdi: null }),
       selectTooth: (fdi) => set({ selectedToothFdi: fdi }),
       setViewMode: (mode) => set({ viewMode: mode }),

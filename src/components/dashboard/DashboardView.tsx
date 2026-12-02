@@ -10,7 +10,6 @@ import {
   Clock,
   ShieldCheck,
   Sliders,
-  Sparkles,
   Stethoscope,
   Users,
 } from 'lucide-react';
@@ -62,7 +61,7 @@ export const DashboardView: React.FC = () => {
 
   const [modalPatientId, setModalPatientId] = useState<string | null>(null);
   const [reportOrder, setReportOrder] = useState<LabOrder | null>(null);
-  const [dashMode, setDashMode] = useState<'fast' | 'today' | 'specialty' | 'outcomes'>('fast');
+  const dashMode = useDentalStore((s) => s.dashboardMode);
   const [motherDept, setMotherDept] = useState<string>('Dental & Maxillofacial Wing');
 
   const today = getTodayISO();
@@ -118,88 +117,48 @@ export const DashboardView: React.FC = () => {
   const inRooms = todayApts.filter((a) => a.status === 'in-chair' || a.status === 'checked-in');
 
   return (
-    <div className="h-full overflow-y-auto px-3.5 lg:px-5 py-2 space-y-2 no-scrollbar text-[var(--os-ink)]">
-      {/* Compact single-row command bar */}
+    <div className="h-full overflow-y-auto px-4 lg:px-6 py-3 space-y-3 no-scrollbar text-[var(--os-ink)]">
+      {/* Clean single greeting row — navigation & modes live in the top Mega Menu */}
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
-          <h1 className="text-base sm:text-lg font-extrabold tracking-tight leading-none">
+        <div className="flex items-center gap-3 flex-wrap min-w-0">
+          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight leading-none">
             {greetingForNow()}, {firstName}
           </h1>
-          <span className="text-[11px] text-[var(--os-ink-soft)] hidden sm:inline">
+          <span className="text-xs text-[var(--os-ink-soft)] hidden sm:inline">
             · {todayLabel}
           </span>
-          <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--os-tile-2)] border border-[var(--os-line)] text-[10px] font-bold text-[#1f4d3a]">
-            <select
-              aria-label="Mother Department"
-              value={motherDept}
-              onChange={(e) => setMotherDept(e.target.value)}
-              className="bg-transparent border-0 p-0 focus:outline-none cursor-pointer font-bold"
-              title="Mother Department"
-            >
-              <option value="Dental & Maxillofacial Wing">Dental &amp; OMFS</option>
-              <option value="General Medical OPD">Medical OPD</option>
-              <option value="Surgical & Implant Wing">Surgical Wing</option>
-              <option value="RBA Field Readiness">RBA Readiness</option>
-            </select>
-            <span>→</span>
-            <select
-              aria-label="Specialized Department"
-              value={selectedDepartment}
-              onChange={(e) => {
-                const dept = e.target.value as DentalDepartment;
-                setClinicTool(dept === 'Orthodontics' ? 'ortho' : 'departments', dept);
-              }}
-              className="bg-transparent border-0 p-0 focus:outline-none cursor-pointer font-extrabold text-[var(--os-ink)]"
-              title="Specialized Department"
-            >
-              {QUICK_DEPTS.map((dept) => (
-                <option key={dept.id} value={dept.id}>
-                  {dept.label}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-          <div className="flex items-center gap-0.5 bg-[var(--os-panel)] border border-[var(--os-line)] rounded-full p-0.5">
-            {[
-              { id: 'fast' as const, label: 'Fast OPD', icon: Sparkles },
-              { id: 'today' as const, label: 'Today', icon: Clock },
-              { id: 'specialty' as const, label: `${selectedDepartment.split(' ')[0]} Dash`, icon: Stethoscope },
-              { id: 'outcomes' as const, label: 'Outcomes', icon: BarChart3 },
-            ].map((m) => {
-              const Icon = m.icon;
-              const active = dashMode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setDashMode(m.id)}
-                  className={`px-2 py-1 rounded-full text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition ${
-                    active ? 'bg-[var(--os-ink)] text-[var(--os-btn-ink)]' : 'text-[var(--os-ink-soft)] hover:text-[var(--os-ink)]'
-                  }`}
-                >
-                  <Icon className="w-3 h-3" />
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={() => setActiveTab('patients')}
-            className="os-btn-ghost text-[10px] !py-1 !px-2.5"
+        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--os-tile-2)] border border-[var(--os-line)] text-xs font-bold text-[#1f4d3a]">
+          <select
+            aria-label="Mother Department"
+            value={motherDept}
+            onChange={(e) => setMotherDept(e.target.value)}
+            className="bg-transparent border-0 p-0 focus:outline-none cursor-pointer font-bold"
+            title="Mother Department"
           >
-            + Patient
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('schedule')}
-            className="os-btn-primary text-[10px] !py-1 !px-2.5"
+            <option value="Dental & Maxillofacial Wing">Dental &amp; OMFS</option>
+            <option value="General Medical OPD">Medical OPD</option>
+            <option value="Surgical & Implant Wing">Surgical Wing</option>
+            <option value="RBA Field Readiness">RBA Readiness</option>
+          </select>
+          <span>→</span>
+          <select
+            aria-label="Specialized Department"
+            value={selectedDepartment}
+            onChange={(e) => {
+              const dept = e.target.value as DentalDepartment;
+              setClinicTool(dept === 'Orthodontics' ? 'ortho' : 'departments', dept);
+            }}
+            className="bg-transparent border-0 p-0 focus:outline-none cursor-pointer font-extrabold text-[var(--os-ink)]"
+            title="Specialized Department"
           >
-            Book
-          </button>
+            {QUICK_DEPTS.map((dept) => (
+              <option key={dept.id} value={dept.id}>
+                {dept.label}
+              </option>
+            ))}
+          </select>
         </div>
       </header>
 

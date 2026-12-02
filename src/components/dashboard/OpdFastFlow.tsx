@@ -202,18 +202,18 @@ export const OpdFastFlow: React.FC<{ onOpenFile: (id: string) => void }> = ({ on
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         {/* LEFT: CLEAN OPD QUEUE (Click patient -> instant load) */}
-        <section className="lg:col-span-4 p-3 rounded-2xl glass-card space-y-2 h-fit">
+        <section className="lg:col-span-4 p-4 rounded-2xl glass-card space-y-3 h-fit">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-extrabold text-[var(--os-ink)]">
+            <p className="text-sm font-extrabold text-[var(--os-ink)]">
               {isNurse ? 'Arrivals & Triage Queue' : 'Chair Queue'} ({queueApts.length})
             </p>
-            <span className="text-[10px] text-[var(--os-ink-soft)]">1-tap select</span>
+            <span className="text-xs text-[var(--os-ink-soft)]">1-tap select</span>
           </div>
 
-          <div className="space-y-1.5 max-h-[60vh] overflow-y-auto">
+          <div className="space-y-2 max-h-[64vh] overflow-y-auto">
             {queueApts.length === 0 ? (
-              <p className="text-xs text-[var(--os-ink-soft)] py-4 text-center">
-                Queue clear! Select any patient below.
+              <p className="text-sm text-[var(--os-ink-soft)] py-6 text-center">
+                Queue clear! Select any patient from Patients.
               </p>
             ) : (
               queueApts.map((apt) => {
@@ -225,26 +225,26 @@ export const OpdFastFlow: React.FC<{ onOpenFile: (id: string) => void }> = ({ on
                     key={apt.id}
                     type="button"
                     onClick={() => setActivePatient(pat.id)}
-                    className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${
+                    className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${
                       isSelected
                         ? 'bg-[var(--os-ink)] text-[var(--os-btn-ink)] border-transparent shadow-sm'
                         : 'bg-[var(--os-card-2)] border-[var(--os-line)] hover:border-[var(--os-line-2)]'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold truncate">
+                      <p className="text-sm font-bold truncate">
                         {apt.time} · {pat.rank ? `${pat.rank} ` : ''}{pat.name}
                       </p>
                       <p
-                        className={`text-[10px] truncate ${
-                          isSelected ? 'opacity-80' : 'text-[var(--os-ink-soft)]'
+                        className={`text-xs truncate mt-0.5 ${
+                          isSelected ? 'opacity-85' : 'text-[var(--os-ink-soft)]'
                         }`}
                       >
-                        {apt.procedure} · {apt.status}
+                        {apt.procedure}
                       </p>
                     </div>
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase shrink-0 ${
                         apt.status === 'in-chair'
                           ? 'bg-[#dcfce7] text-[#166534]'
                           : 'bg-[#fef3c7] text-[#92400e]'
@@ -260,43 +260,43 @@ export const OpdFastFlow: React.FC<{ onOpenFile: (id: string) => void }> = ({ on
         </section>
 
         {/* RIGHT: 1-SCREEN SMART TRIAGE (NURSE) OR SMART VISIT (DOCTOR) */}
-        <section className="lg:col-span-8 p-4 rounded-2xl glass-card space-y-3">
+        <section className="lg:col-span-8 p-5 rounded-2xl glass-card space-y-4">
           {/* Patient Identity & Allergy Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--os-line)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--os-line)]">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-extrabold text-[var(--os-ink)]">
+                <h2 className="text-lg font-extrabold text-[var(--os-ink)]">
                   {activePatient.rank ? `${activePatient.rank} ` : ''}{activePatient.name}
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-[var(--os-card-2)] text-[10px] font-mono font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--os-card-2)] text-xs font-mono font-bold">
                   CID {activePatient.cid}
                 </span>
                 {activePatient.allergies.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#fee2e2] text-[#991b1b] text-[10px] font-extrabold inline-flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" />
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#fee2e2] text-[#991b1b] text-xs font-extrabold inline-flex items-center gap-1">
+                    <AlertTriangle className="w-3.5 h-3.5" />
                     Allergy: {activePatient.allergies.join(', ')}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[var(--os-ink-soft)]">
-                {activePatient.age}y · {activePatient.bloodGroup} · {activePatient.phone}
+              <p className="text-xs text-[var(--os-ink-soft)] mt-0.5">
+                {activePatient.age}y · Blood {activePatient.bloodGroup} · {activePatient.phone}
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => onOpenFile(activePatient.id)}
-                className="px-2.5 py-1.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] text-[11px] font-bold cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] text-sm font-bold cursor-pointer"
               >
                 Full File
               </button>
               <button
                 type="button"
                 onClick={() => openPatientIn3D(activePatient.id)}
-                className="px-2.5 py-1.5 rounded-xl bg-[#1b1a18] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-[#1b1a18] text-white text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Box className="w-3.5 h-3.5" />
+                <Box className="w-4 h-4" />
                 3D Chart
               </button>
             </div>
@@ -366,20 +366,20 @@ export const OpdFastFlow: React.FC<{ onOpenFile: (id: string) => void }> = ({ on
             </form>
           ) : (
             /* DOCTOR: 3-STEP 1-SCREEN SMART VISIT */
-            <form onSubmit={handleDoctorComplete} className="space-y-3 text-xs">
+            <form onSubmit={handleDoctorComplete} className="space-y-4 text-sm">
               {/* Step 1: 1-Tap Complaint */}
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
-                  <Stethoscope className="w-3.5 h-3.5 text-[var(--os-coral)]" />
+              <div className="space-y-2">
+                <p className="text-sm font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
+                  <Stethoscope className="w-4 h-4 text-[var(--os-coral)]" />
                   1. Chief Complaint &amp; Clinical Note
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {COMPLAINT_CHIPS.map((c) => (
                     <button
                       key={c}
                       type="button"
                       onClick={() => setComplaint(c)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer ${
                         complaint === c
                           ? 'bg-[var(--os-ink)] text-[var(--os-btn-ink)] border-transparent'
                           : 'bg-[var(--os-card-2)] text-[var(--os-ink)] border-[var(--os-line)]'
@@ -394,26 +394,26 @@ export const OpdFastFlow: React.FC<{ onOpenFile: (id: string) => void }> = ({ on
                   value={clinicalNote}
                   onChange={(e) => setClinicalNote(e.target.value)}
                   placeholder="Optional exam findings / tooth #..."
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-sm"
                 />
               </div>
 
               {/* Step 2: 1-Tap Smart Order Bundles */}
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#92400e]" />
+              <div className="space-y-2">
+                <p className="text-sm font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[#92400e]" />
                   2. 1-Tap Smart Bundles (Auto-checks Allergies)
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {SMART_BUNDLES.map((b) => (
                     <button
                       key={b.id}
                       type="button"
                       onClick={() => applySmartBundle(b)}
-                      className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] hover:border-[var(--os-ink)] text-left cursor-pointer transition"
+                      className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] hover:border-[var(--os-ink)] text-left cursor-pointer transition"
                     >
-                      <p className="text-[11px] font-extrabold text-[var(--os-ink)]">{b.label}</p>
-                      <p className="text-[10px] text-[var(--os-ink-soft)] mt-0.5">{b.subtitle}</p>
+                      <p className="text-sm font-extrabold text-[var(--os-ink)]">{b.label}</p>
+                      <p className="text-xs text-[var(--os-ink-soft)] mt-1 leading-snug">{b.subtitle}</p>
                     </button>
                   ))}
                 </div>
@@ -422,17 +422,17 @@ export const OpdFastFlow: React.FC<{ onOpenFile: (id: string) => void }> = ({ on
               {/* Selected Lab & Rx Preview / Editor */}
               <div className="flex flex-wrap items-center gap-2">
                 {selectedTests.length > 0 && (
-                  <span className="px-2.5 py-1 rounded-full bg-[#e0f2fe] text-[#075985] text-[10px] font-bold inline-flex items-center gap-1">
-                    <FlaskConical className="w-3 h-3" />
+                  <span className="px-3 py-1 rounded-full bg-[#e0f2fe] text-[#075985] text-xs font-bold inline-flex items-center gap-1.5">
+                    <FlaskConical className="w-3.5 h-3.5" />
                     Labs: {selectedTests.join(', ')}
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={() => setShowCustomRx((v) => !v)}
-                  className="px-2.5 py-1 rounded-full bg-[var(--os-card-2)] border border-[var(--os-line)] text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-full bg-[var(--os-card-2)] border border-[var(--os-line)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Pill className="w-3 h-3 text-[#166534]" />
+                  <Pill className="w-3.5 h-3.5 text-[#166534]" />
                   {showCustomRx ? 'Hide Medicines' : '+ Write / Edit Medicines'}
                 </button>
               </div>
@@ -442,7 +442,7 @@ export const OpdFastFlow: React.FC<{ onOpenFile: (id: string) => void }> = ({ on
               {/* Step 3: Complete & Next */}
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-[#166534] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#166534] text-white font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 3. Complete Visit, Send Lab / Rx &amp; Next Patient
