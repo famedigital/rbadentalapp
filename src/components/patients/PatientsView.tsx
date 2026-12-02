@@ -29,6 +29,7 @@ import {
 } from './ClinicalRecordEditors';
 import { MedicationsPanel } from './MedicationsPanel';
 import { PatientLabHistoryPanel } from '../lab/LabReportModal';
+import { KuratoPatientChart } from './KuratoPatientChart';
 
 const READINESS_BADGE: Record<ReadinessClass, string> = {
   'Class 1': 'bg-[var(--os-tile-2)] text-[var(--os-good)] border-[var(--os-good)]/35',
@@ -70,6 +71,7 @@ export const PatientsView: React.FC = () => {
   });
   const labOrders = useDentalStore((s) => s.labOrders);
   const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'labs' | 'media'>('overview');
+  const [viewStyle, setViewStyle] = useState<'kurato' | 'table'>('kurato');
   const [zoomedSnapshot, setZoomedSnapshot] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
@@ -604,6 +606,30 @@ export const PatientsView: React.FC = () => {
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filter</span>
             </button>
+            <div className="inline-flex items-center p-0.5 rounded-full bg-[#E2E1DC] border border-black/10">
+              <button
+                type="button"
+                onClick={() => setViewStyle('kurato')}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                  viewStyle === 'kurato'
+                    ? 'bg-[#212120] text-[#F1F0EC] shadow-xs'
+                    : 'text-[#555553] hover:text-[#212120]'
+                }`}
+              >
+                Patient Chart
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewStyle('table')}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                  viewStyle === 'table'
+                    ? 'bg-[#212120] text-[#F1F0EC] shadow-xs'
+                    : 'text-[#555553] hover:text-[#212120]'
+                }`}
+              >
+                Registry Table
+              </button>
+            </div>
             <button
               type="button"
               onClick={handleExportCsv}
@@ -711,6 +737,95 @@ export const PatientsView: React.FC = () => {
               Try switching tabs (All / Today&apos;s / Upcoming) or clearing your search filter.
             </p>
           </div>
+        ) : viewStyle === 'kurato' ? (
+          <div className="grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] gap-4 items-start">
+            {/* Kurato Left Roster Cards */}
+            <aside className="space-y-2 lg:sticky lg:top-0 lg:max-h-[calc(100vh-195px)] lg:overflow-y-auto no-scrollbar pr-0.5">
+              <div className="flex items-center justify-between px-1 pb-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#666663]">
+                  Patients ({filtered.length})
+                </span>
+                <span className="text-[11px] text-[#666663]">Tap to open chart</span>
+              </div>
+              {filtered.map((p) => {
+                const isSelected = liveDetail?.id === p.id;
+                const nextAppt = appointments.find(
+                  (a) => a.patientId === p.id && a.status !== 'completed'
+                );
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setActivePatient(p.id)}
+                    className={`w-full text-left p-3.5 rounded-[20px] transition cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#F1F0EC] ring-2 ring-[#212120] shadow-sm'
+                        : 'bg-[#F1F0EC]/85 hover:bg-[#F1F0EC] border border-black/5'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                            isSelected
+                              ? 'bg-[#212120] text-[#EAFA4F]'
+                              : 'bg-[#E2E1DC] text-[#212120]'
+                          }`}
+                        >
+                          {p.name
+                            .split(' ')
+                            .slice(0, 2)
+                            .map((w) => w[0])
+                            .join('')}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold text-[#212120] truncate">
+                            {p.rank ? `${p.rank} ` : ''}
+                            {p.name}
+                          </p>
+                          <p className="text-[11px] font-mono text-[#666663] truncate">
+                            {p.cid} • {p.age}y/{p.gender} • {p.bloodGroup}
+                          </p>
+                        </div>
+                      </div>
+                      {isSelected ? (
+                        <span className="px-2 py-0.5 rounded-full bg-[#EAFA4F] text-[#212120] text-[10px] font-extrabold shrink-0">
+                          Open
+                        </span>
+                      ) : (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 ${
+                            READINESS_BADGE[p.readinessClass]
+                          }`}
+                        >
+                          {p.readinessClass.split(' ')[0]}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[#555553] truncate">{p.unit}</span>
+                      {p.allergies.length > 0 ? (
+                        <span className="px-2 py-0.5 rounded-full bg-[#fef2f2] text-[#991b1b] text-[10px] font-bold shrink-0">
+                          {p.allergies[0]}
+                        </span>
+                      ) : nextAppt ? (
+                        <span className="text-[#212120] font-semibold shrink-0">
+                          {nextAppt.date === todayISO ? `Today ${nextAppt.time}` : nextAppt.date}
+                        </span>
+                      ) : (
+                        <span className="text-[#666663] shrink-0">Last {p.lastVisit}</span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </aside>
+
+            {/* Kurato Active Patient Chart */}
+            <div className="min-w-0">
+              {liveDetail && <KuratoPatientChart key={liveDetail.id} patient={liveDetail} />}
+            </div>
+          </div>
         ) : (
           <>
             {/* Desktop Data Table */}
@@ -747,7 +862,7 @@ export const PatientsView: React.FC = () => {
                             <div
                               className={`w-8 h-8 rounded-xl flex items-center justify-center text-[10px] font-extrabold shrink-0 border ${
                                 (p.category ?? 'RBA Personnel') === 'Public'
-                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
+                                  ? 'bg-emerald-500/15 text-[#166534] border-emerald-500/35'
                                   : 'bg-[var(--os-coral-soft)] text-[var(--os-coral)] border-[var(--os-coral)]/30'
                               }`}
                             >
@@ -779,7 +894,7 @@ export const PatientsView: React.FC = () => {
                           <div className="text-[10px] text-[var(--os-ink-soft)]">{p.serviceNo}</div>
                         </td>
                         <td className="py-2.5 px-3 text-[var(--os-ink-2)]">
-                          {p.age}y / {p.gender} • <strong className="text-rose-300">{p.bloodGroup}</strong>
+                          {p.age}y / {p.gender} • <strong className="text-[#991b1b]">{p.bloodGroup}</strong>
                         </td>
                         <td className="py-2.5 px-3">
                           <div className="text-[var(--os-ink)] truncate max-w-[160px]">{p.unit}</div>
@@ -797,12 +912,12 @@ export const PatientsView: React.FC = () => {
                         </td>
                         <td className="py-2.5 px-3">
                           {p.allergies.length > 0 ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/30 text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500/15 text-[#991b1b] border border-rose-400/30 text-[10px] font-bold">
                               <AlertTriangle className="w-3 h-3" />
                               {p.allergies[0]}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-emerald-400 font-semibold">Clear</span>
+                            <span className="text-[10px] text-[#166534] font-semibold">Clear</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3">
@@ -835,7 +950,7 @@ export const PatientsView: React.FC = () => {
                                 setEditModalOpen(true);
                                 setDetailModalOpen(true);
                               }}
-                              className="px-2.5 py-1 rounded-lg glass-card border border-[var(--os-line)] text-[10px] font-bold text-amber-300 hover:border-amber-400/50 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg glass-card border border-[var(--os-line)] text-[10px] font-bold text-[#92400e] hover:border-amber-500/50 cursor-pointer"
                             >
                               Edit
                             </button>
