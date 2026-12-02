@@ -622,12 +622,12 @@ html.dark .os-rail {
   color: #f3f2ef;
 }
 
-/* Light theme: force leftover dark-mode Tailwind utilities onto paper ink */
-[data-theme="light"] .text-white:not(.gemini-btn):not(.gemini-btn *):not(.gemini-gold-btn):not(.gemini-gold-btn *):not(.os-mark):not(.os-mark *):not(.os-btn-primary):not(.os-btn-primary *),
+/* Light theme: force leftover dark-mode Tailwind utilities onto paper ink (preserving intentional dark buttons/surfaces) */
+[data-theme="light"] .text-white:not(.gemini-btn):not(.gemini-btn *):not(.gemini-gold-btn):not(.gemini-gold-btn *):not(.os-mark):not(.os-mark *):not(.os-btn-primary):not(.os-btn-primary *):not(.os-dock-float *):not([class*="bg-[#1"]):not([class*="bg-[#1"] *):not([class*="bg-[#2"]):not([class*="bg-[#2"] *):not([class*="bg-[var(--os-pharmacy"]):not([class*="bg-[var(--os-pharmacy"] *):not([class*="bg-[var(--os-ink"]):not([class*="bg-[var(--os-ink"] *):not([style*="background"]):not([style*="background"] *),
 [data-theme="light"] .text-slate-50,
 [data-theme="light"] .text-slate-100,
 [data-theme="light"] .text-slate-200,
-html.light .text-white:not(.gemini-btn):not(.gemini-btn *):not(.gemini-gold-btn):not(.gemini-gold-btn *):not(.os-mark):not(.os-mark *):not(.os-btn-primary):not(.os-btn-primary *),
+html.light .text-white:not(.gemini-btn):not(.gemini-btn *):not(.gemini-gold-btn):not(.gemini-gold-btn *):not(.os-mark):not(.os-mark *):not(.os-btn-primary):not(.os-btn-primary *):not(.os-dock-float *):not([class*="bg-[#1"]):not([class*="bg-[#1"] *):not([class*="bg-[#2"]):not([class*="bg-[#2"] *):not([class*="bg-[var(--os-pharmacy"]):not([class*="bg-[var(--os-pharmacy"] *):not([class*="bg-[var(--os-ink"]):not([class*="bg-[var(--os-ink"] *):not([style*="background"]):not([style*="background"] *),
 html.light .text-slate-50,
 html.light .text-slate-100,
 html.light .text-slate-200 {
@@ -736,11 +736,17 @@ html.light .os-btn-primary * {
   color: var(--os-btn-ink) !important;
 }
 
-/* Neutralize leftover night-mode hex shells under light paper */
-[data-theme="light"] [class*="bg-[#0"],
-[data-theme="light"] [class*="bg-[#1"],
-html.light [class*="bg-[#0"],
-html.light [class*="bg-[#1"] {
+/* Neutralize leftover night-mode hex shells under light paper (keep intentional forest/pharmacy/ink accents) */
+[data-theme="light"] [class*="bg-[#05"],
+[data-theme="light"] [class*="bg-[#0a"],
+[data-theme="light"] [class*="bg-[#0b"],
+[data-theme="light"] [class*="bg-[#0f"],
+[data-theme="light"] [class*="bg-[#1118"],
+html.light [class*="bg-[#05"],
+html.light [class*="bg-[#0a"],
+html.light [class*="bg-[#0b"],
+html.light [class*="bg-[#0f"],
+html.light [class*="bg-[#1118"] {
   background-color: var(--os-panel) !important;
   color: var(--os-ink) !important;
 }
