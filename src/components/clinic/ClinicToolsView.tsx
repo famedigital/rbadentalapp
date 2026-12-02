@@ -63,6 +63,7 @@ const DEPARTMENTS: Array<{
   { id: 'Endodontics', short: 'Endo (RCT)', subtitle: 'Canals, Working Length & Obturation', icon: Activity },
   { id: 'Oral Surgery (OMFS)', short: 'Oral Surgery', subtitle: 'Impaction, Flap, Sutures & Duty', icon: Scissors },
   { id: 'Prosthodontics', short: 'Prostho', subtitle: 'Vita Shade Matrix & Lab Stages', icon: Award },
+  { id: 'Orthodontics', short: 'Ortho (ABO)', subtitle: 'Cephalometrics, Aligners & 3D Facial', icon: Activity },
   { id: 'Implantology', short: 'Implants', subtitle: 'Bone Density, Torque & ISQ', icon: Wrench },
   { id: 'Periodontics', short: 'Perio', subtitle: '6-Site Depths, Furcation & BoP', icon: Layers },
   { id: 'Pediatric & Family', short: 'Pediatric', subtitle: 'Frankl Scale & Dependents Care', icon: Baby },

@@ -228,6 +228,7 @@ export type DentalDepartment =
   | 'Endodontics'
   | 'Oral Surgery (OMFS)'
   | 'Prosthodontics'
+  | 'Orthodontics'
   | 'Periodontics'
   | 'Implantology'
   | 'Pediatric & Family'

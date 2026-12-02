@@ -23,6 +23,7 @@ const QUICK_DEPTS: Array<{ id: DentalDepartment; label: string }> = [
   { id: 'Endodontics', label: 'Endodontics' },
   { id: 'Oral Surgery (OMFS)', label: 'Oral Surgery' },
   { id: 'Prosthodontics', label: 'Prosthodontics' },
+  { id: 'Orthodontics', label: 'Orthodontics (ABO)' },
   { id: 'Implantology', label: 'Implantology' },
   { id: 'Periodontics', label: 'Periodontics' },
   { id: 'Pediatric & Family', label: 'Pediatric' },
@@ -142,7 +143,10 @@ export const DashboardView: React.FC = () => {
             <select
               aria-label="Specialized Department"
               value={selectedDepartment}
-              onChange={(e) => setClinicTool('departments', e.target.value as DentalDepartment)}
+              onChange={(e) => {
+                const dept = e.target.value as DentalDepartment;
+                setClinicTool(dept === 'Orthodontics' ? 'ortho' : 'departments', dept);
+              }}
               className="bg-transparent border-0 p-0 focus:outline-none cursor-pointer font-extrabold text-[var(--os-ink)]"
               title="Specialized Department"
             >

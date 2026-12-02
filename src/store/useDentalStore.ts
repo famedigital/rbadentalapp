@@ -354,6 +354,7 @@ export const useDentalStore = create<DentalState>()((set) => ({
         { id: 'dept-endo', name: 'Endodontics', motherDept: 'Dental & Maxillofacial Wing', category: 'Clinical', active: true },
         { id: 'dept-omfs', name: 'Oral Surgery (OMFS)', motherDept: 'Dental & Maxillofacial Wing', category: 'Clinical', active: true },
         { id: 'dept-pros', name: 'Prosthodontics', motherDept: 'Dental & Maxillofacial Wing', category: 'Clinical', active: true },
+        { id: 'dept-ortho', name: 'Orthodontics (ABO/IOTN)', motherDept: 'Dental & Maxillofacial Wing', category: 'Clinical', active: true },
         { id: 'dept-lab', name: 'Central Diagnostics & Lab', motherDept: 'Diagnostic Services', category: 'Lab', active: true },
         { id: 'dept-rx', name: 'Dispensary & FEFO Pharmacy', motherDept: 'Pharmacy Services', category: 'Pharmacy', active: true },
       ],

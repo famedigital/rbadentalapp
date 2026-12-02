@@ -29,6 +29,7 @@ const DOCTOR_DEPARTMENTS: DentalDepartment[] = [
   'Endodontics',
   'Oral Surgery (OMFS)',
   'Prosthodontics',
+  'Orthodontics',
   'Implantology',
   'Periodontics',
   'Pediatric & Family',
@@ -272,7 +273,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
                     value={selectedDepartment}
                     onChange={(e) => {
                       const dept = e.target.value as DentalDepartment;
-                      setClinicTool('departments', dept);
+                      setClinicTool(dept === 'Orthodontics' ? 'ortho' : 'departments', dept);
                     }}
                     className="bg-transparent border-0 p-0 text-[11px] font-bold text-[var(--os-ink)] focus:outline-none cursor-pointer max-w-[130px] truncate"
                   >

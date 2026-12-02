@@ -10,6 +10,7 @@ const STAFF_DEPARTMENTS: DentalDepartment[] = [
   'Endodontics',
   'Oral Surgery (OMFS)',
   'Prosthodontics',
+  'Orthodontics',
   'Implantology',
   'Periodontics',
   'Pediatric & Family',
