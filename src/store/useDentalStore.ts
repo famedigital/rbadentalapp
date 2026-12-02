@@ -539,8 +539,6 @@ export const useDentalStore = create<DentalState>()((set) => ({
               ? 'lab'
               : role === 'superadmin'
               ? 'admin'
-              : role === 'nurse'
-              ? 'schedule'
               : 'dashboard',
         }),
       setActiveTab: (tab) => set({ activeTab: tab }),

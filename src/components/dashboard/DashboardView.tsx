@@ -10,6 +10,7 @@ import {
   Clock,
   ShieldCheck,
   Sliders,
+  Sparkles,
   Stethoscope,
   Users,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import { useDentalStore } from '../../store/useDentalStore';
 import { getTodayISO } from '../../data/seedData';
 import { Patient360Modal } from '../patients/Patient360Modal';
 import { LabReportModal } from '../lab/LabReportModal';
+import { OpdFastFlow } from './OpdFastFlow';
 import type { DentalDepartment, LabOrder } from '../../types/dental';
 
 const QUICK_DEPTS: Array<{ id: DentalDepartment; label: string }> = [
@@ -60,7 +62,7 @@ export const DashboardView: React.FC = () => {
 
   const [modalPatientId, setModalPatientId] = useState<string | null>(null);
   const [reportOrder, setReportOrder] = useState<LabOrder | null>(null);
-  const [dashMode, setDashMode] = useState<'today' | 'specialty' | 'outcomes'>('today');
+  const [dashMode, setDashMode] = useState<'fast' | 'today' | 'specialty' | 'outcomes'>('fast');
   const [motherDept, setMotherDept] = useState<string>('Dental & Maxillofacial Wing');
 
   const today = getTodayISO();
@@ -162,6 +164,7 @@ export const DashboardView: React.FC = () => {
         <div className="flex items-center gap-1.5 flex-wrap shrink-0">
           <div className="flex items-center gap-0.5 bg-[var(--os-panel)] border border-[var(--os-line)] rounded-full p-0.5">
             {[
+              { id: 'fast' as const, label: 'Fast OPD', icon: Sparkles },
               { id: 'today' as const, label: 'Today', icon: Clock },
               { id: 'specialty' as const, label: `${selectedDepartment.split(' ')[0]} Dash`, icon: Stethoscope },
               { id: 'outcomes' as const, label: 'Outcomes', icon: BarChart3 },
@@ -199,6 +202,9 @@ export const DashboardView: React.FC = () => {
           </button>
         </div>
       </header>
+
+      {/* FAST OPD 1-SCREEN SMART FLOW (Default for Doctor & Nurse) */}
+      {dashMode === 'fast' && <OpdFastFlow onOpenFile={(id) => setModalPatientId(id)} />}
 
       {/* SPECIALIZED DEPARTMENT DASHBOARD */}
       {dashMode === 'specialty' && (
