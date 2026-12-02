@@ -10,15 +10,20 @@ import type {
   ClinicalSnapshot,
   DentalDepartment,
   DentalViewMode,
+  DepartmentConfig,
   DispenseAuditEntry,
   DoorQrLocation,
   FacialAnatomyRecord,
+  HospitalTenant,
+  LabOrder,
+  LabReading,
   MarkerColor,
   NumberingSystem,
   OrthoCase,
   OrthoPhase,
   OrthoVisitLog,
   Patient,
+  PatientFollowUp,
   PerioRecord,
   PharmacyItem,
   Prescription,
@@ -26,6 +31,7 @@ import type {
   ReadinessClass,
   SoapNote,
   SpecialtyRecord,
+  StaffAccount,
   StaffMember,
   StockLedgerEntry,
   ThemeMode,
@@ -74,6 +80,12 @@ interface DentalState {
   dispenseAudit: DispenseAuditEntry[];
   stockLedger: StockLedgerEntry[];
   qrDoors: DoorQrLocation[];
+  hospitals: HospitalTenant[];
+  activeHospitalId: string;
+  departments: DepartmentConfig[];
+  staffAccounts: StaffAccount[];
+  labOrders: LabOrder[];
+  followUps: PatientFollowUp[];
 
   // Actions — Role Middleware & UI
   setThemeMode: (mode: ThemeMode) => void;
@@ -239,6 +251,32 @@ interface DentalState {
   checkInViaQr: (patientId: string, qrCode: string) => string;
   toggleStaffDuty: (staffId: string) => void;
 
+  // Actions — Multi-Tenant Hospital, Departments & Staff Credentials
+  setActiveHospital: (hospitalId: string) => void;
+  addHospitalTenant: (tenant: Omit<HospitalTenant, 'id'>) => void;
+  addBranchToTenant: (hospitalId: string, branchName: string) => void;
+  addDepartmentConfig: (dept: Omit<DepartmentConfig, 'id'>) => void;
+  createStaffAccount: (account: Omit<StaffAccount, 'id'>) => void;
+
+  // Actions — Zero-Paper Digital Lab Workflow & Async 1:80 Follow-Ups
+  orderLabTests: (order: {
+    patientId: string;
+    orderedBy: string;
+    department: string;
+    tests: string[];
+    sampleType: LabOrder['sampleType'];
+    priority: LabOrder['priority'];
+  }) => string;
+  collectLabSample: (orderId: string) => void;
+  submitLabResults: (orderId: string, readings: LabReading[], labNotes: string) => void;
+  verifyLabAndSendToPharmacy: (
+    orderId: string,
+    doctorNotes: string,
+    rx?: Omit<Prescription, 'id' | 'patientId' | 'date'>
+  ) => void;
+  submitPatientFollowUp: (entry: Omit<PatientFollowUp, 'id' | 'date'>) => void;
+  markFollowUpReviewed: (followUpId: string, reviewer: string) => void;
+
   // Actions — Orthodontic Treatment & Record Keeping
   initOrthoCase: (patientId: string) => void;
   updateOrthoCase: (patientId: string, patch: Partial<OrthoCase>) => void;
@@ -291,6 +329,125 @@ export const useDentalStore = create<DentalState>()((set) => ({
       dispenseAudit: SEED_DISPENSE_AUDIT,
       stockLedger: SEED_STOCK_LEDGER,
       qrDoors: SEED_QR_DOORS,
+      hospitals: [
+        {
+          id: 'hosp-rba-hq',
+          name: 'RBA Military Hospital',
+          code: 'RBA-HQ',
+          city: 'Thimphu',
+          branches: ['Lungtenphu Dental & OPD Wing', 'Wangdue Field Clinic', 'Phuentsholing Wing'],
+        },
+        {
+          id: 'hosp-jdwnrh',
+          name: 'National Referral Dental & Medical',
+          code: 'NRH-01',
+          city: 'Thimphu',
+          branches: ['Main OPD & Lab Block', 'Specialist Dental Wing'],
+        },
+      ],
+      activeHospitalId: 'hosp-rba-hq',
+      departments: [
+        { id: 'dept-endo', name: 'Endodontics', motherDept: 'Dental & Maxillofacial Wing', category: 'Clinical', active: true },
+        { id: 'dept-omfs', name: 'Oral Surgery (OMFS)', motherDept: 'Dental & Maxillofacial Wing', category: 'Clinical', active: true },
+        { id: 'dept-pros', name: 'Prosthodontics', motherDept: 'Dental & Maxillofacial Wing', category: 'Clinical', active: true },
+        { id: 'dept-lab', name: 'Central Diagnostics & Lab', motherDept: 'Diagnostic Services', category: 'Lab', active: true },
+        { id: 'dept-rx', name: 'Dispensary & FEFO Pharmacy', motherDept: 'Pharmacy Services', category: 'Pharmacy', active: true },
+      ],
+      staffAccounts: [
+        {
+          id: 'acc-doc-1',
+          name: 'Maj. Dr. Karma Dorji',
+          role: 'doctor',
+          loginEmail: 'karma.dorji@rba.bt',
+          loginPin: '4412',
+          motherDept: 'Dental & Maxillofacial Wing',
+          specializedDept: 'Endodontics',
+          hospitalId: 'hosp-rba-hq',
+          branchName: 'Lungtenphu Dental & OPD Wing',
+          onDuty: true,
+        },
+        {
+          id: 'acc-nurse-1',
+          name: 'Sgt. Dechen Yangzom',
+          role: 'nurse',
+          loginEmail: 'dechen.nurse@rba.bt',
+          loginPin: '2201',
+          motherDept: 'Dental & Maxillofacial Wing',
+          specializedDept: 'Chairside Triage',
+          hospitalId: 'hosp-rba-hq',
+          branchName: 'Lungtenphu Dental & OPD Wing',
+          onDuty: true,
+        },
+        {
+          id: 'acc-lab-1',
+          name: 'Cpl. Sonam Wangmo',
+          role: 'lab',
+          loginEmail: 'sonam.lab@rba.bt',
+          loginPin: '3308',
+          motherDept: 'Diagnostic Services',
+          specializedDept: 'Central Diagnostics & Lab',
+          hospitalId: 'hosp-rba-hq',
+          branchName: 'Lungtenphu Dental & OPD Wing',
+          onDuty: true,
+        },
+        {
+          id: 'acc-rx-1',
+          name: 'Hav. Sangay Dorji',
+          role: 'pharmacy',
+          loginEmail: 'sangay.rx@rba.bt',
+          loginPin: '5509',
+          motherDept: 'Pharmacy Services',
+          specializedDept: 'Dispensary & FEFO Pharmacy',
+          hospitalId: 'hosp-rba-hq',
+          branchName: 'Lungtenphu Dental & OPD Wing',
+          onDuty: true,
+        },
+      ],
+      labOrders: [
+        {
+          id: 'lab-101',
+          patientId: SEED_PATIENTS[0].id,
+          orderedBy: 'Maj. Dr. Karma Dorji',
+          department: 'Endodontics',
+          tests: ['Complete Blood Count (CBC)', 'Fasting Blood Glucose'],
+          sampleId: 'SMP-2601',
+          sampleType: 'Whole Blood (EDTA)',
+          priority: 'Urgent',
+          status: 'results-entered',
+          orderedAt: `${getTodayISO()} 08:40`,
+          collectedAt: `${getTodayISO()} 08:52`,
+          reportedAt: `${getTodayISO()} 09:20`,
+          readings: [
+            { parameter: 'Hemoglobin (Hb)', value: '14.2', unit: 'g/dL', normalRange: '13.5–17.5', flag: 'Normal' },
+            { parameter: 'WBC Count', value: '11.8', unit: '×10⁹/L', normalRange: '4.5–11.0', flag: 'High' },
+            { parameter: 'Fasting Glucose', value: '5.4', unit: 'mmol/L', normalRange: '3.9–5.6', flag: 'Normal' },
+          ],
+          labNotes: 'Mild leukocytosis consistent with acute apical abscess #36.',
+        },
+        {
+          id: 'lab-102',
+          patientId: SEED_PATIENTS[1]?.id ?? SEED_PATIENTS[0].id,
+          orderedBy: 'Maj. Dr. Tashi',
+          department: 'Oral Surgery (OMFS)',
+          tests: ['Coagulation Profile (PT/INR)', 'Renal Function (RFT)'],
+          sampleId: 'SMP-2602',
+          sampleType: 'Serum',
+          priority: 'Routine',
+          status: 'ordered',
+          orderedAt: `${getTodayISO()} 09:35`,
+          readings: [],
+        },
+      ],
+      followUps: [
+        {
+          id: 'fu-1',
+          patientId: SEED_PATIENTS[0].id,
+          date: `${getTodayISO()} 09:05`,
+          painScore: 3,
+          feeling: 'Better',
+          note: 'Swelling reduced after first 2 doses of Amoxicillin; mild tenderness on biting only.',
+        },
+      ],
 
       setThemeMode: (mode) => set({ themeMode: mode }),
       setActiveSpecialist: (officerName) =>
@@ -315,6 +472,8 @@ export const useDentalStore = create<DentalState>()((set) => ({
               ? 'portal'
               : role === 'pharmacy'
               ? 'pharmacy'
+              : role === 'lab'
+              ? 'lab'
               : role === 'superadmin'
               ? 'admin'
               : role === 'nurse'
@@ -1012,6 +1171,137 @@ export const useDentalStore = create<DentalState>()((set) => ({
         set((s) => ({
           patients: s.patients.map((p) =>
             p.id === patientId && p.ortho ? { ...p, ortho: { ...p.ortho, facial } } : p
+          ),
+        })),
+
+      setActiveHospital: (hospitalId) => set({ activeHospitalId: hospitalId }),
+
+      addHospitalTenant: (tenant) =>
+        set((s) => ({
+          hospitals: [{ ...tenant, id: makeId('hosp') }, ...s.hospitals],
+        })),
+
+      addBranchToTenant: (hospitalId, branchName) =>
+        set((s) => ({
+          hospitals: s.hospitals.map((h) =>
+            h.id === hospitalId && !h.branches.includes(branchName)
+              ? { ...h, branches: [...h.branches, branchName] }
+              : h
+          ),
+        })),
+
+      addDepartmentConfig: (dept) =>
+        set((s) => ({
+          departments: [{ ...dept, id: makeId('dept') }, ...s.departments],
+        })),
+
+      createStaffAccount: (account) =>
+        set((s) => ({
+          staffAccounts: [{ ...account, id: makeId('acc') }, ...s.staffAccounts],
+          staff:
+            account.role === 'doctor' || account.role === 'nurse' || account.role === 'pharmacy'
+              ? [
+                  {
+                    id: makeId('stf'),
+                    name: account.name,
+                    role: account.role,
+                    specialty: account.specializedDept,
+                    onDuty: account.onDuty,
+                    patientsTreated: 0,
+                    proceduresLogged: 0,
+                    callsScheduled: 0,
+                    rating: 5.0,
+                  },
+                  ...s.staff,
+                ]
+              : s.staff,
+        })),
+
+      orderLabTests: ({ patientId, orderedBy, department, tests, sampleType, priority }) => {
+        const sampleId = `SMP-${String(Math.floor(1000 + Math.random() * 9000))}`;
+        const newOrder: LabOrder = {
+          id: makeId('lab'),
+          patientId,
+          orderedBy,
+          department,
+          tests,
+          sampleId,
+          sampleType,
+          priority,
+          status: 'ordered',
+          orderedAt: nowFormatted(),
+          readings: [],
+        };
+        set((s) => ({ labOrders: [newOrder, ...s.labOrders] }));
+        return sampleId;
+      },
+
+      collectLabSample: (orderId) =>
+        set((s) => ({
+          labOrders: s.labOrders.map((o) =>
+            o.id === orderId ? { ...o, status: 'sample-collected', collectedAt: nowFormatted() } : o
+          ),
+        })),
+
+      submitLabResults: (orderId, readings, labNotes) =>
+        set((s) => ({
+          labOrders: s.labOrders.map((o) =>
+            o.id === orderId
+              ? {
+                  ...o,
+                  status: 'results-entered',
+                  reportedAt: nowFormatted(),
+                  readings,
+                  labNotes,
+                }
+              : o
+          ),
+        })),
+
+      verifyLabAndSendToPharmacy: (orderId, doctorNotes, rx) =>
+        set((s) => {
+          const order = s.labOrders.find((o) => o.id === orderId);
+          return {
+            labOrders: s.labOrders.map((o) =>
+              o.id === orderId
+                ? {
+                    ...o,
+                    status: 'doctor-verified',
+                    verifiedAt: nowFormatted(),
+                    doctorNotes,
+                    sentToPharmacy: Boolean(rx),
+                  }
+                : o
+            ),
+            patients:
+              order && rx
+                ? s.patients.map((p) =>
+                    p.id === order.patientId
+                      ? {
+                          ...p,
+                          prescriptions: [
+                            { ...rx, id: makeId('rx'), patientId: p.id, date: getTodayISO() },
+                            ...p.prescriptions,
+                          ],
+                        }
+                      : p
+                  )
+                : s.patients,
+          };
+        }),
+
+      submitPatientFollowUp: (entry) =>
+        set((s) => ({
+          followUps: [
+            { ...entry, id: makeId('fu'), date: nowFormatted() },
+            ...s.followUps,
+          ],
+        })),
+
+      markFollowUpReviewed: (followUpId, reviewer) =>
+        set((s) => ({
+          followUps: s.followUps.map((f) =>
+            f.id === followUpId ? { ...f, reviewedBy: reviewer } : f
           ),
         })),
 

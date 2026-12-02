@@ -6,6 +6,7 @@ import {
   Camera,
   ClipboardPlus,
   FileText,
+  FlaskConical,
   LayoutDashboard,
   Package,
   Pill,
@@ -145,6 +146,14 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         badge: 'Route',
         icon: Stethoscope,
         run: () => setActiveTab('clinic'),
+      },
+      {
+        id: 'nav-lab',
+        title: 'Go to Laboratory & Sample Stickers',
+        subtitle: 'Digital lab orders, sample stickers & readings',
+        badge: 'Route',
+        icon: FlaskConical,
+        run: () => setActiveTab('lab'),
       },
       {
         id: 'nav-pharmacy',

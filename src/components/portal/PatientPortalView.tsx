@@ -70,6 +70,8 @@ export const PatientPortalView: React.FC = () => {
   const setActivePatient = useDentalStore((s) => s.setActivePatient);
   const checkInViaQr = useDentalStore((s) => s.checkInViaQr);
   const addAppointment = useDentalStore((s) => s.addAppointment);
+  const labOrders = useDentalStore((s) => s.labOrders);
+  const submitPatientFollowUp = useDentalStore((s) => s.submitPatientFollowUp);
 
   const [portalTab, setPortalTab] = useState<PortalTab>('overview');
   const [cidInput, setCidInput] = useState('');
@@ -91,6 +93,9 @@ export const PatientPortalView: React.FC = () => {
   });
   const [logVitalOpen, setLogVitalOpen] = useState(false);
   const [takenDoseIds, setTakenDoseIds] = useState<Record<string, boolean>>({});
+  const [fuFeeling, setFuFeeling] = useState<'Better' | 'Same' | 'Worse'>('Better');
+  const [fuPain, setFuPain] = useState(2);
+  const [fuNote, setFuNote] = useState('');
 
   const patient = useMemo(() => {
     const q = cidInput.trim().toLowerCase();
@@ -776,6 +781,65 @@ export const PatientPortalView: React.FC = () => {
                 </p>
               ))}
             </div>
+
+            {/* Post-Med Async Recovery Check-In (Eliminates unnecessary follow-up door queue) */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!fuNote.trim()) return;
+                submitPatientFollowUp({
+                  patientId: patient.id,
+                  painScore: fuPain,
+                  feeling: fuFeeling,
+                  note: fuNote.trim(),
+                });
+                setFuNote('');
+                setToast('Recovery update sent directly to your Doctor — no need to wait in queue unless called.');
+                setTimeout(() => setToast(null), 3200);
+              }}
+              className="pt-3 mt-2 border-t border-[var(--os-line)] space-y-2"
+            >
+              <p className="text-xs font-extrabold text-[var(--os-ink)]">
+                Post-Med Recovery Update (Send to Doctor Remotely)
+              </p>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <select
+                  value={fuFeeling}
+                  onChange={(e) => setFuFeeling(e.target.value as 'Better' | 'Same' | 'Worse')}
+                  className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)]"
+                >
+                  <option value="Better">Feeling Better</option>
+                  <option value="Same">About the Same</option>
+                  <option value="Worse">Feeling Worse</option>
+                </select>
+                <input
+                  type="number"
+                  min={0}
+                  max={10}
+                  value={fuPain}
+                  onChange={(e) => setFuPain(Number(e.target.value))}
+                  placeholder="Pain 0-10"
+                  className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)]"
+                />
+              </div>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  required
+                  value={fuNote}
+                  onChange={(e) => setFuNote(e.target.value)}
+                  placeholder="How do you feel after taking your medicines?"
+                  className="flex-1 px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs"
+                />
+                <button
+                  type="submit"
+                  style={{ background: '#2f3e34', color: '#ffffff' }}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0"
+                >
+                  Send Update
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
@@ -786,29 +850,53 @@ export const PatientPortalView: React.FC = () => {
           <div className="p-4 rounded-2xl glass-card space-y-2.5">
             <p className="text-xs font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
               <FlaskConical className="w-4 h-4 text-[#1e3a5f]" />
-              Whole-Body Lab Results
+              Live Digital Lab Reports (Doctor-Verified)
             </p>
             <div className="space-y-2">
-              {[
-                { test: 'Full Blood Count (CBC)', ref: 'L-5512', result: 'Hb 14.2 g/dL · WBC 6.4', status: 'All normal', tone: 'bg-[#dcfce7] text-[#166534]' },
-                { test: 'Fasting Blood Glucose', ref: 'L-5518', result: '5.3 mmol/L (95 mg/dL)', status: 'In range', tone: 'bg-[#dcfce7] text-[#166534]' },
-                { test: 'Kidney & Electrolytes', ref: 'L-5519', result: 'eGFR >90 · Cr 0.9 mg/dL', status: 'Reviewed', tone: 'bg-[#e0f2fe] text-[#075985]' },
-              ].map((lab) => (
-                <div
-                  key={lab.ref}
-                  className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex items-center justify-between gap-2"
-                >
-                  <div>
-                    <p className="text-xs font-bold text-[var(--os-ink)]">{lab.test}</p>
-                    <p className="text-[10px] text-[var(--os-ink-soft)]">
-                      {lab.ref} · {lab.result}
-                    </p>
-                  </div>
-                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${lab.tone}`}>
-                    {lab.status}
-                  </span>
-                </div>
-              ))}
+              {labOrders.filter((o) => o.patientId === patient.id).length === 0 ? (
+                <p className="text-[11px] text-[var(--os-ink-soft)]">No lab orders on file.</p>
+              ) : (
+                labOrders
+                  .filter((o) => o.patientId === patient.id)
+                  .map((ord) => (
+                    <div
+                      key={ord.id}
+                      className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--os-ink)]">
+                          {ord.sampleId} · {ord.tests.join(', ')}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
+                            ord.status === 'doctor-verified'
+                              ? 'bg-[#dcfce7] text-[#166534]'
+                              : 'bg-[#fef3c7] text-[#92400e]'
+                          }`}
+                        >
+                          {ord.status.replace('-', ' ')}
+                        </span>
+                      </div>
+                      {ord.readings.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {ord.readings.map((r) => (
+                            <span
+                              key={r.parameter}
+                              className="px-1.5 py-0.5 rounded bg-white border border-[var(--os-line)] text-[10px]"
+                            >
+                              {r.parameter}: <strong>{r.value}</strong> {r.unit} ({r.flag})
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {ord.doctorNotes && (
+                        <p className="text-[10px] text-[#166534] font-semibold">
+                          Doctor Note: {ord.doctorNotes}
+                        </p>
+                      )}
+                    </div>
+                  ))
+              )}
             </div>
           </div>
 

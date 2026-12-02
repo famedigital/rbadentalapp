@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Camera,
   ClipboardPlus,
+  FlaskConical,
   LayoutDashboard,
   Monitor,
   Moon,
@@ -47,13 +48,19 @@ const ROLE_TABS: Record<
     { id: 'chart', label: '3D Chart', icon: Box },
     { id: 'patients', label: 'Patients', icon: Users },
     { id: 'clinic', label: 'Depts', icon: Stethoscope },
+    { id: 'lab', label: 'Lab', icon: FlaskConical },
   ],
   nurse: [
     { id: 'schedule', label: 'Schedule', icon: CalendarDays },
     { id: 'patients', label: 'Patients', icon: Users },
     { id: 'chart', label: '3D Chart', icon: Box },
+    { id: 'lab', label: 'Lab', icon: FlaskConical },
     { id: 'dashboard', label: 'Today', icon: LayoutDashboard },
     { id: 'clinic', label: 'Depts', icon: Stethoscope },
+  ],
+  lab: [
+    { id: 'lab', label: 'Lab Queue', icon: FlaskConical },
+    { id: 'patients', label: 'Patients', icon: Users },
   ],
   pharmacy: [
     { id: 'pharmacy', label: 'Pharmacy', icon: Pill },
@@ -66,7 +73,7 @@ const ROLE_TABS: Record<
   superadmin: [
     { id: 'admin', label: 'Admin', icon: Shield },
     { id: 'dashboard', label: 'Today', icon: LayoutDashboard },
-    { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+    { id: 'lab', label: 'Lab', icon: FlaskConical },
     { id: 'patients', label: 'Patients', icon: Users },
     { id: 'pharmacy', label: 'Pharmacy', icon: Pill },
   ],
@@ -75,6 +82,7 @@ const ROLE_TABS: Record<
 const ROLE_OPTIONS: Array<{ id: UserRole; label: string }> = [
   { id: 'doctor', label: 'Doctor' },
   { id: 'nurse', label: 'Nurse' },
+  { id: 'lab', label: 'Lab Tech' },
   { id: 'patient', label: 'Patient' },
   { id: 'pharmacy', label: 'Pharmacy' },
   { id: 'superadmin', label: 'SuperAdmin' },

@@ -21,6 +21,7 @@ const STAFF_DEPARTMENTS: DentalDepartment[] = [
 const ROLE_LABELS: Record<UserRole, string> = {
   doctor: 'Doctor / Clinician',
   nurse: 'Chairside Nurse',
+  lab: 'Lab Technician',
   pharmacy: 'Pharmacist',
   patient: 'Patient Portal',
   superadmin: 'Hospital SuperAdmin',

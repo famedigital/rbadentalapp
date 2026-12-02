@@ -19,11 +19,12 @@ export type AppTab =
   | 'chart'
   | 'patients'
   | 'clinic'
+  | 'lab'
   | 'pharmacy'
   | 'admin'
   | 'portal';
 
-export type UserRole = 'doctor' | 'nurse' | 'patient' | 'pharmacy' | 'superadmin';
+export type UserRole = 'doctor' | 'nurse' | 'lab' | 'patient' | 'pharmacy' | 'superadmin';
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export type ReadinessClass = 'Class 1' | 'Class 2' | 'Class 3' | 'Class 4';
@@ -393,6 +394,73 @@ export interface DoorQrLocation {
   department: string;
   code: string;
   scansToday: number;
+}
+
+export interface HospitalTenant {
+  id: string;
+  name: string;
+  code: string;
+  city: string;
+  branches: string[];
+}
+
+export interface DepartmentConfig {
+  id: string;
+  name: string;
+  motherDept: string;
+  category: 'Clinical' | 'Lab' | 'Pharmacy' | 'Admin';
+  active: boolean;
+}
+
+export interface StaffAccount {
+  id: string;
+  name: string;
+  role: UserRole;
+  loginEmail: string;
+  loginPin: string;
+  motherDept: string;
+  specializedDept: string;
+  hospitalId: string;
+  branchName: string;
+  onDuty: boolean;
+}
+
+export interface LabReading {
+  parameter: string;
+  value: string;
+  unit: string;
+  normalRange: string;
+  flag: 'Normal' | 'High' | 'Low' | 'Critical';
+}
+
+export interface LabOrder {
+  id: string;
+  patientId: string;
+  orderedBy: string;
+  department: string;
+  tests: string[];
+  sampleId: string;
+  sampleType: 'Whole Blood (EDTA)' | 'Serum' | 'Urine' | 'Swab' | 'Saliva / Tissue';
+  priority: 'Routine' | 'Urgent';
+  status: 'ordered' | 'sample-collected' | 'results-entered' | 'doctor-verified';
+  orderedAt: string;
+  collectedAt?: string;
+  reportedAt?: string;
+  verifiedAt?: string;
+  readings: LabReading[];
+  labNotes?: string;
+  doctorNotes?: string;
+  sentToPharmacy?: boolean;
+}
+
+export interface PatientFollowUp {
+  id: string;
+  patientId: string;
+  date: string;
+  painScore: number;
+  feeling: 'Better' | 'Same' | 'Worse';
+  note: string;
+  reviewedBy?: string;
 }
 
 export interface ToothMetadata {

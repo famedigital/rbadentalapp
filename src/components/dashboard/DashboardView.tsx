@@ -50,6 +50,11 @@ export const DashboardView: React.FC = () => {
   const currentRole = useDentalStore((s) => s.currentRole);
   const selectedDepartment = useDentalStore((s) => s.selectedDepartment);
   const setClinicTool = useDentalStore((s) => s.setClinicTool);
+  const labOrders = useDentalStore((s) => s.labOrders);
+  const followUps = useDentalStore((s) => s.followUps);
+  const activeSpecialist = useDentalStore((s) => s.activeSpecialist);
+  const verifyLabAndSendToPharmacy = useDentalStore((s) => s.verifyLabAndSendToPharmacy);
+  const markFollowUpReviewed = useDentalStore((s) => s.markFollowUpReviewed);
 
   const [modalPatientId, setModalPatientId] = useState<string | null>(null);
   const [dashMode, setDashMode] = useState<'today' | 'specialty' | 'outcomes'>('today');
@@ -589,6 +594,141 @@ export const DashboardView: React.FC = () => {
               </p>
             )}
           </div>
+        </section>
+      </div>
+
+      {/* Async 1:80 Review Queue: Lab Reports & Post-Med Patient Updates (Zero Door Queue!) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <section className="p-3.5 rounded-2xl glass-card space-y-2">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-extrabold text-[var(--os-ink)]">
+              Async Lab Reports Ready for Doctor Verification ({labOrders.filter((o) => o.status === 'results-entered').length})
+            </h3>
+            <button
+              type="button"
+              onClick={() => setActiveTab('lab')}
+              className="text-[10px] font-bold text-[#1e3a5f] underline cursor-pointer"
+            >
+              Open Lab Dept →
+            </button>
+          </div>
+          {labOrders.filter((o) => o.status === 'results-entered').length === 0 ? (
+            <p className="text-[11px] text-[var(--os-ink-soft)]">All submitted lab reports verified.</p>
+          ) : (
+            labOrders
+              .filter((o) => o.status === 'results-entered')
+              .map((ord) => {
+                const pat = patients.find((p) => p.id === ord.patientId);
+                return (
+                  <div
+                    key={ord.id}
+                    className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[var(--os-ink)]">
+                        {ord.sampleId} · {pat ? `${pat.rank} ${pat.name}` : 'Patient'}
+                      </span>
+                      <span className="text-[10px] font-mono text-[#3730a3]">{ord.tests.join(', ')}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {ord.readings.map((r) => (
+                        <span
+                          key={r.parameter}
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                            r.flag === 'Normal' ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fee2e2] text-[#991b1b]'
+                          }`}
+                        >
+                          {r.parameter}: {r.value} {r.unit} ({r.flag})
+                        </span>
+                      ))}
+                    </div>
+                    {ord.labNotes && <p className="text-[10px] text-[var(--os-ink-soft)]">{ord.labNotes}</p>}
+                    <div className="flex gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          verifyLabAndSendToPharmacy(
+                            ord.id,
+                            'Verified asynchronously — cleared for Rx pickup without repeat OPD queue.',
+                            {
+                              medication: 'Amoxicillin 500mg + Ibuprofen 400mg',
+                              dosage: '1 Cap + 1 Tab',
+                              frequency: 'TID after meals',
+                              duration: '5 Days',
+                              instructions: 'Auto-pushed after Lab Report verification. Pick up directly at Pharmacy.',
+                              prescriber: activeSpecialist,
+                            }
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-[#166534] text-white text-[10px] font-bold cursor-pointer"
+                      >
+                        ✓ Verify &amp; Push Rx to Patient + Pharmacy
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          verifyLabAndSendToPharmacy(ord.id, 'Verified normal — no new Rx required.')
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-[10px] font-bold cursor-pointer"
+                      >
+                        Verify Only
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+          )}
+        </section>
+
+        <section className="p-3.5 rounded-2xl glass-card space-y-2">
+          <h3 className="text-xs font-extrabold text-[var(--os-ink)]">
+            Patient Post-Med Remote Updates ({followUps.filter((f) => !f.reviewedBy).length} unreviewed)
+          </h3>
+          {followUps.length === 0 ? (
+            <p className="text-[11px] text-[var(--os-ink-soft)]">No remote patient updates yet.</p>
+          ) : (
+            followUps.slice(0, 3).map((fu) => {
+              const pat = patients.find((p) => p.id === fu.patientId);
+              return (
+                <div
+                  key={fu.id}
+                  className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex items-start justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[var(--os-ink)]">
+                      {pat ? `${pat.rank} ${pat.name}` : 'Patient'} ·{' '}
+                      <span
+                        className={
+                          fu.feeling === 'Better'
+                            ? 'text-[#166534]'
+                            : fu.feeling === 'Worse'
+                            ? 'text-[#991b1b]'
+                            : 'text-[#92400e]'
+                        }
+                      >
+                        {fu.feeling} (Pain {fu.painScore}/10)
+                      </span>
+                    </p>
+                    <p className="text-[11px] text-[var(--os-ink-2)]">{fu.note}</p>
+                    <p className="text-[9px] font-mono text-[var(--os-ink-soft)]">{fu.date}</p>
+                  </div>
+                  {fu.reviewedBy ? (
+                    <span className="px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#166534] text-[9px] font-bold shrink-0">
+                      ✓ Reviewed
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => markFollowUpReviewed(fu.id, activeSpecialist)}
+                      className="px-2.5 py-1 rounded-lg bg-[#1b1a18] text-white text-[10px] font-bold shrink-0 cursor-pointer"
+                    >
+                      Mark Reviewed
+                    </button>
+                  )}
+                </div>
+              );
+            })
+          )}
         </section>
       </div>
 

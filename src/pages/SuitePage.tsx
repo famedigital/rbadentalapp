@@ -5,6 +5,7 @@ import { PatientsView } from '../components/patients/PatientsView';
 import { ClinicToolsView } from '../components/clinic/ClinicToolsView';
 import { DashboardView } from '../components/dashboard/DashboardView';
 import { PharmacyView } from '../components/pharmacy/PharmacyView';
+import { LabView } from '../components/lab/LabView';
 import { SuperAdminView } from '../components/admin/SuperAdminView';
 import { PatientPortalView } from '../components/portal/PatientPortalView';
 import { PhotoCaptureSheet } from '../components/photos/PhotoCaptureSheet';
@@ -40,6 +41,11 @@ export function SuitePage() {
       {activeTab === 'clinic' && (
         <div className="h-full min-h-0 os-enter">
           <ClinicToolsView />
+        </div>
+      )}
+      {activeTab === 'lab' && (
+        <div className="h-full min-h-0 os-enter">
+          <LabView />
         </div>
       )}
       {activeTab === 'pharmacy' && (
