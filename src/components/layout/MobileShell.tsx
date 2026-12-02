@@ -2,6 +2,7 @@ import React from 'react';
 import {
   AlertTriangle,
   Box,
+  Building2,
   CalendarDays,
   Camera,
   ClipboardPlus,
@@ -18,7 +19,19 @@ import {
 import { useDentalStore } from '../../store/useDentalStore';
 import { AccountMenu } from '../clinical/AccountMenu';
 import { GlobalSearchBar } from '../clinical/GlobalSearchBar';
-import type { AppTab, ThemeMode, UserRole } from '../../types/dental';
+import type { AppTab, DentalDepartment, ThemeMode, UserRole } from '../../types/dental';
+
+const DOCTOR_DEPARTMENTS: DentalDepartment[] = [
+  'Endodontics',
+  'Oral Surgery (OMFS)',
+  'Prosthodontics',
+  'Implantology',
+  'Periodontics',
+  'Pediatric & Family',
+  'Restorative',
+  'Oral Radiology',
+  'Military Readiness',
+];
 
 interface MobileShellProps {
   children: React.ReactNode;
@@ -79,6 +92,8 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
   const appointments = useDentalStore((s) => s.appointments);
   const openPhotoSheet = useDentalStore((s) => s.openPhotoSheet);
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
+  const selectedDepartment = useDentalStore((s) => s.selectedDepartment);
+  const setClinicTool = useDentalStore((s) => s.setClinicTool);
 
   const visibleTabs = ROLE_TABS[currentRole] ?? ROLE_TABS.doctor;
 
@@ -232,6 +247,29 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
             <GlobalSearchBar />
 
             <div className="flex items-center gap-1.5 min-w-0 justify-end">
+              {(currentRole === 'doctor' || currentRole === 'nurse') && (
+                <div
+                  className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--os-panel)] border border-[var(--os-line)] shadow-[var(--os-shadow)] shrink-0"
+                  title="Active Department"
+                >
+                  <Building2 className="w-3.5 h-3.5 text-[var(--os-coral)] shrink-0" />
+                  <select
+                    aria-label="Active Department"
+                    value={selectedDepartment}
+                    onChange={(e) => {
+                      const dept = e.target.value as DentalDepartment;
+                      setClinicTool('departments', dept);
+                    }}
+                    className="bg-transparent border-0 p-0 text-[11px] font-bold text-[var(--os-ink)] focus:outline-none cursor-pointer max-w-[130px] truncate"
+                  >
+                    {DOCTOR_DEPARTMENTS.map((dept) => (
+                      <option key={dept} value={dept}>
+                        {dept}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               {(currentRole === 'doctor' || currentRole === 'nurse') && (
                 <button
                   type="button"

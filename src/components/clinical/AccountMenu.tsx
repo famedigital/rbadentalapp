@@ -4,7 +4,19 @@ import { Camera, Check, Edit3, LogOut, Monitor, Moon, Phone, Settings, Sun, User
 import { useDentalStore } from '../../store/useDentalStore';
 import { useSessionStore } from '../../store/useSessionStore';
 import { BottomSheet } from '../layout/BottomSheet';
-import type { ThemeMode, UserRole } from '../../types/dental';
+import type { DentalDepartment, ThemeMode, UserRole } from '../../types/dental';
+
+const STAFF_DEPARTMENTS: DentalDepartment[] = [
+  'Endodontics',
+  'Oral Surgery (OMFS)',
+  'Prosthodontics',
+  'Implantology',
+  'Periodontics',
+  'Pediatric & Family',
+  'Restorative',
+  'Oral Radiology',
+  'Military Readiness',
+];
 
 const ROLE_LABELS: Record<UserRole, string> = {
   doctor: 'Doctor / Clinician',
@@ -25,6 +37,8 @@ export const AccountMenu: React.FC = () => {
   const setThemeMode = useDentalStore((s) => s.setThemeMode);
   const numberingSystem = useDentalStore((s) => s.numberingSystem);
   const toggleNumberingSystem = useDentalStore((s) => s.toggleNumberingSystem);
+  const selectedDepartment = useDentalStore((s) => s.selectedDepartment);
+  const setClinicTool = useDentalStore((s) => s.setClinicTool);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -146,14 +160,14 @@ export const AccountMenu: React.FC = () => {
               }}
               className="w-full px-2.5 py-2 rounded-xl hover:bg-[var(--os-card-2)] text-left text-xs font-semibold text-[var(--os-ink)] flex items-center gap-2 cursor-pointer transition"
             >
-              <Settings className="w-3.5 h-3.5 text-amber-300" />
+              <Settings className="w-3.5 h-3.5 text-[#92400e]" />
               Settings &amp; Preferences
             </button>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full px-2.5 py-2 rounded-xl hover:bg-rose-500/15 text-left text-xs font-bold text-rose-300 flex items-center gap-2 cursor-pointer transition"
+              className="w-full px-2.5 py-2 rounded-xl hover:bg-[#fee2e2] text-left text-xs font-bold text-[#991b1b] flex items-center gap-2 cursor-pointer transition"
             >
               <LogOut className="w-3.5 h-3.5" />
               Log Out / Switch User
@@ -264,6 +278,27 @@ export const AccountMenu: React.FC = () => {
                   className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
                 />
               </div>
+              {(currentRole === 'doctor' || currentRole === 'nurse') && (
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-[var(--os-ink-soft)] mb-1">
+                    Assigned Department
+                  </label>
+                  <select
+                    value={selectedDepartment}
+                    onChange={(e) => {
+                      const dept = e.target.value as DentalDepartment;
+                      setClinicTool('departments', dept);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
+                  >
+                    {STAFF_DEPARTMENTS.map((dept) => (
+                      <option key={dept} value={dept}>
+                        {dept}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <button
                 type="submit"
                 className="w-full py-2 rounded-xl gemini-btn text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"

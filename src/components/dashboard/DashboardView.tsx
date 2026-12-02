@@ -45,6 +45,8 @@ export const DashboardView: React.FC = () => {
   const openPatientInOrtho = useDentalStore((s) => s.openPatientInOrtho);
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
   const currentRole = useDentalStore((s) => s.currentRole);
+  const selectedDepartment = useDentalStore((s) => s.selectedDepartment);
+  const setClinicTool = useDentalStore((s) => s.setClinicTool);
 
   const [modalPatientId, setModalPatientId] = useState<string | null>(null);
 
@@ -109,11 +111,19 @@ export const DashboardView: React.FC = () => {
             {greetingForNow()}, {firstName}
           </h1>
           <p className="text-[12px] text-[var(--os-ink-soft)] mt-0.5 truncate">
-            {todayLabel} · {todayApts.length} visits
+            {todayLabel} · <strong className="text-[var(--os-ink)]">{selectedDepartment}</strong> · {todayApts.length} visits
             {stillToCome > 0 ? ` · ${stillToCome} still to come` : ''}
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => openPatientInDepartment(activePatient.id, selectedDepartment)}
+            className="os-btn-ghost text-[11px] !py-1.5 !px-3 inline-flex items-center gap-1"
+          >
+            <Building2 className="w-3.5 h-3.5 text-[var(--os-coral)]" />
+            {selectedDepartment}
+          </button>
           <button
             type="button"
             onClick={() => setActiveTab('patients')}
@@ -130,6 +140,32 @@ export const DashboardView: React.FC = () => {
           </button>
         </div>
       </header>
+
+      {/* Doctor / Nurse Active Department Strip */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)] shrink-0 mr-1">
+          Dept:
+        </span>
+        {QUICK_DEPTS.map((dept) => {
+          const active = selectedDepartment === dept.id;
+          return (
+            <button
+              key={dept.id}
+              type="button"
+              onClick={() => {
+                setClinicTool('departments', dept.id);
+              }}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${
+                active
+                  ? 'bg-[var(--os-ink)] text-[var(--os-btn-ink)] border-transparent shadow-sm'
+                  : 'bg-[var(--os-panel)] text-[var(--os-ink-soft)] border-[var(--os-line)] hover:text-[var(--os-ink)]'
+              }`}
+            >
+              {dept.label}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Compact KPI strip — not half the viewport */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
