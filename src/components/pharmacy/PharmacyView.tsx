@@ -317,27 +317,27 @@ export const PharmacyView: React.FC = () => {
         {/* 1. DISPENSE & STICKERS DATA TABLE + MODAL */}
         {tab === 'dispense' && (
           <div className="space-y-3">
-            {/* Vialo 4-Metric Dispensary Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div className="p-2.5 rounded-2xl bg-[#fef3c7]/65 border border-[#f59e0b]/25">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#92400e]/80">Pending Rx</p>
-                <p className="text-lg font-extrabold text-[#92400e]">
+            {/* Compact 1-line Vialo Dispensary Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <div className="px-3 py-1.5 rounded-xl bg-[#fef3c7]/75 border border-[#f59e0b]/25 flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase text-[#92400e]">Pending Rx</span>
+                <span className="text-sm font-extrabold text-[#92400e] tabular-nums">
                   {patients.reduce((s, p) => s + p.prescriptions.filter((r) => !r.dispensed).length, 0)}
-                </p>
+                </span>
               </div>
-              <div className="p-2.5 rounded-2xl bg-[#dcfce7]/75 border border-[#22c55e]/25">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#166534]/80">Dispensed</p>
-                <p className="text-lg font-extrabold text-[#166534]">
+              <div className="px-3 py-1.5 rounded-xl bg-[#dcfce7]/80 border border-[#22c55e]/25 flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase text-[#166534]">Dispensed</span>
+                <span className="text-sm font-extrabold text-[#166534] tabular-nums">
                   {patients.reduce((s, p) => s + p.prescriptions.filter((r) => r.dispensed).length, 0)}
-                </p>
+                </span>
               </div>
-              <div className="p-2.5 rounded-2xl bg-[#fee2e2]/70 border border-[#ef4444]/25">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#991b1b]/80">Low Stock</p>
-                <p className="text-lg font-extrabold text-[#991b1b]">{lowStockCount}</p>
+              <div className="px-3 py-1.5 rounded-xl bg-[#fee2e2]/75 border border-[#ef4444]/25 flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase text-[#991b1b]">Low Stock</span>
+                <span className="text-sm font-extrabold text-[#991b1b] tabular-nums">{lowStockCount}</span>
               </div>
-              <div className="p-2.5 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)]">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">Near Expiry</p>
-                <p className="text-lg font-extrabold text-[var(--os-ink)]">{nearExpiryItems.length}</p>
+              <div className="px-3 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase text-[var(--os-ink-soft)]">Near Expiry</span>
+                <span className="text-sm font-extrabold text-[var(--os-ink)] tabular-nums">{nearExpiryItems.length}</span>
               </div>
             </div>
             {/* Queue Filter Tabs + 5-Rights Verification */}

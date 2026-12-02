@@ -213,7 +213,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
 
       {/* Main column */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        <header className="relative z-40 shrink-0 px-3 lg:px-5 py-2 border-b border-[var(--os-line)] bg-[var(--os-paper)]">
+        <header className="relative z-40 shrink-0 px-3 lg:px-4 py-1.5 border-b border-[var(--os-line)] bg-[var(--os-paper)]">
           <div className="flex items-center justify-between gap-2">
             {/* Mobile-only brand — desktop rail already has the mark + nav */}
             <div className="flex items-center gap-2 min-w-0 shrink-0 lg:hidden">
@@ -306,23 +306,37 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
                 )}
               </button>
 
+              {hasAlerts && activePatient && (
+                <span
+                  title={`Allergy: ${activePatient.allergies.join(', ')} ${activePatient.systemicConditions.join(', ')}`}
+                  className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fde8e6] text-[10px] text-[var(--os-bad)] font-bold max-w-[180px] truncate shrink-0"
+                >
+                  <AlertTriangle className="w-3 h-3 shrink-0" />
+                  <span className="truncate">
+                    {activePatient.allergies[0] ?? activePatient.systemicConditions[0]}
+                  </span>
+                </span>
+              )}
+
               {activePatient && (
                 <button
                   type="button"
                   onClick={() =>
                     setActiveTab(currentRole === 'patient' ? 'portal' : 'patients')
                   }
-                  className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-full bg-[var(--os-panel)] border border-[var(--os-line)] active:scale-95 transition max-w-[140px] cursor-pointer"
+                  className={`hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--os-panel)] border active:scale-95 transition max-w-[140px] cursor-pointer ${
+                    hasAlerts ? 'border-[var(--os-bad)]/40' : 'border-[var(--os-line)]'
+                  }`}
                 >
                   <div className="w-6 h-6 rounded-full bg-[var(--os-tile-1)] flex items-center justify-center text-[10px] font-extrabold shrink-0">
                     {initials}
                   </div>
                   <div className="text-right min-w-0">
-                    <p className="text-[11px] font-semibold truncate text-[var(--os-ink)]">
+                    <p className="text-[11px] font-semibold truncate text-[var(--os-ink)] leading-tight">
                       {activePatient.rank ? `${activePatient.rank} ` : ''}
                       {activePatient.name.split(' ')[0]}
                     </p>
-                    <p className="text-[9px] text-[var(--os-ink-soft)] font-mono truncate">
+                    <p className="text-[9px] text-[var(--os-ink-soft)] font-mono truncate leading-tight">
                       CID {(activePatient.cid ?? activePatient.serviceNo).slice(-4)}
                     </p>
                   </div>
@@ -332,20 +346,6 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
               <AccountMenu />
             </div>
           </div>
-
-          {hasAlerts && activePatient && (
-            <div className="mt-1.5 inline-flex max-w-full items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fde8e6] text-[10px] text-[var(--os-bad)] font-semibold">
-              <AlertTriangle className="w-3 h-3 shrink-0" />
-              <span className="truncate">
-                {activePatient.allergies.length > 0 &&
-                  `Allergy: ${activePatient.allergies.join(', ')}`}
-                {activePatient.allergies.length > 0 &&
-                  activePatient.systemicConditions.length > 0 &&
-                  ' · '}
-                {activePatient.systemicConditions.join(', ')}
-              </span>
-            </div>
-          )}
         </header>
 
         <main className="flex-1 min-h-0 overflow-hidden relative">
