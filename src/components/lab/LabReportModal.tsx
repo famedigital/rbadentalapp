@@ -301,3 +301,101 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
     document.body
   );
 };
+
+/** Full historical-to-present lab reports list for any Patient 360 view. */
+export const PatientLabHistoryPanel: React.FC<{ patientId: string }> = ({ patientId }) => {
+  const labOrders = useDentalStore((s) => s.labOrders);
+  const currentRole = useDentalStore((s) => s.currentRole);
+  const [selectedOrder, setSelectedOrder] = useState<LabOrder | null>(null);
+
+  const patientLabs = labOrders
+    .filter((o) => o.patientId === patientId)
+    .sort((a, b) => b.orderedAt.localeCompare(a.orderedAt));
+
+  return (
+    <div className="space-y-2.5">
+      {patientLabs.length === 0 ? (
+        <p className="text-xs text-[var(--os-ink-soft)] text-center py-6">
+          No laboratory orders or historical reports on file for this patient.
+        </p>
+      ) : (
+        patientLabs.map((ord) => (
+          <div
+            key={ord.id}
+            className="p-3 rounded-2xl glass-card space-y-1.5 border-l-2 border-l-[#1e3a5f]"
+          >
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded bg-[#1e3a5f] text-white font-mono text-[10px] font-bold">
+                  {ord.sampleId}
+                </span>
+                <span className="text-xs font-extrabold text-[var(--os-ink)]">
+                  {ord.tests.join(' • ')}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
+                    ord.status === 'doctor-verified'
+                      ? 'bg-[#dcfce7] text-[#166534]'
+                      : ord.status === 'results-entered'
+                      ? 'bg-[#e0e7ff] text-[#3730a3]'
+                      : 'bg-[#fef3c7] text-[#92400e]'
+                  }`}
+                >
+                  {ord.status.replace('-', ' ')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(ord)}
+                  className="px-2.5 py-1 rounded-lg bg-[#1e3a5f] text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <FileText className="w-3 h-3" />
+                  Report / PDF
+                </button>
+              </div>
+            </div>
+
+            <p className="text-[10px] text-[var(--os-ink-soft)]">
+              Ordered: {ord.orderedAt} · {ord.orderedBy} ({ord.department}) · Sample: {ord.sampleType}
+            </p>
+
+            {ord.readings.length > 0 && (
+              <div className="flex flex-wrap gap-1 pt-0.5">
+                {ord.readings.map((r) => (
+                  <span
+                    key={r.parameter}
+                    className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold border ${
+                      r.flag === 'Normal'
+                        ? 'bg-[#dcfce7]/60 text-[#166534] border-[#22c55e]/30'
+                        : 'bg-[#fee2e2] text-[#991b1b] border-[#ef4444]/30'
+                    }`}
+                  >
+                    {r.parameter}: <strong>{r.value}</strong> {r.unit} ({r.flag})
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {ord.labNotes && (
+              <p className="text-[10px] text-[var(--os-ink-2)]">
+                <strong>Lab Findings:</strong> {ord.labNotes}
+              </p>
+            )}
+            {ord.doctorNotes && (
+              <p className="text-[10px] text-[#166534] font-semibold">
+                <strong>Doctor Verification:</strong> {ord.doctorNotes}
+              </p>
+            )}
+          </div>
+        ))
+      )}
+
+      <LabReportModal
+        order={selectedOrder}
+        onClose={() => setSelectedOrder(null)}
+        allowDoctorVerify={currentRole === 'doctor'}
+      />
+    </div>
+  );
+};

@@ -28,6 +28,7 @@ import {
   EditableToothLogCard,
 } from './ClinicalRecordEditors';
 import { MedicationsPanel } from './MedicationsPanel';
+import { PatientLabHistoryPanel } from '../lab/LabReportModal';
 
 const READINESS_BADGE: Record<ReadinessClass, string> = {
   'Class 1': 'bg-[var(--os-tile-2)] text-[var(--os-good)] border-[var(--os-good)]/35',
@@ -67,7 +68,8 @@ export const PatientsView: React.FC = () => {
     bloodGroup: 'O+',
     allergiesText: '',
   });
-  const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'media'>('overview');
+  const labOrders = useDentalStore((s) => s.labOrders);
+  const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'labs' | 'media'>('overview');
   const [zoomedSnapshot, setZoomedSnapshot] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
@@ -238,15 +240,17 @@ export const PatientsView: React.FC = () => {
       (liveDetail.photos ?? []).length + allToothPhotos.length + (liveDetail.snapshots ?? []).length;
     const totalLogs =
       allToothLogs.length + liveDetail.soapNotes.length + (liveDetail.specialtyRecords ?? []).length;
+    const patientLabsCount = labOrders.filter((o) => o.patientId === liveDetail.id).length;
 
     return (
       <div className="space-y-3.5">
         {/* Calm Segmented Tabs */}
-        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)]">
+        <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)]">
           {[
             { id: 'overview', label: 'Overview' },
             { id: 'logs', label: `Logs (${totalLogs})` },
             { id: 'rx', label: `Meds (${liveDetail.prescriptions.length})` },
+            { id: 'labs', label: `Labs (${patientLabsCount})` },
             { id: 'media', label: `Media (${totalPhotos + liveDetail.radiographs.length})` },
           ].map((t) => (
             <button
@@ -455,6 +459,9 @@ export const PatientsView: React.FC = () => {
             }
           />
         )}
+
+        {/* TAB 3B: FULL HISTORICAL TO PRESENT LAB REPORTS */}
+        {detailTab === 'labs' && <PatientLabHistoryPanel patientId={liveDetail.id} />}
 
         {/* TAB 4: MEDIA, PHOTOS, 3D SNAPSHOTS & RADIOGRAPHS */}
         {detailTab === 'media' && (

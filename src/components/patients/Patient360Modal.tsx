@@ -21,6 +21,7 @@ import {
   EditableToothLogCard,
 } from './ClinicalRecordEditors';
 import { MedicationsPanel } from './MedicationsPanel';
+import { PatientLabHistoryPanel } from '../lab/LabReportModal';
 
 const READINESS_BADGE: Record<ReadinessClass, string> = {
   'Class 1': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
@@ -53,8 +54,9 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
   const addClinicalPhoto = useDentalStore((s) => s.addClinicalPhoto);
   const updatePatient = useDentalStore((s) => s.updatePatient);
   const addPrescription = useDentalStore((s) => s.addPrescription);
+  const labOrders = useDentalStore((s) => s.labOrders);
 
-  const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'media'>('overview');
+  const [detailTab, setDetailTab] = useState<'overview' | 'logs' | 'rx' | 'labs' | 'media'>('overview');
   const [printOpen, setPrintOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -104,6 +106,7 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
     (patient.photos ?? []).length + allToothPhotos.length + (patient.snapshots ?? []).length;
   const totalLogs =
     allToothLogs.length + patient.soapNotes.length + (patient.specialtyRecords ?? []).length;
+  const patientLabsCount = labOrders.filter((o) => o.patientId === patient.id).length;
 
   return (
     <>
@@ -347,11 +350,12 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
           )}
 
           <div className="space-y-2.5">
-            <div className="grid grid-cols-4 gap-1 p-0.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)]">
+            <div className="grid grid-cols-5 gap-1 p-0.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)]">
               {[
                 { id: 'overview', label: 'Overview' },
                 { id: 'logs', label: `Logs (${totalLogs})` },
                 { id: 'rx', label: `Meds (${patient.prescriptions.length})` },
+                { id: 'labs', label: `Labs (${patientLabsCount})` },
                 { id: 'media', label: `Media (${totalPhotos + patient.radiographs.length})` },
               ].map((t) => (
                 <button
@@ -482,6 +486,8 @@ export const Patient360Modal: React.FC<Patient360ModalProps> = ({
                 }
               />
             )}
+
+            {detailTab === 'labs' && <PatientLabHistoryPanel patientId={patient.id} />}
 
             {detailTab === 'media' && (
               <div className="grid grid-cols-2 gap-2">
