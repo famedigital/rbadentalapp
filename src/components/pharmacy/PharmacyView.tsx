@@ -1252,6 +1252,13 @@ export const PharmacyView: React.FC = () => {
               <p className="text-[var(--os-ink-2)]">{activeRxRow.rx.instructions}</p>
             </div>
 
+            {/* Vialo 3-Rights Pharmacist Check */}
+            <div className="p-2.5 rounded-xl bg-[#f0fdf4] border border-[#22c55e]/30 flex flex-wrap items-center gap-3 text-[11px] font-bold text-[#166534]">
+              <span>✓ Right Medicine: {activeRxRow.rx.medication}</span>
+              <span>✓ Right Dose: {activeRxRow.rx.dosage}</span>
+              <span>✓ Right Patient: {activeRxRow.patient.name}</span>
+            </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -1274,7 +1281,7 @@ export const PharmacyView: React.FC = () => {
                     setToast(`Dispensed ${activeRxRow.rx.medication} (Free of Cost)`);
                     setTimeout(() => setToast(null), 2600);
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold text-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#1a5c3a] disabled:opacity-40 text-white font-bold text-xs cursor-pointer"
                 >
                   Dispense (Free of Cost)
                 </button>

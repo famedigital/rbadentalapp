@@ -1,13 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
+  BarChart3,
   Box,
   Building2,
   ClipboardPlus,
   Clock,
   ShieldCheck,
   Sliders,
+  Stethoscope,
   Users,
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
@@ -49,6 +52,8 @@ export const DashboardView: React.FC = () => {
   const setClinicTool = useDentalStore((s) => s.setClinicTool);
 
   const [modalPatientId, setModalPatientId] = useState<string | null>(null);
+  const [dashMode, setDashMode] = useState<'today' | 'specialty' | 'outcomes'>('today');
+  const [motherDept, setMotherDept] = useState<string>('Dental & Maxillofacial Wing');
 
   const today = getTodayISO();
   const todayLabel = useMemo(() => {
@@ -141,33 +146,236 @@ export const DashboardView: React.FC = () => {
         </div>
       </header>
 
-      {/* Doctor / Nurse Active Department Strip */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)] shrink-0 mr-1">
-          Dept:
-        </span>
-        {QUICK_DEPTS.map((dept) => {
-          const active = selectedDepartment === dept.id;
-          return (
-            <button
-              key={dept.id}
-              type="button"
-              onClick={() => {
-                setClinicTool('departments', dept.id);
-              }}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-[var(--os-ink)] text-[var(--os-btn-ink)] border-transparent shadow-sm'
-                  : 'bg-[var(--os-panel)] text-[var(--os-ink-soft)] border-[var(--os-line)] hover:text-[var(--os-ink)]'
-              }`}
-            >
-              {dept.label}
-            </button>
-          );
-        })}
+      {/* Doctor / Nurse Active Department + Mother Dept + Dashboard Mode Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <select
+            aria-label="Mother Department"
+            value={motherDept}
+            onChange={(e) => setMotherDept(e.target.value)}
+            className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[var(--os-tile-2)] text-[#1f4d3a] border border-[var(--os-line)] shrink-0 focus:outline-none cursor-pointer"
+            title="Mother Department"
+          >
+            <option value="Dental & Maxillofacial Wing">Mother: Dental &amp; OMFS Wing</option>
+            <option value="General Medical OPD">Mother: General Medical OPD</option>
+            <option value="Surgical & Implant Wing">Mother: Surgical &amp; Implant</option>
+            <option value="RBA Field Readiness">Mother: RBA Readiness</option>
+          </select>
+          <span className="text-[10px] font-bold text-[var(--os-ink-soft)] shrink-0">→</span>
+          {QUICK_DEPTS.map((dept) => {
+            const active = selectedDepartment === dept.id;
+            return (
+              <button
+                key={dept.id}
+                type="button"
+                onClick={() => {
+                  setClinicTool('departments', dept.id);
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-[var(--os-ink)] text-[var(--os-btn-ink)] border-transparent shadow-sm'
+                    : 'bg-[var(--os-panel)] text-[var(--os-ink-soft)] border-[var(--os-line)] hover:text-[var(--os-ink)]'
+                }`}
+              >
+                {dept.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1 bg-[var(--os-panel)] border border-[var(--os-line)] rounded-full p-0.5 shrink-0">
+          {[
+            { id: 'today' as const, label: 'Today', icon: Clock },
+            { id: 'specialty' as const, label: `${selectedDepartment.split(' ')[0]} Dash`, icon: Stethoscope },
+            { id: 'outcomes' as const, label: 'Outcomes', icon: BarChart3 },
+          ].map((m) => {
+            const Icon = m.icon;
+            const active = dashMode === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setDashMode(m.id)}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition ${
+                  active ? 'bg-[var(--os-ink)] text-[var(--os-btn-ink)]' : 'text-[var(--os-ink-soft)] hover:text-[var(--os-ink)]'
+                }`}
+              >
+                <Icon className="w-3 h-3" />
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Compact KPI strip — not half the viewport */}
+      {/* SPECIALIZED DEPARTMENT DASHBOARD */}
+      {dashMode === 'specialty' && (
+        <section className="space-y-3 os-page-enter">
+          <div className="p-4 rounded-2xl glass-card flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-coral)]">
+                {motherDept} → Specialized Dashboard
+              </span>
+              <h2 className="text-lg font-extrabold text-[var(--os-ink)]">{selectedDepartment} Unit</h2>
+              <p className="text-xs text-[var(--os-ink-soft)]">
+                Dedicated specialist queue, clinical records, and chairside launchpad
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openPatientInDepartment(activePatient.id, selectedDepartment)}
+              className="os-btn-primary text-xs inline-flex items-center gap-1.5"
+            >
+              <Stethoscope className="w-3.5 h-3.5" />
+              Open {selectedDepartment} Tools
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-7 p-4 rounded-2xl glass-card space-y-2.5">
+              <p className="text-xs font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
+                <Activity className="w-4 h-4 text-[var(--os-coral)]" />
+                {selectedDepartment} Active Cases
+              </p>
+              {patients
+                .filter(
+                  (p) =>
+                    (p.specialtyRecords ?? []).some((r) => r.department === selectedDepartment) ||
+                    p.id === activePatient.id
+                )
+                .map((p) => {
+                  const deptRecs = (p.specialtyRecords ?? []).filter(
+                    (r) => r.department === selectedDepartment
+                  );
+                  return (
+                    <div
+                      key={p.id}
+                      className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[var(--os-ink)] truncate">
+                          {p.rank} {p.name} · <span className="font-mono text-[10px] text-[var(--os-ink-soft)]">{p.cid}</span>
+                        </p>
+                        <p className="text-[11px] text-[var(--os-ink-soft)] truncate">
+                          {deptRecs[0]?.summary ?? `Ready for ${selectedDepartment} evaluation`}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openPatientIn3D(p.id)}
+                          className="px-2.5 py-1 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-[10px] font-bold cursor-pointer"
+                        >
+                          3D
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openPatientInDepartment(p.id, selectedDepartment)}
+                          className="px-2.5 py-1 rounded-lg bg-[var(--os-ink)] text-[var(--os-btn-ink)] text-[10px] font-bold cursor-pointer"
+                        >
+                          Open
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+
+            <div className="lg:col-span-5 p-4 rounded-2xl glass-card space-y-2.5">
+              <p className="text-xs font-extrabold text-[var(--os-ink)]">Unit Summary</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-3 rounded-xl bg-[var(--os-tile-1)]">
+                  <p className="text-[10px] font-bold uppercase text-[#6e2a17]/75">Specialty Cases</p>
+                  <p className="text-xl font-extrabold text-[#6e2a17]">
+                    {patients.reduce(
+                      (acc, p) =>
+                        acc + (p.specialtyRecords ?? []).filter((r) => r.department === selectedDepartment).length,
+                      0
+                    )}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-[var(--os-tile-2)]">
+                  <p className="text-[10px] font-bold uppercase text-[#1f4d3a]/75">Today&apos;s Queue</p>
+                  <p className="text-xl font-extrabold text-[#1f4d3a]">{todayApts.length}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => openPatientInOrtho(activePatient.id)}
+                className="w-full py-2 rounded-xl border border-[var(--os-line-2)] bg-[var(--os-card-2)] text-xs font-bold cursor-pointer"
+              >
+                Switch to Orthodontics (ABO/IOTN)
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* PACELY OUTCOMES & ANALYTICS DASHBOARD */}
+      {dashMode === 'outcomes' && (
+        <section className="space-y-3 os-page-enter pb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-7 p-4 rounded-2xl glass-card space-y-3">
+              <p className="text-xs font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
+                <BarChart3 className="w-4 h-4 text-[var(--os-coral)]" />
+                Caseload by Specialized Department (Pacely Outcomes)
+              </p>
+              <div className="space-y-2">
+                {QUICK_DEPTS.slice(0, 6).map((d, idx) => {
+                  const count = patients.reduce(
+                    (sum, p) => sum + (p.specialtyRecords ?? []).filter((r) => r.department === d.id).length,
+                    0
+                  );
+                  const pct = Math.min(100, Math.max(18, (count + (6 - idx)) * 12));
+                  return (
+                    <div key={d.id} className="space-y-1">
+                      <div className="flex justify-between text-[11px] font-semibold">
+                        <span>{d.label}</span>
+                        <span className="font-mono text-[var(--os-ink-soft)]">{count} logged</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[var(--os-card-2)] overflow-hidden">
+                        <div className="h-full rounded-full bg-[var(--os-coral)]" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 p-4 rounded-2xl glass-card space-y-2.5">
+              <p className="text-xs font-extrabold text-[var(--os-ink)]">Busiest Clinic Hours</p>
+              <div className="grid grid-cols-5 gap-1.5">
+                {['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'].map(
+                  (hr) => {
+                    const cnt = todayApts.filter((a) => a.time.startsWith(hr.slice(0, 2))).length;
+                    return (
+                      <div
+                        key={hr}
+                        className="p-2 rounded-xl text-center border border-[var(--os-line)]"
+                        style={{
+                          background:
+                            cnt >= 2
+                              ? 'rgba(217, 83, 42, 0.25)'
+                              : cnt === 1
+                                ? 'rgba(217, 83, 42, 0.12)'
+                                : 'var(--os-card-2)',
+                        }}
+                      >
+                        <p className="text-[10px] font-mono font-bold text-[var(--os-ink)]">{hr}</p>
+                        <p className="text-xs font-extrabold text-[var(--os-coral)]">{cnt}</p>
+                      </div>
+                    );
+                  }
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Compact KPI strip — Today Cockpit */}
+      {dashMode === 'today' && (
+      <>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <button
           type="button"
@@ -451,6 +659,8 @@ export const DashboardView: React.FC = () => {
           ))}
         </div>
       </section>
+      </>
+      )}
 
       <Patient360Modal
         open={Boolean(modalPatientId)}

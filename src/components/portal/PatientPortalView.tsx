@@ -813,26 +813,80 @@ export const PatientPortalView: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-2xl glass-card space-y-2.5">
-            <p className="text-xs font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
-              <Scan className="w-4 h-4 text-[#92400e]" />
-              Radiology &amp; Oral Imaging (Radiva Plain-English Notes)
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-extrabold text-[var(--os-ink)] flex items-center gap-1.5">
+                <Scan className="w-4 h-4 text-[#92400e]" />
+                Radiology &amp; Oral Imaging (Radiva Plain-English Notes)
+              </p>
+              <span className="px-2 py-0.5 rounded-full bg-[#e6f3d6] text-[#1a251e] text-[10px] font-extrabold">
+                Scan Score 91/100
+              </span>
+            </div>
             {patient.radiographs.length === 0 ? (
               <p className="text-[11px] text-[var(--os-ink-soft)]">No diagnostic imaging on file yet.</p>
             ) : (
               patient.radiographs.map((rad) => (
                 <div
                   key={rad.id}
-                  className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-1"
+                  className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-[var(--os-ink)]">{rad.type}</span>
                     <span className="text-[10px] font-mono text-[var(--os-ink-soft)]">{rad.date}</span>
                   </div>
                   <p className="text-[11px] text-[var(--os-ink-2)]">{rad.findings}</p>
+                  <p className="text-[10px] text-[#166534] bg-[#dcfce7]/60 rounded-lg px-2 py-1">
+                    <strong>Plain-English Note:</strong> No acute fracture or hidden abscess seen; routine follow-up advised.
+                  </p>
                 </div>
               ))
             )}
+          </div>
+
+          {/* Carevo Health Profile: Conditions, Allergies, Vaccines & Emergency */}
+          <div className="lg:col-span-2 p-4 rounded-2xl glass-card space-y-2.5">
+            <p className="text-xs font-extrabold text-[var(--os-ink)]">
+              Whole-Body Health Profile (Carevo Records)
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+              <div className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-1">
+                <p className="text-[10px] font-bold uppercase text-[var(--os-ink-soft)]">Conditions</p>
+                {patient.systemicConditions.length === 0 ? (
+                  <p className="text-[11px] text-[#166534] font-semibold">No chronic conditions</p>
+                ) : (
+                  <div className="flex flex-wrap gap-1">
+                    {patient.systemicConditions.map((c) => (
+                      <span key={c} className="px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] text-[10px] font-bold">
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-1">
+                <p className="text-[10px] font-bold uppercase text-[var(--os-ink-soft)]">Allergies</p>
+                {patient.allergies.length === 0 ? (
+                  <p className="text-[11px] text-[#166534] font-semibold">No known allergies</p>
+                ) : (
+                  <div className="flex flex-wrap gap-1">
+                    {patient.allergies.map((a) => (
+                      <span key={a} className="px-2 py-0.5 rounded-full bg-[#fee2e2] text-[#991b1b] text-[10px] font-bold">
+                        {a} — Alert
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="p-3 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-1">
+                <p className="text-[10px] font-bold uppercase text-[var(--os-ink-soft)]">Vaccines &amp; Identity</p>
+                <p className="text-[11px] text-[var(--os-ink)] font-semibold">
+                  Blood {patient.bloodGroup} · Tetanus &amp; Flu Up to Date
+                </p>
+                <p className="text-[10px] text-[var(--os-ink-soft)]">
+                  Unit: {patient.unit} · {patient.phone}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )}

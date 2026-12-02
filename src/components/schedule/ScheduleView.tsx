@@ -459,13 +459,21 @@ export const ScheduleView: React.FC = () => {
               {/* Hour Rows */}
               {HOURS.map((hr) => {
                 const hrPrefix = hr.slice(0, 2);
+                const isNowHour = String(new Date().getHours()).padStart(2, '0') === hrPrefix;
                 return (
                   <div
                     key={hr}
-                    className="grid grid-cols-[72px_1fr_1fr_1fr] border-b border-[var(--os-line)] min-h-[64px]"
+                    className={`grid grid-cols-[72px_1fr_1fr_1fr] border-b border-[var(--os-line)] min-h-[64px] relative ${
+                      isNowHour ? 'bg-[var(--os-coral-soft)]/35' : ''
+                    }`}
                   >
-                    <div className="p-2 text-[11px] font-mono font-semibold text-[var(--os-ink-soft)] text-center border-r border-[var(--os-line)] flex items-start justify-center">
-                      {hr}
+                    <div className="p-2 text-[11px] font-mono font-semibold text-[var(--os-ink-soft)] text-center border-r border-[var(--os-line)] flex flex-col items-center justify-start gap-1">
+                      <span>{hr}</span>
+                      {isNowHour && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-[var(--os-coral)] text-white text-[8px] font-extrabold tracking-wider">
+                          NOW
+                        </span>
+                      )}
                     </div>
                     {CHAIRS.map((ch) => {
                       const slotApts = dayAppointments.filter(
