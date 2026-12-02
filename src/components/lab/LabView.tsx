@@ -495,52 +495,65 @@ export const LabView: React.FC = () => {
 
       {/* Printable Sample Tube / Container Sticker */}
       {stickerOrder &&
-        createPortal(
-          <div className="fixed inset-0 z-[110] modal-backdrop flex items-center justify-center p-4">
-            <div className="w-full max-w-sm modal-surface rounded-3xl p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-[var(--os-ink)]">
-                  Sample Tube Sticker (58×40mm)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setStickerOrder(null)}
-                  className="p-1.5 rounded-xl hover:bg-[var(--os-card-2)] cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+        (() => {
+          const sampleStickerCard = (
+            <div className="w-full max-w-[280px] p-3 rounded-xl bg-white border-2 border-black text-black flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0 text-[11px]">
+                <p className="font-mono font-extrabold text-xs">{stickerOrder.sampleId}</p>
+                <p className="font-extrabold truncate">
+                  {stickerPatient
+                    ? `${stickerPatient.rank ? `${stickerPatient.rank} ` : ''}${stickerPatient.name}`
+                    : 'Patient'}
+                </p>
+                <p className="font-mono text-[10px]">
+                  CID: {stickerPatient?.cid ?? '—'} · {stickerOrder.sampleType}
+                </p>
+                <p className="text-[10px] font-semibold truncate">{stickerOrder.tests.join(', ')}</p>
+                <p className="text-[9px] text-neutral-600">{stickerOrder.orderedAt}</p>
               </div>
-
-              <div className="p-3 rounded-2xl bg-white border-2 border-dashed border-[#1b1a18]/30 text-[#1b1a18] flex items-center justify-between gap-3">
-                <div className="space-y-0.5 min-w-0 text-[11px]">
-                  <p className="font-mono font-extrabold text-xs">{stickerOrder.sampleId}</p>
-                  <p className="font-extrabold truncate">
-                    {stickerPatient ? `${stickerPatient.rank ? `${stickerPatient.rank} ` : ''}${stickerPatient.name}` : 'Patient'}
-                  </p>
-                  <p className="font-mono text-[10px]">
-                    CID: {stickerPatient?.cid ?? '—'} · {stickerOrder.sampleType}
-                  </p>
-                  <p className="text-[10px] font-semibold truncate">{stickerOrder.tests.join(', ')}</p>
-                  <p className="text-[9px] text-[#67635b]">{stickerOrder.orderedAt}</p>
-                </div>
-                <QRCodeSVG
-                  value={`RBA-LAB|${stickerOrder.sampleId}|${stickerPatient?.cid ?? ''}|${stickerOrder.tests.join(',')}`}
-                  size={64}
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="w-full py-2.5 rounded-xl bg-[#1e3a5f] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Printer className="w-4 h-4" />
-                Print Sample Sticker
-              </button>
+              <QRCodeSVG
+                value={`RBA-LAB|${stickerOrder.sampleId}|${stickerPatient?.cid ?? ''}|${stickerOrder.tests.join(',')}`}
+                size={64}
+              />
             </div>
-          </div>,
-          document.body
-        )}
+          );
+
+          return createPortal(
+            <>
+              <div className="fixed inset-0 z-[110] modal-backdrop flex items-center justify-center p-4">
+                <div className="w-full max-w-sm modal-surface rounded-3xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-[var(--os-ink)]">
+                      Sample Tube Sticker (58×40mm)
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setStickerOrder(null)}
+                      className="p-1.5 rounded-xl hover:bg-[var(--os-card-2)] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex justify-center py-2 bg-[var(--os-card-2)] rounded-2xl border border-[var(--os-line)]">
+                    {sampleStickerCard}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="w-full py-2.5 rounded-xl bg-[#1e3a5f] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4" />
+                    Print Sample Sticker
+                  </button>
+                </div>
+              </div>
+              <div className="print-only-root">{sampleStickerCard}</div>
+            </>,
+            document.body
+          );
+        })()}
     </div>
   );
 };
