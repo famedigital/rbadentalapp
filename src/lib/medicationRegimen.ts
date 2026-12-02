@@ -1,5 +1,27 @@
 import type { DoseSlot, Prescription } from '../types/dental';
 
+export interface RxDraftItem {
+  id: string;
+  medication: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  instructions: string;
+  buyExternal: boolean;
+}
+
+export function createEmptyRxDraft(defaults?: Partial<RxDraftItem>): RxDraftItem {
+  return {
+    id: `rx-draft-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    medication: defaults?.medication ?? '',
+    dosage: defaults?.dosage ?? '1 Tablet',
+    frequency: defaults?.frequency ?? 'TID (After meals)',
+    duration: defaults?.duration ?? '5 Days',
+    instructions: defaults?.instructions ?? 'Complete full course.',
+    buyExternal: defaults?.buyExternal ?? false,
+  };
+}
+
 export const DOSE_SLOTS: Array<{ id: DoseSlot; label: string; defaultTime: string }> = [
   { id: 'morning', label: 'Morning', defaultTime: '08:00' },
   { id: 'midday', label: 'Midday', defaultTime: '13:00' },

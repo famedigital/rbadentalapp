@@ -2,12 +2,15 @@ import { useMemo, useState } from 'react';
 import { Check, Plus, TriangleAlert } from 'lucide-react';
 import type { DoseSlot, Patient, Prescription } from '../../types/dental';
 import { useDentalStore } from '../../store/useDentalStore';
+import { MultiRxComposer } from '../clinical/MultiRxComposer';
 import {
+  createEmptyRxDraft,
   DOSE_SLOTS,
   enrichPrescription,
   runsOutFirst,
   todayKey,
   weekAdherence,
+  type RxDraftItem,
 } from '../../lib/medicationRegimen';
 
 type MedTab = 'current' | 'schedule' | 'changes';
@@ -154,6 +157,10 @@ export function MedicationsPanel({
 }) {
   const updatePrescription = useDentalStore((s) => s.updatePrescription);
   const [tab, setTab] = useState<MedTab>('current');
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [rxItems, setRxItems] = useState<RxDraftItem[]>(() => [createEmptyRxDraft()]);
+  const addPrescription = useDentalStore((s) => s.addPrescription);
+  const activeSpecialist = useDentalStore((s) => s.activeSpecialist);
 
   const enriched = useMemo(
     () => patient.prescriptions.map(enrichPrescription),
@@ -189,17 +196,48 @@ export function MedicationsPanel({
             {patient.name} · {active.length} active · {adherence}% of this week’s doses taken
           </p>
         </div>
-        {onPrescribe && (
-          <button
-            type="button"
-            onClick={onPrescribe}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] px-4 py-2.5 text-xs font-extrabold hover:brightness-110 transition cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Prescribe
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setComposerOpen((v) => !v)}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--os-btn-solid)] text-[var(--os-btn-ink)] px-4 py-2.5 text-xs font-extrabold hover:brightness-110 transition cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          {composerOpen ? 'Close Prescribe' : 'Prescribe'}
+        </button>
       </div>
+
+      {composerOpen && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            for (const item of rxItems) {
+              if (!item.medication.trim()) continue;
+              addPrescription(patient.id, {
+                medication: item.medication.trim(),
+                dosage: item.dosage.trim(),
+                frequency: item.frequency.trim(),
+                duration: item.duration.trim(),
+                instructions: item.buyExternal
+                  ? `[BUY OUTSIDE] ${item.instructions.trim()}`
+                  : item.instructions.trim(),
+                prescriber: activeSpecialist,
+              });
+            }
+            setRxItems([createEmptyRxDraft()]);
+            setComposerOpen(false);
+            if (onPrescribe) onPrescribe();
+          }}
+          className="p-3 rounded-2xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-2.5"
+        >
+          <MultiRxComposer items={rxItems} onChange={setRxItems} />
+          <button
+            type="submit"
+            className="w-full py-2.5 rounded-xl bg-[#166534] text-white font-bold text-xs cursor-pointer"
+          >
+            Save &amp; Send {rxItems.filter((r) => r.medication.trim()).length} Medicine(s) to Patient + Pharmacy
+          </button>
+        </form>
+      )}
 
       <div className="flex gap-4 border-b border-[var(--os-line)] text-xs font-bold">
         {(

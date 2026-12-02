@@ -4,6 +4,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { CheckCircle2, FileText, Pill, Printer, X } from 'lucide-react';
 import type { LabOrder } from '../../types/dental';
 import { useDentalStore } from '../../store/useDentalStore';
+import { MultiRxComposer } from '../clinical/MultiRxComposer';
+import { createEmptyRxDraft, type RxDraftItem } from '../../lib/medicationRegimen';
 
 interface LabReportModalProps {
   order: LabOrder | null;
@@ -21,16 +23,21 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
   const activeHospitalId = useDentalStore((s) => s.activeHospitalId);
   const activeSpecialist = useDentalStore((s) => s.activeSpecialist);
   const verifyLabAndSendToPharmacy = useDentalStore((s) => s.verifyLabAndSendToPharmacy);
+  const addPrescription = useDentalStore((s) => s.addPrescription);
 
   const [doctorNotes, setDoctorNotes] = useState(
     order?.doctorNotes ?? 'Reviewed lab findings — proceed with prescribed regimen.'
   );
   const [includeRx, setIncludeRx] = useState(true);
-  const [medication, setMedication] = useState('Amoxicillin 500mg');
-  const [dosage, setDosage] = useState('1 Capsule');
-  const [frequency, setFrequency] = useState('TID (After meals)');
-  const [duration, setDuration] = useState('5 Days');
-  const [instructions, setInstructions] = useState('Complete full course. Follow up remotely if symptoms persist.');
+  const [rxItems, setRxItems] = useState<RxDraftItem[]>(() => [
+    createEmptyRxDraft({
+      medication: 'Amoxicillin 500mg',
+      dosage: '1 Capsule',
+      frequency: 'TID (After meals)',
+      duration: '5 Days',
+      instructions: 'Complete full course. Follow up remotely if symptoms persist.',
+    }),
+  ]);
   const [verifiedToast, setVerifiedToast] = useState(false);
 
   if (!order) return null;
@@ -148,20 +155,40 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
 
   const handleVerifyAndPrescribe = (e: React.FormEvent) => {
     e.preventDefault();
+    const validMeds = includeRx ? rxItems.filter((r) => r.medication.trim()) : [];
+    const firstMed = validMeds[0];
+
     verifyLabAndSendToPharmacy(
       order.id,
       doctorNotes.trim(),
-      includeRx && medication.trim()
+      firstMed
         ? {
-            medication: medication.trim(),
-            dosage: dosage.trim(),
-            frequency: frequency.trim(),
-            duration: duration.trim(),
-            instructions: instructions.trim(),
+            medication: firstMed.medication.trim(),
+            dosage: firstMed.dosage.trim(),
+            frequency: firstMed.frequency.trim(),
+            duration: firstMed.duration.trim(),
+            instructions: firstMed.buyExternal
+              ? `[BUY OUTSIDE] ${firstMed.instructions.trim()}`
+              : firstMed.instructions.trim(),
             prescriber: activeSpecialist,
           }
         : undefined
     );
+
+    // Push any additional medicines (2nd, 3rd, etc.) directly to Patient + Pharmacy
+    for (const extra of validMeds.slice(1)) {
+      addPrescription(order.patientId, {
+        medication: extra.medication.trim(),
+        dosage: extra.dosage.trim(),
+        frequency: extra.frequency.trim(),
+        duration: extra.duration.trim(),
+        instructions: extra.buyExternal
+          ? `[BUY OUTSIDE] ${extra.instructions.trim()}`
+          : extra.instructions.trim(),
+        prescriber: activeSpecialist,
+      });
+    }
+
     setVerifiedToast(true);
     setTimeout(() => {
       setVerifiedToast(false);
@@ -238,57 +265,14 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
                 className="w-full px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)]"
               />
 
-              {includeRx && (
-                <div className="space-y-2 pt-1">
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                    <input
-                      type="text"
-                      required
-                      value={medication}
-                      onChange={(e) => setMedication(e.target.value)}
-                      placeholder="Medication (e.g. Amoxicillin 500mg)"
-                      className="sm:col-span-2 px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] font-semibold"
-                    />
-                    <input
-                      type="text"
-                      value={dosage}
-                      onChange={(e) => setDosage(e.target.value)}
-                      placeholder="Dosage (1 Cap)"
-                      className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)]"
-                    />
-                    <input
-                      type="text"
-                      value={duration}
-                      onChange={(e) => setDuration(e.target.value)}
-                      placeholder="Duration (5 Days)"
-                      className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)]"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      value={frequency}
-                      onChange={(e) => setFrequency(e.target.value)}
-                      placeholder="Frequency (TID After meals)"
-                      className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)]"
-                    />
-                    <input
-                      type="text"
-                      value={instructions}
-                      onChange={(e) => setInstructions(e.target.value)}
-                      placeholder="Patient instructions"
-                      className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)]"
-                    />
-                  </div>
-                </div>
-              )}
+              {includeRx && <MultiRxComposer items={rxItems} onChange={setRxItems} />}
 
               <button
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-[#166534] text-white font-bold text-xs cursor-pointer"
               >
                 {includeRx
-                  ? '✓ Verify Report & Send Medication to Patient + Pharmacy'
+                  ? `✓ Verify Report & Send ${rxItems.filter((r) => r.medication.trim()).length} Medication(s) to Patient + Pharmacy`
                   : '✓ Verify Report & Send to Patient Portal'}
               </button>
             </form>
