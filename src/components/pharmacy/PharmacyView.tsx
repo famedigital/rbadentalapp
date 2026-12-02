@@ -6,6 +6,8 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardList,
+  LayoutGrid,
+  List,
   MessageCircle,
   Package,
   Pill,
@@ -13,6 +15,7 @@ import {
   Printer,
   Search,
   ShieldAlert,
+  ShoppingBag,
   Tag,
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
@@ -74,7 +77,12 @@ export const PharmacyView: React.FC = () => {
   const adjustPharmacyStock = useDentalStore((s) => s.adjustPharmacyStock);
   const addPharmacyItem = useDentalStore((s) => s.addPharmacyItem);
 
-  const [tab, setTab] = useState<'dispense' | 'inventory' | 'formulary' | 'audit' | 'reports'>('dispense');
+  const [tab, setTab] = useState<'dispense' | 'register' | 'inventory' | 'formulary' | 'audit' | 'reports'>('dispense');
+  const [dispenseView, setDispenseView] = useState<'table' | 'board'>('table');
+  const [rxLaneMap, setRxLaneMap] = useState<Record<string, 'received' | 'filling' | 'check'>>({});
+  const [posCart, setPosCart] = useState<
+    Array<{ id: string; name: string; qty: number; priceNu: number; batchNo?: string }>
+  >([]);
   const [rxFilter, setRxFilter] = useState<'pending' | 'dispensed' | 'all'>('all');
   const [selectedRxKey, setSelectedRxKey] = useState<string | null>(null);
   const [lookup, setLookup] = useState('');
@@ -251,7 +259,8 @@ export const PharmacyView: React.FC = () => {
           </div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             {[
-              { id: 'dispense', label: 'Dispense & Stickers', icon: Pill },
+              { id: 'dispense', label: 'Dispense & Queue', icon: Pill },
+              { id: 'register', label: 'Register POS', icon: ShoppingBag },
               {
                 id: 'inventory',
                 label: `Stock IN/OUT (${pharmacy.length})${lowStockCount > 0 ? ` • ${lowStockCount} Low` : ''}`,
@@ -359,6 +368,30 @@ export const PharmacyView: React.FC = () => {
                   </button>
                 ))}
               </div>
+              <div className="flex items-center gap-1 bg-[var(--os-panel)] border border-[var(--os-line)] rounded-xl p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setDispenseView('table')}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                    dispenseView === 'table'
+                      ? 'bg-[var(--os-pharmacy-green)] text-white'
+                      : 'text-[var(--os-ink-soft)]'
+                  }`}
+                >
+                  <List className="w-3 h-3" /> Table
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDispenseView('board')}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                    dispenseView === 'board'
+                      ? 'bg-[var(--os-pharmacy-green)] text-white'
+                      : 'text-[var(--os-ink-soft)]'
+                  }`}
+                >
+                  <LayoutGrid className="w-3 h-3" /> 4-Lane Board
+                </button>
+              </div>
 
               <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl glass-card text-[11px] text-[var(--os-ink-2)] cursor-pointer">
                 <input
@@ -373,8 +406,121 @@ export const PharmacyView: React.FC = () => {
               </label>
             </div>
 
+            {/* Vialo 4-Lane Rx Queue Board */}
+            {dispenseView === 'board' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5 os-page-enter">
+                {[
+                  { id: 'received', title: '1. Received', badge: 'bg-[#e0f2fe] text-[#075985]', cardBg: 'bg-[var(--os-panel)]' },
+                  { id: 'filling', title: '2. Filling', badge: 'bg-[#fef3c7] text-[#92400e]', cardBg: 'bg-[#fffbeb]' },
+                  { id: 'check', title: '3. Pharmacist Check', badge: 'bg-[#1b1a18] text-white', cardBg: 'bg-[var(--os-card-2)]' },
+                  { id: 'ready', title: '4. Ready / Dispensed', badge: 'bg-[#dcfce7] text-[#166534]', cardBg: 'bg-[#f0fdf4]' },
+                ].map((lane) => {
+                  const laneRows = allRxRows.filter((row) => {
+                    if (row.rx.dispensed) return lane.id === 'ready';
+                    const stage = rxLaneMap[row.key] ?? 'received';
+                    return stage === lane.id;
+                  });
+                  return (
+                    <div key={lane.id} className="p-2.5 rounded-2xl glass-card space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${lane.badge}`}>
+                          {lane.title}
+                        </span>
+                        <span className="text-[11px] font-extrabold text-[var(--os-ink-soft)] tabular-nums">
+                          {laneRows.length}
+                        </span>
+                      </div>
+                      <div className="space-y-2">
+                        {laneRows.length === 0 ? (
+                          <p className="text-[11px] text-[var(--os-ink-soft)] py-4 text-center">Empty lane</p>
+                        ) : (
+                          laneRows.map((row) => {
+                            const warnings = getWarningsForPatient(row.patient, row.rx.medication);
+                            return (
+                              <div
+                                key={row.key}
+                                onClick={() => setSelectedRxKey(row.key)}
+                                className={`p-2.5 rounded-xl border border-[var(--os-line)] ${lane.cardBg} space-y-1.5 cursor-pointer os-card-lift`}
+                              >
+                                <div className="flex items-start justify-between gap-1.5">
+                                  <p className="text-xs font-extrabold text-[var(--os-ink)] leading-snug">
+                                    {row.rx.medication}
+                                  </p>
+                                  {warnings.length > 0 && (
+                                    <span className="px-1.5 py-0.5 rounded bg-[#fee2e2] text-[#991b1b] text-[9px] font-bold shrink-0">
+                                      Alert
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[10px] text-[var(--os-ink-soft)]">
+                                  {row.patient.rank ? `${row.patient.rank} ` : ''}{row.patient.name} · {row.rx.dosage}
+                                </p>
+                                <div className="flex items-center justify-between gap-1 pt-1">
+                                  {lane.id === 'received' && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setRxLaneMap((m) => ({ ...m, [row.key]: 'filling' }));
+                                      }}
+                                      className="px-2 py-1 rounded-lg bg-[#fef3c7] text-[#92400e] text-[10px] font-bold cursor-pointer"
+                                    >
+                                      Start Filling →
+                                    </button>
+                                  )}
+                                  {lane.id === 'filling' && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setRxLaneMap((m) => ({ ...m, [row.key]: 'check' }));
+                                      }}
+                                      className="px-2 py-1 rounded-lg bg-[#1b1a18] text-white text-[10px] font-bold cursor-pointer"
+                                    >
+                                      Send to Check →
+                                    </button>
+                                  )}
+                                  {lane.id === 'check' && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (!fiveRights) return;
+                                        dispensePrescription(row.patient.id, row.rx.id, 'Hav. Sangay Dorji');
+                                        setToast(`Verified & Dispensed ${row.rx.medication} to ${row.patient.name}`);
+                                        setTimeout(() => setToast(null), 2600);
+                                      }}
+                                      className="px-2 py-1 rounded-lg bg-[#1a5c3a] text-white text-[10px] font-bold cursor-pointer"
+                                    >
+                                      ✓ Verify &amp; Dispense
+                                    </button>
+                                  )}
+                                  {lane.id === 'ready' && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        openStickerForRow(row.patient, row.rx);
+                                      }}
+                                      className="px-2 py-1 rounded-lg bg-[#dcfce7] text-[#166534] text-[10px] font-bold cursor-pointer"
+                                    >
+                                      Print Sticker
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Desktop Data Table */}
-            <div className="hidden md:block glass-card rounded-2xl overflow-hidden">
+            <div className={`${dispenseView === 'table' ? 'hidden md:block' : 'hidden'} glass-card rounded-2xl overflow-hidden`}>
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--os-line)] bg-[var(--os-card-2)] text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">
@@ -482,7 +628,7 @@ export const PharmacyView: React.FC = () => {
                                     setToast(`Dispensed ${row.rx.medication} (Free of Cost)`);
                                     setTimeout(() => setToast(null), 2600);
                                   }}
-                                  className="px-2.5 py-1.5 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold text-[10px] cursor-pointer"
+                                  className="px-2.5 py-1.5 rounded-xl bg-[#1a5c3a] disabled:opacity-40 text-white font-bold text-[10px] cursor-pointer"
                                 >
                                   Dispense
                                 </button>
@@ -498,7 +644,7 @@ export const PharmacyView: React.FC = () => {
             </div>
 
             {/* Mobile Card Rows (Tap to Open Modal) */}
-            <div className="md:hidden space-y-2">
+            <div className={`${dispenseView === 'table' ? 'md:hidden' : 'hidden'} space-y-2`}>
               {allRxRows.map((row) => (
                 <div
                   key={row.key}
@@ -544,6 +690,124 @@ export const PharmacyView: React.FC = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* 1B. VIALO COUNTER REGISTER (POS) */}
+        {tab === 'register' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 os-page-enter">
+            <div className="lg:col-span-7 space-y-3">
+              {/* Pickup Shelf */}
+              <div className="p-3.5 rounded-2xl glass-card space-y-2">
+                <p className="text-xs font-extrabold text-[#166534]">
+                  Pickup Shelf (Ready Bagged Rx)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {allRxRows.filter((r) => r.rx.dispensed).slice(0, 4).map((row) => (
+                    <button
+                      key={row.key}
+                      type="button"
+                      onClick={() =>
+                        setPosCart((prev) => [
+                          ...prev,
+                          { id: row.key, name: `${row.rx.medication} (${row.patient.name.split(' ')[0]})`, qty: 1, priceNu: 0 },
+                        ])
+                      }
+                      className="p-2.5 rounded-xl bg-[#f0fdf4] border border-[#22c55e]/30 text-left os-card-lift cursor-pointer"
+                    >
+                      <p className="text-xs font-bold text-[var(--os-ink)] truncate">{row.rx.medication}</p>
+                      <p className="text-[10px] text-[#166534] truncate">
+                        {row.patient.name} · Nu. 0 (RBA Free Issue)
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Front Store / FEFO Quick Add */}
+              <div className="p-3.5 rounded-2xl glass-card space-y-2">
+                <p className="text-xs font-extrabold text-[var(--os-ink)]">
+                  Front Store &amp; FEFO Dispensary Items
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {pharmacy.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() =>
+                        setPosCart((prev) => [
+                          ...prev,
+                          { id: `${item.id}-${Date.now()}`, name: item.name, qty: 1, priceNu: 45, batchNo: item.batchNo },
+                        ])
+                      }
+                      className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] text-left flex items-center justify-between gap-2 os-card-lift cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[var(--os-ink)] truncate">{item.name}</p>
+                        <p className="text-[10px] font-mono text-[var(--os-ink-soft)]">
+                          Batch {item.batchNo} · Exp {item.expiry} · {item.stock} left
+                        </p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-lg bg-[var(--os-pharmacy-green)] text-white text-[10px] font-bold shrink-0">
+                        + Add
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right: This Sale Basket */}
+            <div className="lg:col-span-5 p-4 rounded-2xl glass-card space-y-3 h-fit">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-extrabold text-[var(--os-ink)]">This Sale / Issue</p>
+                <span className="px-2 py-0.5 rounded-full bg-[var(--os-card-2)] text-[10px] font-bold text-[var(--os-ink-soft)]">
+                  {posCart.length} items
+                </span>
+              </div>
+              {posCart.length === 0 ? (
+                <p className="text-xs text-[var(--os-ink-soft)] py-6 text-center">
+                  Tap any Pickup Shelf Rx or Front Store item to add.
+                </p>
+              ) : (
+                <div className="space-y-1.5 max-h-60 overflow-y-auto">
+                  {posCart.map((c) => (
+                    <div
+                      key={c.id}
+                      className="p-2 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex items-center justify-between text-xs"
+                    >
+                      <span className="font-semibold text-[var(--os-ink)] truncate">{c.name}</span>
+                      <span className="font-mono font-bold text-[var(--os-ink)] shrink-0">
+                        {c.priceNu === 0 ? 'FREE' : `Nu. ${c.priceNu}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="pt-2 border-t border-[var(--os-line)] flex items-center justify-between text-sm font-extrabold">
+                <span>Total</span>
+                <span className="tabular-nums">
+                  Nu. {posCart.reduce((sum, c) => sum + c.priceNu * c.qty, 0)}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(['Gov / Free', 'Card', 'Cash'] as const).map((method) => (
+                  <button
+                    key={method}
+                    type="button"
+                    disabled={posCart.length === 0}
+                    onClick={() => {
+                      setToast(`Completed ${method} checkout (${posCart.length} items).`);
+                      setPosCart([]);
+                      setTimeout(() => setToast(null), 2600);
+                    }}
+                    className="py-2 rounded-xl bg-[var(--os-pharmacy-green)] disabled:opacity-40 text-white text-[11px] font-bold cursor-pointer"
+                  >
+                    {method}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
