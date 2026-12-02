@@ -32,6 +32,8 @@ import {
   RBA_CLINICAL_PROCEDURES,
   RBA_OFFICERS,
 } from '../../data/seedData';
+import { LabReportModal } from '../lab/LabReportModal';
+import type { LabOrder } from '../../types/dental';
 
 const PORTAL_SLOTS = [
   '08:30',
@@ -96,6 +98,7 @@ export const PatientPortalView: React.FC = () => {
   const [fuFeeling, setFuFeeling] = useState<'Better' | 'Same' | 'Worse'>('Better');
   const [fuPain, setFuPain] = useState(2);
   const [fuNote, setFuNote] = useState('');
+  const [reportOrder, setReportOrder] = useState<LabOrder | null>(null);
 
   const patient = useMemo(() => {
     const q = cidInput.trim().toLowerCase();
@@ -894,6 +897,13 @@ export const PatientPortalView: React.FC = () => {
                           Doctor Note: {ord.doctorNotes}
                         </p>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => setReportOrder(ord)}
+                        className="mt-1 px-2.5 py-1 rounded-lg bg-[#1e3a5f] text-white text-[10px] font-bold cursor-pointer"
+                      >
+                        View / Print / Save PDF
+                      </button>
                     </div>
                   ))
               )}
@@ -978,6 +988,8 @@ export const PatientPortalView: React.FC = () => {
           </div>
         </div>
       )}
+
+      <LabReportModal order={reportOrder} onClose={() => setReportOrder(null)} />
     </div>
   );
 };

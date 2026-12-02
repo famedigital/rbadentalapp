@@ -16,7 +16,8 @@ import {
 import { useDentalStore } from '../../store/useDentalStore';
 import { getTodayISO } from '../../data/seedData';
 import { Patient360Modal } from '../patients/Patient360Modal';
-import type { DentalDepartment } from '../../types/dental';
+import { LabReportModal } from '../lab/LabReportModal';
+import type { DentalDepartment, LabOrder } from '../../types/dental';
 
 const QUICK_DEPTS: Array<{ id: DentalDepartment; label: string }> = [
   { id: 'Endodontics', label: 'Endodontics' },
@@ -57,6 +58,7 @@ export const DashboardView: React.FC = () => {
   const markFollowUpReviewed = useDentalStore((s) => s.markFollowUpReviewed);
 
   const [modalPatientId, setModalPatientId] = useState<string | null>(null);
+  const [reportOrder, setReportOrder] = useState<LabOrder | null>(null);
   const [dashMode, setDashMode] = useState<'today' | 'specialty' | 'outcomes'>('today');
   const [motherDept, setMotherDept] = useState<string>('Dental & Maxillofacial Wing');
 
@@ -643,7 +645,14 @@ export const DashboardView: React.FC = () => {
                       ))}
                     </div>
                     {ord.labNotes && <p className="text-[10px] text-[var(--os-ink-soft)]">{ord.labNotes}</p>}
-                    <div className="flex gap-1.5 pt-0.5">
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setReportOrder(ord)}
+                        className="px-2.5 py-1 rounded-lg bg-[#1e3a5f] text-white text-[10px] font-bold cursor-pointer"
+                      >
+                        View Report / PDF &amp; Write Rx
+                      </button>
                       <button
                         type="button"
                         onClick={() =>
@@ -662,16 +671,7 @@ export const DashboardView: React.FC = () => {
                         }
                         className="px-2.5 py-1 rounded-lg bg-[#166534] text-white text-[10px] font-bold cursor-pointer"
                       >
-                        ✓ Verify &amp; Push Rx to Patient + Pharmacy
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          verifyLabAndSendToPharmacy(ord.id, 'Verified normal — no new Rx required.')
-                        }
-                        className="px-2.5 py-1 rounded-lg bg-[var(--os-panel)] border border-[var(--os-line)] text-[10px] font-bold cursor-pointer"
-                      >
-                        Verify Only
+                        ✓ Quick Verify &amp; Push Rx
                       </button>
                     </div>
                   </div>
@@ -767,6 +767,12 @@ export const DashboardView: React.FC = () => {
         open={Boolean(modalPatientId)}
         patientId={modalPatientId}
         onClose={() => setModalPatientId(null)}
+      />
+
+      <LabReportModal
+        order={reportOrder}
+        onClose={() => setReportOrder(null)}
+        allowDoctorVerify
       />
     </div>
   );

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   CheckCircle2,
+  FileText,
   FlaskConical,
   Plus,
   Printer,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
 import { BottomSheet } from '../layout/BottomSheet';
+import { LabReportModal } from './LabReportModal';
 import type { LabOrder, LabReading } from '../../types/dental';
 
 const LAB_TEST_CATALOG = [
@@ -78,7 +80,9 @@ export const LabView: React.FC = () => {
   const [priority, setPriority] = useState<LabOrder['priority']>('Routine');
   const [toast, setToast] = useState<string | null>(null);
 
+  const currentRole = useDentalStore((s) => s.currentRole);
   const [stickerOrder, setStickerOrder] = useState<LabOrder | null>(null);
+  const [reportOrder, setReportOrder] = useState<LabOrder | null>(null);
   const [entryOrder, setEntryOrder] = useState<LabOrder | null>(null);
   const [readings, setReadings] = useState<LabReading[]>([]);
   const [labNotes, setLabNotes] = useState('');
@@ -256,6 +260,14 @@ export const LabView: React.FC = () => {
                   >
                     <Tag className="w-3.5 h-3.5 text-[#92400e]" />
                     Sample Sticker
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReportOrder(order)}
+                    className="px-2.5 py-1.5 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-[11px] font-bold text-[#1e3a5f] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    Report / PDF
                   </button>
                   {order.status === 'ordered' && (
                     <button
@@ -554,6 +566,12 @@ export const LabView: React.FC = () => {
             document.body
           );
         })()}
+
+      <LabReportModal
+        order={reportOrder}
+        onClose={() => setReportOrder(null)}
+        allowDoctorVerify={currentRole === 'doctor'}
+      />
     </div>
   );
 };

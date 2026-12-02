@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AlertTriangle,
+  Bell,
   Box,
   Building2,
   CalendarDays,
@@ -102,6 +103,8 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
   const openQuickLog = useDentalStore((s) => s.openQuickLog);
   const selectedDepartment = useDentalStore((s) => s.selectedDepartment);
   const setClinicTool = useDentalStore((s) => s.setClinicTool);
+  const labOrders = useDentalStore((s) => s.labOrders);
+  const pendingLabReviewCount = labOrders.filter((o) => o.status === 'results-entered').length;
 
   const visibleTabs = ROLE_TABS[currentRole] ?? ROLE_TABS.doctor;
 
@@ -277,6 +280,17 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
                     ))}
                   </select>
                 </div>
+              )}
+              {(currentRole === 'doctor' || currentRole === 'nurse') && pendingLabReviewCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('dashboard')}
+                  title={`${pendingLabReviewCount} Lab Report(s) ready for Doctor review`}
+                  className="px-2 py-1 rounded-full bg-[#fef3c7] border border-[#f59e0b]/40 text-[#92400e] text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0 cursor-pointer animate-pulse"
+                >
+                  <Bell className="w-3 h-3" />
+                  <span>{pendingLabReviewCount} Lab</span>
+                </button>
               )}
               {(currentRole === 'doctor' || currentRole === 'nurse') && (
                 <button
