@@ -7,6 +7,7 @@ import type {
   AppointmentStatus,
   CephMetrics,
   ClinicalPhoto,
+  ClinicalMessage,
   ClinicalSnapshot,
   DentalDepartment,
   DentalViewMode,
@@ -86,6 +87,7 @@ interface DentalState {
   staffAccounts: StaffAccount[];
   labOrders: LabOrder[];
   followUps: PatientFollowUp[];
+  messages: ClinicalMessage[];
 
   // Actions — Role Middleware & UI
   setThemeMode: (mode: ThemeMode) => void;
@@ -276,6 +278,8 @@ interface DentalState {
   ) => void;
   submitPatientFollowUp: (entry: Omit<PatientFollowUp, 'id' | 'date'>) => void;
   markFollowUpReviewed: (followUpId: string, reviewer: string) => void;
+  sendClinicalMessage: (msg: Omit<ClinicalMessage, 'id' | 'timestamp' | 'read'>) => void;
+  markMessageRead: (messageId: string) => void;
 
   // Actions — Orthodontic Treatment & Record Keeping
   initOrthoCase: (patientId: string) => void;
@@ -469,6 +473,41 @@ export const useDentalStore = create<DentalState>()((set) => ({
           painScore: 3,
           feeling: 'Better',
           note: 'Swelling reduced after first 2 doses of Amoxicillin; mild tenderness on biting only.',
+        },
+      ],
+      messages: [
+        {
+          id: 'msg-1',
+          fromName: 'Cpl. Sonam Wangmo (Lab)',
+          fromRole: 'lab',
+          toRole: 'doctor',
+          patientId: SEED_PATIENTS[0].id,
+          subject: 'SMP-2601 Urgent CBC Ready',
+          body: 'WBC 11.8 (High) on Maj. Jigme Singye Wangchuk. Report pushed for Doctor verification.',
+          timestamp: `${getTodayISO()} 09:20`,
+          read: false,
+        },
+        {
+          id: 'msg-2',
+          fromName: 'Hav. Sangay Dorji (Pharmacy)',
+          fromRole: 'pharmacy',
+          toRole: 'doctor',
+          patientId: SEED_PATIENTS[0].id,
+          subject: 'Penicillin Allergy Check',
+          body: 'Confirmed Azithromycin 500mg alternative stocked & ready for Maj. Jigme if needed.',
+          timestamp: `${getTodayISO()} 09:25`,
+          read: false,
+        },
+        {
+          id: 'msg-3',
+          fromName: 'Maj. Dr. Karma Dorji',
+          fromRole: 'doctor',
+          toRole: 'patient',
+          patientId: SEED_PATIENTS[0].id,
+          subject: 'Lab & Rx Update',
+          body: 'Your blood test is under review. Continue warm saline rinses and post your evening pain score.',
+          timestamp: `${getTodayISO()} 09:30`,
+          read: false,
         },
       ],
 
@@ -1326,6 +1365,19 @@ export const useDentalStore = create<DentalState>()((set) => ({
           followUps: s.followUps.map((f) =>
             f.id === followUpId ? { ...f, reviewedBy: reviewer } : f
           ),
+        })),
+
+      sendClinicalMessage: (msg) =>
+        set((s) => ({
+          messages: [
+            { ...msg, id: makeId('msg'), timestamp: nowFormatted(), read: false },
+            ...s.messages,
+          ],
+        })),
+
+      markMessageRead: (messageId) =>
+        set((s) => ({
+          messages: s.messages.map((m) => (m.id === messageId ? { ...m, read: true } : m)),
         })),
 
       resetDemoData: () =>

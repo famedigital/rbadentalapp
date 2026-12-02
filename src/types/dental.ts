@@ -463,6 +463,18 @@ export interface PatientFollowUp {
   reviewedBy?: string;
 }
 
+export interface ClinicalMessage {
+  id: string;
+  fromName: string;
+  fromRole: UserRole;
+  toRole: UserRole | 'all';
+  patientId?: string;
+  subject: string;
+  body: string;
+  timestamp: string;
+  read: boolean;
+}
+
 export interface ToothMetadata {
   fdi: number;
   universal: number;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   Bell,
@@ -8,6 +8,7 @@ import {
   Camera,
   ClipboardPlus,
   FlaskConical,
+  Inbox,
   LayoutDashboard,
   Monitor,
   Moon,
@@ -21,6 +22,7 @@ import {
 import { useDentalStore } from '../../store/useDentalStore';
 import { AccountMenu } from '../clinical/AccountMenu';
 import { GlobalSearchBar } from '../clinical/GlobalSearchBar';
+import { MessagesInboxSheet } from '../clinical/MessagesInboxSheet';
 import type { AppTab, DentalDepartment, ThemeMode, UserRole } from '../../types/dental';
 
 const DOCTOR_DEPARTMENTS: DentalDepartment[] = [
@@ -104,7 +106,12 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
   const selectedDepartment = useDentalStore((s) => s.selectedDepartment);
   const setClinicTool = useDentalStore((s) => s.setClinicTool);
   const labOrders = useDentalStore((s) => s.labOrders);
+  const messages = useDentalStore((s) => s.messages);
+  const [inboxOpen, setInboxOpen] = useState(false);
   const pendingLabReviewCount = labOrders.filter((o) => o.status === 'results-entered').length;
+  const unreadInboxCount = messages.filter(
+    (m) => !m.read && (m.toRole === currentRole || m.toRole === 'all' || currentRole === 'superadmin')
+  ).length;
 
   const visibleTabs = ROLE_TABS[currentRole] ?? ROLE_TABS.doctor;
 
@@ -144,11 +151,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
     <div
       className="h-[100dvh] w-full flex flex-col lg:flex-row overflow-hidden relative"
       style={{
-        background: pharmacyMode
-          ? 'var(--os-paper-mint)'
-          : patientMode
-            ? '#eef1ec'
-            : 'var(--os-paper)',
+        background: pharmacyMode ? 'var(--os-paper-mint)' : 'var(--os-paper)',
         color: 'var(--os-ink)',
       }}
     >
@@ -306,6 +309,21 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
 
               <button
                 type="button"
+                onClick={() => setInboxOpen(true)}
+                aria-label="Clinical Inbox & Messages"
+                title="Clinical Inbox & Messages"
+                className="os-rail-btn w-9 h-9 cursor-pointer relative"
+              >
+                <Inbox className="w-4 h-4" />
+                {unreadInboxCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--os-coral)] text-[8px] font-bold text-white flex items-center justify-center">
+                    {unreadInboxCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={cycleTheme}
                 aria-label={`Theme: ${themeMode}`}
                 title={`Theme: ${themeMode.toUpperCase()}`}
@@ -414,6 +432,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
           </div>
         </nav>
       </div>
+      <MessagesInboxSheet open={inboxOpen} onClose={() => setInboxOpen(false)} />
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { FileCheck2, FileText, Pill, Printer, Shield, X } from 'lucide-react';
 import type { Patient } from '../../types/dental';
 import { STATUS_CONFIG, TEETH_BY_FDI } from '../../data/teethMetadata';
 import { getTodayISO } from '../../data/seedData';
+import { useDentalStore } from '../../store/useDentalStore';
 
 export type PrintDocType = 'report' | 'rx' | 'tx' | 'form';
 
@@ -21,14 +22,43 @@ export const PrintCenterSheet: React.FC<PrintCenterSheetProps> = ({
   initialDoc = 'report',
 }) => {
   const [docType, setDocType] = useState<PrintDocType>(initialDoc);
+  const [rangeMode, setRangeMode] = useState<'all' | '2026' | '2025' | 'custom'>('all');
+  const [fromDate, setFromDate] = useState('2025-01-01');
+  const [toDate, setToDate] = useState(getTodayISO());
+  const labOrders = useDentalStore((s) => s.labOrders);
 
   if (!open) return null;
+
+  const inRange = (dateStr?: string) => {
+    if (!dateStr || rangeMode === 'all') return true;
+    const d = dateStr.slice(0, 10);
+    if (rangeMode === '2026') return d.startsWith('2026');
+    if (rangeMode === '2025') return d.startsWith('2025');
+    return (!fromDate || d >= fromDate) && (!toDate || d <= toDate);
+  };
+
+  const rangeLabel =
+    rangeMode === 'all'
+      ? 'All History'
+      : rangeMode === '2026'
+      ? 'Year 2026'
+      : rangeMode === '2025'
+      ? 'Year 2025'
+      : `${fromDate} to ${toDate}`;
 
   const today = getTodayISO();
   const findings = Object.values(patient.teeth).filter((t) => t.status !== 'healthy');
   const allLogs = Object.values(patient.teeth)
     .flatMap((t) => t.logs)
+    .filter((l) => inRange(l.timestamp))
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  const filteredSoap = patient.soapNotes.filter((s) => inRange(s.date));
+  const filteredSpec = (patient.specialtyRecords ?? []).filter((sr) => inRange(sr.date));
+  const filteredRx = patient.prescriptions.filter((rx) => inRange(rx.date));
+  const filteredRad = patient.radiographs.filter((r) => inRange(r.date));
+  const filteredLabs = labOrders
+    .filter((o) => o.patientId === patient.id && inRange(o.orderedAt))
+    .sort((a, b) => b.orderedAt.localeCompare(a.orderedAt));
 
   const docTitleMap: Record<PrintDocType, string> = {
     report: 'COMPREHENSIVE DENTAL CLINICAL REPORT',
@@ -63,7 +93,7 @@ export const PrintCenterSheet: React.FC<PrintCenterSheetProps> = ({
 
             {/* Document Title */}
             <div className="text-center py-1 bg-slate-100 border border-slate-300 rounded font-extrabold tracking-wider text-xs text-slate-900">
-              {docTitleMap[docType]}
+              {docTitleMap[docType]} — Period: {rangeLabel}
             </div>
 
             {/* Patient Demographics Box */}
@@ -175,6 +205,84 @@ export const PrintCenterSheet: React.FC<PrintCenterSheetProps> = ({
                           <p className="text-[11px] text-slate-700">{l.details}</p>
                           <p className="text-[10px] text-slate-500">Attending: {l.clinician}</p>
                         </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h2 className="font-bold text-xs uppercase tracking-wider border-b border-slate-300 pb-1 mb-2 text-slate-800">
+                    3. SOAP Notes &amp; Specialty Records ({filteredSoap.length + filteredSpec.length})
+                  </h2>
+                  {filteredSoap.length + filteredSpec.length === 0 ? (
+                    <p className="text-slate-600 italic">No SOAP or specialty records in selected range.</p>
+                  ) : (
+                    <div className="space-y-1.5 text-[11px]">
+                      {filteredSpec.map((sr) => (
+                        <div key={sr.id} className="border border-slate-200 rounded p-2">
+                          <div className="flex justify-between font-bold">
+                            <span>{sr.department}{sr.toothFdi ? ` (#${sr.toothFdi})` : ''}</span>
+                            <span className="font-mono text-slate-500">{sr.date}</span>
+                          </div>
+                          <p>{sr.summary}</p>
+                        </div>
+                      ))}
+                      {filteredSoap.map((s) => (
+                        <div key={s.id} className="border border-slate-200 rounded p-2">
+                          <div className="flex justify-between font-bold">
+                            <span>SOAP Note ({s.clinician})</span>
+                            <span className="font-mono text-slate-500">{s.date}</span>
+                          </div>
+                          <p><strong>S:</strong> {s.subjective} | <strong>A:</strong> {s.assessment} | <strong>P:</strong> {s.plan}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h2 className="font-bold text-xs uppercase tracking-wider border-b border-slate-300 pb-1 mb-2 text-slate-800">
+                    4. Laboratory &amp; Diagnostic Reports ({filteredLabs.length})
+                  </h2>
+                  {filteredLabs.length === 0 ? (
+                    <p className="text-slate-600 italic">No lab reports in selected range.</p>
+                  ) : (
+                    <div className="space-y-1.5 text-[11px]">
+                      {filteredLabs.map((ord) => (
+                        <div key={ord.id} className="border border-slate-300 rounded p-2 space-y-1">
+                          <div className="flex justify-between font-bold">
+                            <span>{ord.sampleId} • {ord.tests.join(', ')}</span>
+                            <span className="font-mono text-slate-600">{ord.orderedAt} ({ord.status})</span>
+                          </div>
+                          {ord.readings.length > 0 && (
+                            <p className="text-[10px]">
+                              {ord.readings.map((r) => `${r.parameter}: ${r.value} ${r.unit} [${r.flag}]`).join(' · ')}
+                            </p>
+                          )}
+                          {ord.doctorNotes && <p className="text-[10px] text-emerald-800">Verified: {ord.doctorNotes}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h2 className="font-bold text-xs uppercase tracking-wider border-b border-slate-300 pb-1 mb-2 text-slate-800">
+                    5. Prescriptions ({filteredRx.length}) &amp; Radiographs ({filteredRad.length})
+                  </h2>
+                  {filteredRx.length === 0 && filteredRad.length === 0 ? (
+                    <p className="text-slate-600 italic">No prescriptions or imaging in selected range.</p>
+                  ) : (
+                    <div className="space-y-1 text-[11px]">
+                      {filteredRx.map((rx) => (
+                        <p key={rx.id}>
+                          <strong>Rx ({rx.date}):</strong> {rx.medication} — {rx.dosage}, {rx.frequency} × {rx.duration} ({rx.instructions})
+                        </p>
+                      ))}
+                      {filteredRad.map((rad) => (
+                        <p key={rad.id}>
+                          <strong>Imaging ({rad.date}):</strong> {rad.type} — {rad.findings}
+                        </p>
                       ))}
                     </div>
                   )}
@@ -348,7 +456,36 @@ export const PrintCenterSheet: React.FC<PrintCenterSheetProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(['all', '2026', '2025', 'custom'] as const).map((rm) => (
+              <button
+                key={rm}
+                type="button"
+                onClick={() => setRangeMode(rm)}
+                className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase cursor-pointer ${
+                  rangeMode === rm ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'
+                }`}
+              >
+                {rm === 'all' ? 'All History' : rm === 'custom' ? 'Date Range' : rm}
+              </button>
+            ))}
+            {rangeMode === 'custom' && (
+              <div className="flex items-center gap-1 text-[10px]">
+                <input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  className="px-1.5 py-0.5 rounded bg-white text-slate-900 font-mono"
+                />
+                <span className="text-slate-300">→</span>
+                <input
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  className="px-1.5 py-0.5 rounded bg-white text-slate-900 font-mono"
+                />
+              </div>
+            )}
             <button
               type="button"
               onClick={() => window.print()}
