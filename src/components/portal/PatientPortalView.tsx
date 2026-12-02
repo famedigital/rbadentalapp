@@ -150,23 +150,26 @@ export const PatientPortalView: React.FC = () => {
 
   return (
     <div className="h-full overflow-y-auto px-4 lg:px-6 py-3.5 space-y-3.5 no-scrollbar">
-      {/* Patient Portal Login / Identity Bar */}
-      <div className="p-5 rounded-2xl border border-[var(--os-line)] bg-[var(--os-panel)] shadow-[var(--os-shadow)] space-y-3">
+      {/* Carevo Forest-Green Greeting Hero */}
+      <div
+        className="p-5 rounded-3xl text-white shadow-[var(--os-shadow-lg)] space-y-3"
+        style={{ background: '#2f3e34' }}
+      >
         <div className="flex items-start justify-between gap-2">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--os-sage)]">
-              My care · CID / phone
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a4d66a]">
+              Carevo Patient Portal · CID / Phone
             </span>
-            <h1 className="text-[26px] font-extrabold text-[var(--os-ink)] tracking-tight mt-1 leading-tight">
-              Hello, {patient.name.split(' ')[0]}
+            <h1 className="text-[26px] font-extrabold text-white tracking-tight mt-0.5 leading-tight">
+              Hello, {patient.name.split(' ')[0]}!
             </h1>
-            <p className="text-sm text-[var(--os-ink-soft)] mt-0.5">
+            <p className="text-xs text-white/75 mt-0.5">
               {patient.rank ? `${patient.rank} · ` : ''}
               CID {patient.cid} · {patient.phone}
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-[var(--os-tile-2)] text-[var(--os-good)] border border-[var(--os-line)] text-[10px] font-bold flex items-center gap-1 shrink-0">
-            <ShieldCheck className="w-3 h-3" />
+          <span className="px-3 py-1 rounded-full bg-[#a4d66a] text-[#1a251e] text-[10px] font-extrabold flex items-center gap-1 shrink-0">
+            <ShieldCheck className="w-3.5 h-3.5" />
             {patient.readinessClass}
           </span>
         </div>
@@ -177,7 +180,7 @@ export const PatientPortalView: React.FC = () => {
             value={cidInput}
             onChange={(e) => setCidInput(e.target.value)}
             placeholder="Login with CID / Service No. / Phone..."
-            className="px-3 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)]"
+            className="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-white/60 focus:outline-none focus:border-[#a4d66a]"
           />
           <select
             value={patient.id}
@@ -185,10 +188,10 @@ export const PatientPortalView: React.FC = () => {
               setCidInput('');
               setActivePatient(e.target.value);
             }}
-            className="px-2.5 py-2 rounded-xl bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)]"
+            className="px-2.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white focus:outline-none focus:border-[#a4d66a]"
           >
             {patients.map((p) => (
-              <option key={p.id} value={p.id}>
+              <option key={p.id} value={p.id} className="text-[#1b1a18] bg-white">
                 Switch Patient: {p.rank ? `${p.rank} ` : ''}
                 {p.name} ({p.cid})
               </option>
@@ -197,17 +200,39 @@ export const PatientPortalView: React.FC = () => {
         </div>
       </div>
 
+      {/* Carevo 4-Tile Pastel KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="p-3 rounded-2xl border border-[var(--os-line)] bg-[#e6f3d6]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#2f3e34]/70">Readiness</p>
+          <p className="text-lg font-extrabold text-[#1a251e] mt-0.5">{patient.readinessClass}</p>
+        </div>
+        <div className="p-3 rounded-2xl border border-[var(--os-line)] bg-[#f5e0d5]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#6e2a17]/70">Findings</p>
+          <p className="text-lg font-extrabold text-[#6e2a17] mt-0.5">{findingsCount} teeth</p>
+        </div>
+        <div className="p-3 rounded-2xl border border-[var(--os-line)] bg-[#edf1f4]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#1e3a5f]/70">Active Rx</p>
+          <p className="text-lg font-extrabold text-[#1e3a5f] mt-0.5">{patient.prescriptions.length} meds</p>
+        </div>
+        <div className="p-3 rounded-2xl border border-[var(--os-line)] bg-[#f1e6cd]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#664400]/70">Next Visit</p>
+          <p className="text-sm font-extrabold text-[#664400] mt-1 truncate">
+            {myAppointments[0] ? `${myAppointments[0].date} · ${myAppointments[0].time}` : 'None booked'}
+          </p>
+        </div>
+      </div>
+
       {toast && (
-        <div className="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-xs font-semibold text-emerald-200 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="px-3.5 py-2.5 rounded-2xl bg-[#dcfce7] border border-[#22c55e]/40 text-xs font-semibold text-[#166534] flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0" />
           {toast}
         </div>
       )}
 
       {/* Door QR Check-In Card + WhatsApp Report */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="p-3.5 rounded-2xl glass-card border-amber-500/30 space-y-2">
-          <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+        <div className="p-3.5 rounded-2xl glass-card os-card-lift space-y-2">
+          <p className="text-xs font-bold text-[#92400e] flex items-center gap-1.5">
             <QrCode className="w-4 h-4" />
             At Hospital? Scan Door QR to Check-In
           </p>
@@ -264,7 +289,7 @@ export const PatientPortalView: React.FC = () => {
               )}
               className="py-2 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] text-[var(--os-ink)] font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition"
             >
-              <Mail className="w-3.5 h-3.5 text-amber-300" />
+              <Mail className="w-3.5 h-3.5 text-[#92400e]" />
               Email
             </a>
           </div>
@@ -286,7 +311,7 @@ export const PatientPortalView: React.FC = () => {
                 className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] flex items-center justify-between gap-2"
               >
                 <div>
-                  <p className="text-xs font-bold text-amber-300">
+                  <p className="text-xs font-bold text-[#92400e]">
                     {apt.date} • {apt.time}
                   </p>
                   <p className="text-[11px] text-[var(--os-ink)]">{apt.procedure}</p>
@@ -306,7 +331,7 @@ export const PatientPortalView: React.FC = () => {
               <CalendarPlus className="w-4 h-4 text-[var(--os-coral)]" />
               Request Appointment (Available Slots)
             </p>
-            <span className="text-[9px] font-bold text-amber-300">Nurse/Doc Approval</span>
+            <span className="text-[9px] font-bold text-[#92400e]">Nurse/Doc Approval</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -349,7 +374,7 @@ export const PatientPortalView: React.FC = () => {
                         ? 'bg-rose-500/10 text-[var(--os-ink-soft)] border-white/5 line-through cursor-not-allowed'
                         : isSelected
                         ? 'gemini-btn border-transparent'
-                        : 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30 hover:border-emerald-400'
+                        : 'bg-[#dcfce7] text-[#166534] border-[#22c55e]/35 hover:border-[#16a34a]'
                     }`}
                   >
                     {slot}
@@ -414,7 +439,7 @@ export const PatientPortalView: React.FC = () => {
                 className="p-2.5 rounded-xl bg-[var(--os-card-2)] border border-[var(--os-line)] space-y-0.5"
               >
                 <div className="flex justify-between">
-                  <span className="text-xs font-bold text-emerald-300">{rx.medication}</span>
+                  <span className="text-xs font-bold text-[#166534]">{rx.medication}</span>
                   <span className="text-[9px] font-bold text-[var(--os-ink-soft)]">
                     {rx.dispensed ? 'Dispensed' : 'Ready at Pharmacy'}
                   </span>
@@ -447,13 +472,13 @@ export const PatientPortalView: React.FC = () => {
             </select>
           </div>
           <div className="space-y-1.5 text-[11px]">
-            <p className="text-[10px] font-bold uppercase text-emerald-300">DOs:</p>
+            <p className="text-[10px] font-bold uppercase text-[#166534]">DOs:</p>
             {activeProtocol.dos.map((d) => (
               <p key={d} className="text-[var(--os-ink)]">
                 ✓ {d}
               </p>
             ))}
-            <p className="text-[10px] font-bold uppercase text-rose-300 pt-1">DON'Ts:</p>
+            <p className="text-[10px] font-bold uppercase text-[#991b1b] pt-1">DON'Ts:</p>
             {activeProtocol.donts.map((d) => (
               <p key={d} className="text-[var(--os-ink-2)]">
                 ✕ {d}

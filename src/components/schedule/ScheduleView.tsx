@@ -54,41 +54,41 @@ const STATUS_STYLE: Record<
 > = {
   'pending-approval': {
     label: 'Pending Approval',
-    card: 'bg-amber-500/15 border-amber-400/50 border-dashed hover:border-amber-400',
-    badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+    card: 'bg-[#fef7e6] border-[#d97706]/40 border-dashed hover:border-[#d97706]',
+    badge: 'bg-[#fef3c7] text-[#92400e] border-[#f59e0b]/40',
     next: 'scheduled',
     nextLabel: 'Approve & Confirm',
   },
   scheduled: {
     label: 'Scheduled',
-    card: 'bg-indigo-500/15 border-indigo-400/35 hover:border-indigo-400/60',
-    badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
+    card: 'bg-[#eef2ff] border-[#6366f1]/30 hover:border-[#4f46e5]/60',
+    badge: 'bg-[#e0e7ff] text-[#3730a3] border-[#6366f1]/30',
     next: 'checked-in',
     nextLabel: 'Check In',
   },
   'checked-in': {
     label: 'Checked In',
-    card: 'bg-sky-500/18 border-sky-400/45 hover:border-sky-400/70',
-    badge: 'bg-[var(--os-coral-soft)] text-[var(--os-coral)] border-sky-400/40',
+    card: 'bg-[#ecfeff] border-[#0284c7]/35 hover:border-[#0284c7]/70',
+    badge: 'bg-[var(--os-coral-soft)] text-[var(--os-coral)] border-[var(--os-coral)]/30',
     next: 'in-chair',
     nextLabel: 'Seat in Chair',
   },
   'in-chair': {
     label: 'In Chair',
-    card: 'bg-amber-500/18 border-amber-400/45 hover:border-amber-400/70',
-    badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+    card: 'bg-[#fff7ed] border-[#ea580c]/40 hover:border-[#ea580c]/70',
+    badge: 'bg-[#ffedd5] text-[#9a3412] border-[#f97316]/40',
     next: 'completed',
     nextLabel: 'Complete',
   },
   completed: {
     label: 'Done',
-    card: 'bg-emerald-500/12 border-emerald-400/30 opacity-80',
-    badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+    card: 'bg-[#ecfdf5] border-[#10b981]/30 opacity-85',
+    badge: 'bg-[#dcfce7] text-[#166534] border-[#22c55e]/35',
   },
   cancelled: {
     label: 'Cancelled',
-    card: 'bg-rose-500/10 border-rose-400/25 opacity-60',
-    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    card: 'bg-[#fef2f2] border-[#ef4444]/25 opacity-65',
+    badge: 'bg-[#fee2e2] text-[#991b1b] border-[#ef4444]/30',
   },
 };
 
@@ -362,8 +362,8 @@ export const ScheduleView: React.FC = () => {
       <div className="flex-1 overflow-y-auto px-3.5 lg:px-6 py-3 no-scrollbar space-y-3">
         {/* Pending Patient Self-Booking Approval Queue */}
         {pendingRequests.length > 0 && (
-          <div className="p-3 rounded-2xl glass-card-glow border-amber-400/40 space-y-2">
-            <p className="text-xs font-extrabold text-amber-300">
+          <div className="p-3 rounded-2xl glass-card-glow border-amber-500/40 space-y-2">
+            <p className="text-xs font-extrabold text-[#92400e]">
               Pending Patient Requests ({pendingRequests.length}) — Nurse / Doctor Approval
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -379,7 +379,7 @@ export const ScheduleView: React.FC = () => {
                       <div>
                         <p className="text-xs font-bold text-[var(--os-ink)]">
                           {pat ? `${pat.rank ? `${pat.rank} ` : ''}${pat.name}` : 'Patient'} •{' '}
-                          <span className="font-mono text-amber-300">
+                          <span className="font-mono text-[#92400e]">
                             {req.date} {req.time}
                           </span>
                         </p>
@@ -391,7 +391,7 @@ export const ScheduleView: React.FC = () => {
                         type="button"
                         onClick={() => updateAppointmentStatus(req.id, 'cancelled')}
                         title="Decline Request"
-                        className="p-1 rounded-lg bg-rose-500/15 text-rose-300"
+                        className="p-1 rounded-lg bg-[#fee2e2] text-[#991b1b]"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -400,7 +400,7 @@ export const ScheduleView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => updateAppointmentStatus(req.id, 'scheduled')}
-                        className="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-[10px] flex items-center gap-1 active:scale-95"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#166534] text-white font-bold text-[10px] flex items-center gap-1 active:scale-95"
                       >
                         <Check className="w-3 h-3" />
                         Approve
@@ -424,7 +424,7 @@ export const ScheduleView: React.FC = () => {
                             )}
                             className="px-2.5 py-1.5 rounded-lg glass-card font-bold text-[10px] text-[var(--os-ink)] flex items-center gap-1"
                           >
-                            <Mail className="w-3 h-3 text-amber-300" />
+                            <Mail className="w-3 h-3 text-[#92400e]" />
                             Email
                           </a>
                         </>
@@ -747,7 +747,7 @@ export const ScheduleView: React.FC = () => {
                 </p>
               )}
               {activeApt.checkedInVia === 'QR' && (
-                <p className="text-emerald-300 font-semibold flex items-center gap-1 pt-1">
+                <p className="text-[#166534] font-semibold flex items-center gap-1 pt-1">
                   <QrCode className="w-3.5 h-3.5" /> Checked in via Door QR
                 </p>
               )}
@@ -755,7 +755,7 @@ export const ScheduleView: React.FC = () => {
                 <p className="text-[var(--os-coral)] text-[11px] pt-1">Call Log: {activeApt.callLog}</p>
               )}
               {activeApt.notes && (
-                <p className="text-amber-300 text-[11px] pt-1">{activeApt.notes}</p>
+                <p className="text-[#92400e] text-[11px] pt-1">{activeApt.notes}</p>
               )}
             </div>
 
@@ -815,7 +815,7 @@ export const ScheduleView: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5"
+                className="py-2 rounded-xl bg-[#dcfce7] border border-[#22c55e]/35 text-[#166534] text-xs font-bold flex items-center justify-center gap-1.5"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 WhatsApp Reminder
@@ -837,7 +837,7 @@ export const ScheduleView: React.FC = () => {
                   });
                   setEditAptOpen((v) => !v);
                 }}
-                className="py-2.5 rounded-xl glass-card border border-[var(--os-line)] text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 rounded-xl glass-card border border-[var(--os-line)] text-[#92400e] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 {editAptOpen ? 'Close Shift / Edit' : 'Shift / Replace / Edit'}
@@ -849,7 +849,7 @@ export const ScheduleView: React.FC = () => {
                   setEditAptOpen(false);
                   setActiveAptId(null);
                 }}
-                className="py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 rounded-xl bg-[#fee2e2] border border-[#ef4444]/30 text-[#991b1b] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Cancel &amp; Remove
@@ -872,7 +872,7 @@ export const ScheduleView: React.FC = () => {
                 }}
                 className="p-3 rounded-2xl glass-card space-y-2 text-xs"
               >
-                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#92400e]">
                   Shift Time / Replace Patient / Edit Chair
                 </p>
                 <select
@@ -1002,8 +1002,8 @@ export const ScheduleView: React.FC = () => {
           </div>
 
           {hasConflict && (
-            <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] text-rose-200">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#fee2e2] border border-[#ef4444]/35 text-[11px] text-[#991b1b]">
+              <AlertCircle className="w-4 h-4 text-[#dc2626] shrink-0" />
               <span>{chair} already has a booking at {time}.</span>
             </div>
           )}

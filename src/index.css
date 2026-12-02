@@ -790,6 +790,37 @@ html.light .modal-surface .glass-card {
   box-shadow: none !important;
 }
 
+/* Smooth Pacely / Kurato / Carevo / Vialo motion & surface polish */
+@keyframes osFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.os-page-enter {
+  animation: osFadeSlide 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.os-dock-float {
+  box-shadow:
+    0 4px 14px -4px rgba(27, 26, 24, 0.14),
+    0 18px 36px -16px rgba(27, 26, 24, 0.25);
+}
+
+.os-card-lift {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.os-card-lift:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--os-shadow-lg);
+}
+
 /* Official A4 Hospital Report & 58x40mm TVS Sticker Print Isolation */
 @media screen {
   .print-only-root {

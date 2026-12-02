@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, Package, Pill, Search, User, X } from 'lucide-react';
 import { useDentalStore } from '../../store/useDentalStore';
 import { Patient360Modal } from '../patients/Patient360Modal';
@@ -24,6 +24,22 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
   const [open, setOpen] = useState(false);
   const [modalPatientId, setModalPatientId] = useState<string | null>(null);
   const [selectedMed, setSelectedMed] = useState<PharmacyItem | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      } else if (e.key === 'Escape') {
+        setOpen(false);
+        inputRef.current?.blur();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const q = query.trim().toLowerCase();
 
@@ -108,6 +124,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
       <div className="relative">
         <Search className="w-3.5 h-3.5 text-[var(--os-ink-soft)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
+          ref={inputRef}
           type="text"
           value={query}
           onFocus={() => setOpen(true)}
@@ -116,9 +133,13 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
             setOpen(true);
           }}
           placeholder="Search patients, visits, medicines…"
-          className="w-full pl-8 pr-7 py-1.5 rounded-full bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)] focus:outline-none focus:border-[var(--os-ink)] shadow-[var(--os-shadow)]"
+          className="w-full pl-8 pr-12 py-1.5 rounded-full bg-[var(--os-panel)] border border-[var(--os-line)] text-xs text-[var(--os-ink)] placeholder:text-[var(--os-ink-soft)] focus:outline-none focus:border-[var(--os-ink)] shadow-[var(--os-shadow)] transition"
         />
-        {query && (
+        {!query ? (
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md bg-[var(--os-card-2)] border border-[var(--os-line)] text-[9px] font-bold text-[var(--os-ink-soft)] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+            ⌘K
+          </kbd>
+        ) : (
           <button
             type="button"
             onClick={() => {

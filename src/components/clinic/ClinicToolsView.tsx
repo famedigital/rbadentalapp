@@ -595,7 +595,7 @@ export const ClinicToolsView: React.FC = () => {
                               type="number"
                               value={impIsq}
                               onChange={(e) => setImpIsq(e.target.value)}
-                              className="w-full mt-0.5 bg-transparent text-sm font-mono font-bold text-emerald-300 focus:outline-none"
+                              className="w-full mt-0.5 bg-transparent text-sm font-mono font-bold text-[#166534] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -610,10 +610,10 @@ export const ClinicToolsView: React.FC = () => {
                             const val = perioDepths[idx];
                             const color =
                               val >= 6
-                                ? 'text-rose-400 border-rose-500/40'
+                                ? 'text-[#991b1b] border-[#ef4444]/40'
                                 : val >= 4
-                                ? 'text-amber-300 border-amber-500/40'
-                                : 'text-emerald-300 border-emerald-500/30';
+                                ? 'text-[#92400e] border-[#f59e0b]/40'
+                                : 'text-[#166534] border-[#22c55e]/35';
                             return (
                               <div
                                 key={site}
@@ -642,7 +642,7 @@ export const ClinicToolsView: React.FC = () => {
                             onClick={() => setPerioBop((b) => !b)}
                             className={`py-2 rounded-xl border text-xs font-bold ${
                               perioBop
-                                ? 'bg-rose-500/20 border-rose-500/40 text-rose-300'
+                                ? 'bg-[#fee2e2] border-[#ef4444]/40 text-[#991b1b]'
                                 : 'bg-[var(--os-card-2)] border-[var(--os-line)] text-[var(--os-ink-2)]'
                             }`}
                           >
@@ -872,20 +872,20 @@ export const ClinicToolsView: React.FC = () => {
                     Class 1–4 across {patients.length} active records
                   </p>
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3">
-                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                      <p className="text-[10px] text-emerald-300 font-semibold">Class 1 (Deployable)</p>
+                    <div className="p-2.5 rounded-xl bg-[#dcfce7]/70 border border-[#22c55e]/30">
+                      <p className="text-[10px] text-[#166534] font-semibold">Class 1 (Deployable)</p>
                       <p className="text-lg font-extrabold text-[var(--os-ink)]">{classCounts['Class 1']}</p>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
-                      <p className="text-[10px] text-[var(--os-coral)] font-semibold">Class 2 (Minor Tx)</p>
+                    <div className="p-2.5 rounded-xl bg-[#e0f2fe]/70 border border-[#0284c7]/25">
+                      <p className="text-[10px] text-[#075985] font-semibold">Class 2 (Minor Tx)</p>
                       <p className="text-lg font-extrabold text-[var(--os-ink)]">{classCounts['Class 2']}</p>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                      <p className="text-[10px] text-amber-300 font-semibold">Class 3 (Urgent Tx)</p>
+                    <div className="p-2.5 rounded-xl bg-[#fef3c7]/70 border border-[#f59e0b]/30">
+                      <p className="text-[10px] text-[#92400e] font-semibold">Class 3 (Urgent Tx)</p>
                       <p className="text-lg font-extrabold text-[var(--os-ink)]">{classCounts['Class 3']}</p>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30">
-                      <p className="text-[10px] text-rose-300 font-semibold">Class 4 (Exam Due)</p>
+                    <div className="p-2.5 rounded-xl bg-[#fee2e2]/70 border border-[#ef4444]/30">
+                      <p className="text-[10px] text-[#991b1b] font-semibold">Class 4 (Exam Due)</p>
                       <p className="text-lg font-extrabold text-[var(--os-ink)]">{classCounts['Class 4']}</p>
                     </div>
                   </div>

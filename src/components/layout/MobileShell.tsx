@@ -107,23 +107,35 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
     : 'RB';
 
   const pharmacyMode = currentRole === 'pharmacy';
+  const patientMode = currentRole === 'patient';
+  const roleAccent = pharmacyMode
+    ? 'var(--os-pharmacy-green)'
+    : patientMode
+      ? '#2f3e34'
+      : 'var(--os-ink)';
 
   return (
     <div
       className="h-[100dvh] w-full flex flex-col lg:flex-row overflow-hidden relative"
       style={{
-        background: pharmacyMode ? 'var(--os-paper-mint)' : 'var(--os-paper)',
+        background: pharmacyMode
+          ? 'var(--os-paper-mint)'
+          : patientMode
+            ? '#eef1ec'
+            : 'var(--os-paper)',
         color: 'var(--os-ink)',
       }}
     >
-      {/* Pacely icon rail (desktop) */}
+      {/* Pacely / Vialo / Carevo icon rail (desktop) */}
       <aside className="os-rail hidden lg:flex lg:flex-col items-center py-4 gap-3 shrink-0 z-20">
         <div
           className="os-mark"
           style={
             pharmacyMode
               ? { background: 'var(--os-pharmacy-green)' }
-              : undefined
+              : patientMode
+                ? { background: '#2f3e34' }
+                : undefined
           }
           title="Hospital Management"
         >
@@ -195,7 +207,9 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
                 style={
                   pharmacyMode
                     ? { background: 'var(--os-pharmacy-green)', width: 36, height: 36 }
-                    : { width: 36, height: 36 }
+                    : patientMode
+                      ? { background: '#2f3e34', width: 36, height: 36 }
+                      : { width: 36, height: 36 }
                 }
                 aria-hidden
               >
@@ -296,12 +310,16 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
           )}
         </header>
 
-        <main className="flex-1 min-h-0 overflow-hidden relative">{children}</main>
+        <main className="flex-1 min-h-0 overflow-hidden relative">
+          <div key={`${currentRole}-${activeTab}`} className="h-full os-page-enter">
+            {children}
+          </div>
+        </main>
 
-        {/* Mobile dock */}
-        <nav className="lg:hidden shrink-0 px-2 pb-2 pt-1 z-20">
+        {/* Mobile floating dock — Pacely / Carevo / Vialo capsule */}
+        <nav className="lg:hidden shrink-0 px-2.5 pb-2.5 pt-1 z-20">
           <div
-            className="rounded-2xl p-1 grid gap-1 border border-[var(--os-line)] bg-[var(--os-side)]"
+            className="os-dock-float rounded-2xl p-1 grid gap-1 border border-[var(--os-line)] bg-[var(--os-panel)]/95 backdrop-blur-md"
             style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, minmax(0, 1fr))` }}
           >
             {visibleTabs.map((tab) => {
@@ -312,10 +330,11 @@ export const MobileShell: React.FC<MobileShellProps> = ({ children }) => {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative flex flex-col items-center justify-center min-h-[50px] py-1.5 rounded-xl transition-all duration-200 active:scale-95 cursor-pointer ${
+                  style={isActive ? { background: roleAccent, color: '#ffffff' } : undefined}
+                  className={`relative flex flex-col items-center justify-center min-h-[48px] py-1.5 rounded-xl transition-all duration-200 active:scale-95 cursor-pointer ${
                     isActive
-                      ? 'bg-[var(--os-panel)] text-[var(--os-ink)] shadow-[var(--os-shadow)] font-bold'
-                      : 'text-[var(--os-ink-soft)]'
+                      ? 'shadow-sm font-bold'
+                      : 'text-[var(--os-ink-soft)] hover:text-[var(--os-ink)]'
                   }`}
                 >
                   <div className="relative">

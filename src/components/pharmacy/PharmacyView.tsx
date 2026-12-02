@@ -298,8 +298,8 @@ export const PharmacyView: React.FC = () => {
       </div>
 
       {toast && (
-        <div className="mx-4 lg:mx-6 mt-2.5 px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-xs font-semibold text-emerald-200 flex items-center gap-2 shrink-0">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="mx-4 lg:mx-6 mt-2.5 px-3 py-2 rounded-xl bg-[#dcfce7] border border-[#22c55e]/40 text-xs font-semibold text-[#166534] flex items-center gap-2 shrink-0">
+          <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0" />
           {toast}
         </div>
       )}
@@ -308,6 +308,29 @@ export const PharmacyView: React.FC = () => {
         {/* 1. DISPENSE & STICKERS DATA TABLE + MODAL */}
         {tab === 'dispense' && (
           <div className="space-y-3">
+            {/* Vialo 4-Metric Dispensary Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="p-2.5 rounded-2xl bg-[#fef3c7]/65 border border-[#f59e0b]/25">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#92400e]/80">Pending Rx</p>
+                <p className="text-lg font-extrabold text-[#92400e]">
+                  {patients.reduce((s, p) => s + p.prescriptions.filter((r) => !r.dispensed).length, 0)}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-2xl bg-[#dcfce7]/75 border border-[#22c55e]/25">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#166534]/80">Dispensed</p>
+                <p className="text-lg font-extrabold text-[#166534]">
+                  {patients.reduce((s, p) => s + p.prescriptions.filter((r) => r.dispensed).length, 0)}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-2xl bg-[#fee2e2]/70 border border-[#ef4444]/25">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#991b1b]/80">Low Stock</p>
+                <p className="text-lg font-extrabold text-[#991b1b]">{lowStockCount}</p>
+              </div>
+              <div className="p-2.5 rounded-2xl bg-[var(--os-panel)] border border-[var(--os-line)]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--os-ink-soft)]">Near Expiry</p>
+                <p className="text-lg font-extrabold text-[var(--os-ink)]">{nearExpiryItems.length}</p>
+              </div>
+            </div>
             {/* Queue Filter Tabs + 5-Rights Verification */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
@@ -406,26 +429,26 @@ export const PharmacyView: React.FC = () => {
                           </td>
                           <td className="py-2.5 px-3">
                             <p className="font-bold text-[var(--os-ink)]">{row.rx.medication}</p>
-                            <p className="text-[10px] text-amber-300">
+                            <p className="text-[10px] text-[#92400e]">
                               {row.rx.dosage} • {row.rx.frequency} • {row.rx.duration}
                             </p>
                           </td>
                           <td className="py-2.5 px-3">
                             {warnings.length > 0 || row.patient.allergies.length > 0 ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/30 text-[10px] font-bold">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#fee2e2] text-[#991b1b] border border-[#ef4444]/30 text-[10px] font-bold">
                                 <AlertTriangle className="w-3 h-3" />
                                 {warnings.length > 0 ? 'Interaction' : row.patient.allergies[0]}
                               </span>
                             ) : (
-                              <span className="text-[10px] font-semibold text-emerald-300">Safe</span>
+                              <span className="text-[10px] font-semibold text-[#166534]">Safe</span>
                             )}
                           </td>
                           <td className="py-2.5 px-3">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                 row.rx.dispensed
-                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-                                  : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+                                  ? 'bg-[#dcfce7] text-[#166534] border-[#22c55e]/35'
+                                  : 'bg-[#fef3c7] text-[#92400e] border-[#f59e0b]/40'
                               }`}
                             >
                               {row.rx.dispensed ? 'Dispensed' : 'Pending'}
@@ -488,7 +511,7 @@ export const PharmacyView: React.FC = () => {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-xs font-bold text-[var(--os-ink)]">{row.rx.medication}</p>
-                      <p className="text-[10px] text-amber-300">
+                      <p className="text-[10px] text-[#92400e]">
                         {row.rx.dosage} • {row.rx.frequency} • {row.rx.duration}
                       </p>
                       <p className="text-[10px] text-[var(--os-ink-soft)] mt-0.5">
@@ -501,8 +524,8 @@ export const PharmacyView: React.FC = () => {
                     <span
                       className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${
                         row.rx.dispensed
-                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-                          : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+                          ? 'bg-[#dcfce7] text-[#166534] border-[#22c55e]/35'
+                          : 'bg-[#fef3c7] text-[#92400e] border-[#f59e0b]/40'
                       }`}
                     >
                       {row.rx.dispensed ? 'Dispensed' : 'Pending'}
@@ -557,7 +580,7 @@ export const PharmacyView: React.FC = () => {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <p className="text-xs font-bold text-[var(--os-ink)]">{item.name}</p>
                           {item.controlled && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[8px] font-bold uppercase">
+                            <span className="px-1.5 py-0.5 rounded bg-[#fef3c7] text-[#92400e] text-[8px] font-bold uppercase">
                               Controlled
                             </span>
                           )}
@@ -575,7 +598,7 @@ export const PharmacyView: React.FC = () => {
                       <div>
                         <span
                           className={`text-sm font-extrabold ${
-                            isLow ? 'text-rose-400' : 'text-emerald-300'
+                            isLow ? 'text-[#b91c1c]' : 'text-[#166534]'
                           }`}
                         >
                           {item.stock}{' '}
@@ -620,7 +643,7 @@ export const PharmacyView: React.FC = () => {
               <div key={f.drug} className="p-3.5 rounded-2xl glass-card space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold text-[var(--os-coral)]">{f.drug}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#166534] text-[9px] font-bold">
                     {f.pregnancy}
                   </span>
                 </div>
@@ -631,7 +654,7 @@ export const PharmacyView: React.FC = () => {
                   <strong className="text-[var(--os-ink-soft)]">Pediatric:</strong> {f.pediatricDose} •{' '}
                   <strong className="text-[var(--os-ink-soft)]">Max:</strong> {f.maxDaily}
                 </p>
-                <p className="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-1">
+                <p className="text-[10px] text-[#92400e] bg-[#fef3c7]/70 border border-[#f59e0b]/25 rounded-lg px-2 py-1">
                   <strong>Interactions:</strong> {f.interactions}
                 </p>
               </div>
@@ -654,7 +677,7 @@ export const PharmacyView: React.FC = () => {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[9px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-[#fef3c7] text-[#92400e] font-mono text-[9px] font-bold">
                         {entry.dispatchNo}
                       </span>
                       <span className="text-xs font-bold text-[var(--os-ink)]">
@@ -665,7 +688,7 @@ export const PharmacyView: React.FC = () => {
                       Reg: {entry.regNo} • CID: {entry.cid} • Batch: {entry.batchNo} • Exp:{' '}
                       {entry.expiry}
                     </p>
-                    <p className="text-[10px] text-emerald-300">
+                    <p className="text-[10px] text-[#166534]">
                       Rx: {entry.prescriber} | Disp: {entry.pharmacist} • {entry.mealInstruction}
                     </p>
                   </div>
@@ -703,7 +726,7 @@ export const PharmacyView: React.FC = () => {
 
             {/* Right: Stock Entry (IN) & Exit (OUT) Ledger */}
             <div className="lg:col-span-5 space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#166534]">
                 Stock Entry (IN) & Exit (OUT) Ledger ({stockLedger.length})
               </p>
               {stockLedger.map((sl) => (
@@ -716,8 +739,8 @@ export const PharmacyView: React.FC = () => {
                       <span
                         className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold ${
                           sl.type === 'IN'
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : 'bg-rose-500/20 text-rose-300'
+                            ? 'bg-[#dcfce7] text-[#166534]'
+                            : 'bg-[#fee2e2] text-[#991b1b]'
                         }`}
                       >
                         {sl.type === 'IN' ? `+${sl.qty} IN` : `-${sl.qty} OUT`}
@@ -766,7 +789,7 @@ export const PharmacyView: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-3 rounded-2xl glass-card">
                 <p className="text-[10px] uppercase text-[var(--os-ink-soft)]">Total Dispensed</p>
-                <p className="text-xl font-extrabold text-emerald-300">{dispenseAudit.length}</p>
+                <p className="text-xl font-extrabold text-[#166534]">{dispenseAudit.length}</p>
               </div>
               <div className="p-3 rounded-2xl glass-card">
                 <p className="text-[10px] uppercase text-[var(--os-ink-soft)]">Stock IN (Units)</p>
@@ -774,11 +797,11 @@ export const PharmacyView: React.FC = () => {
               </div>
               <div className="p-3 rounded-2xl glass-card">
                 <p className="text-[10px] uppercase text-[var(--os-ink-soft)]">Stock OUT (Units)</p>
-                <p className="text-xl font-extrabold text-amber-300">-{totalStockOut}</p>
+                <p className="text-xl font-extrabold text-[#92400e]">-{totalStockOut}</p>
               </div>
               <div className="p-3 rounded-2xl glass-card">
                 <p className="text-[10px] uppercase text-[var(--os-ink-soft)]">Low / Near Expiry</p>
-                <p className="text-xl font-extrabold text-rose-400">
+                <p className="text-xl font-extrabold text-[#b91c1c]">
                   {lowStockCount} / {nearExpiryItems.length}
                 </p>
               </div>
@@ -786,7 +809,7 @@ export const PharmacyView: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div className="p-3.5 rounded-2xl glass-card space-y-2">
-                <p className="text-xs font-bold text-amber-300">
+                <p className="text-xs font-bold text-[#92400e]">
                   Low-Stock Reorder Register ({lowStockCount})
                 </p>
                 {lowStockCount === 0 ? (
@@ -805,14 +828,14 @@ export const PharmacyView: React.FC = () => {
                             Batch: {i.batchNo} • Reorder ≤ {i.reorderLevel}
                           </p>
                         </div>
-                        <span className="font-extrabold text-rose-400">{i.stock} left</span>
+                        <span className="font-extrabold text-[#b91c1c]">{i.stock} left</span>
                       </div>
                     ))
                 )}
               </div>
 
               <div className="p-3.5 rounded-2xl glass-card space-y-2">
-                <p className="text-xs font-bold text-rose-300">
+                <p className="text-xs font-bold text-[#991b1b]">
                   Near-Expiry FEFO Watch ({nearExpiryItems.length})
                 </p>
                 {nearExpiryItems.length === 0 ? (
@@ -827,7 +850,7 @@ export const PharmacyView: React.FC = () => {
                         <p className="font-bold text-[var(--os-ink)]">{i.name}</p>
                         <p className="text-[10px] text-[var(--os-ink-soft)]">Batch: {i.batchNo}</p>
                       </div>
-                      <span className="font-mono font-bold text-amber-300">EXP {i.expiry}</span>
+                      <span className="font-mono font-bold text-[#92400e]">EXP {i.expiry}</span>
                     </div>
                   ))
                 )}
